@@ -98,6 +98,7 @@ garantirClienteDemonstrativo($db);
 garantirProdutoPsicologos($db);
 garantirPostsIniciais($db);
 ajustarPrecosPlanilhas($db);
+ajustarPrecoControlePessoal($db);
 
 // ---------- login ----------
 if ($path === '/api/login') {
@@ -190,6 +191,30 @@ function garantirPostsIniciais(PDO $db): void {
 /** Preços das duas planilhas de psicologia (e o link de compra da de Controle Financeiro), aplicados UMA vez nas páginas que
  *  já estão no ar. Só preenche o preço se estiver vazio e só troca o link se ainda for o antigo: o que foi editado no painel
  *  não é sobrescrito. Instalações novas já nascem certas pelos arquivos de api/seed*. Falha engolida: nunca derruba a API. */
+/** Preço da "Planilha de Controle Financeiro Pessoal" (R$ 4,90), aplicado UMA vez na página que já está no ar. Só preenche se o preço estiver
+ *  vazio: o que for editado no painel não é sobrescrito. Instalações novas já nascem com o preço pelo arquivo de api/seeds. Falha engolida. */
+function ajustarPrecoControlePessoal(PDO $db): void {
+  $marcador = 'ajuste:preco-controle-pessoal-v1';
+  try {
+    $db->exec('CREATE TABLE IF NOT EXISTS migracoes (
+      nome VARCHAR(80) PRIMARY KEY,
+      aplicada_em VARCHAR(40) NOT NULL
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4');
+    $stmt = $db->prepare('SELECT 1 FROM migracoes WHERE nome = ?');
+    $stmt->execute([$marcador]);
+    if ($stmt->fetchColumn()) return;
+    $existe = $db->prepare("SELECT 1 FROM posts WHERE tipo = 'infoproduto' AND slug = ?");
+    $existe->execute(['planilha-controle-financeiro-pessoal']);
+    if (!$existe->fetchColumn()) return;   // a página ainda não foi criada (a semente roda antes e a cria): tenta na próxima chamada
+    $agora = nowIso();
+    $db->prepare("UPDATE posts SET preco_label = ?, atualizado_em = ? WHERE tipo = 'infoproduto' AND slug = ? AND (preco_label IS NULL OR preco_label = '')")
+       ->execute(['R$ 4,90', $agora, 'planilha-controle-financeiro-pessoal']);
+    $db->prepare('INSERT IGNORE INTO migracoes (nome, aplicada_em) VALUES (?, ?)')->execute([$marcador, $agora]);
+  } catch (Throwable $e) {
+    // sem alarde: tenta de novo na próxima chamada
+  }
+}
+
 function ajustarPrecosPlanilhas(PDO $db): void {
   $marcador = 'ajuste:precos-planilhas-v1';
   try {

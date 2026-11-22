@@ -3,7 +3,7 @@
  * Semente (uma única vez): página de venda da "Planilha de Controle Financeiro Pessoal".
  * Aplicada por api/index.php (garantirPostsIniciais) quando as imagens listadas já chegaram do deploy.
  * Depois de criada, é editada normalmente no painel; se for apagada lá, não volta.
- * Sem preço de propósito: o valor aparece no checkout da Hotmart; para mostrá-lo na página e no card, preencha "Preço" no painel.
+ * Preço R$ 4,90 (a página que já estava no ar recebe o valor por api/index.php, ajustarPrecoControlePessoal; depois disso o preço é editado no painel).
  */
 return [
   'arquivos' => ["/assets/img/produtos/controle-financeiro-pessoal/capa.png", "/assets/img/produtos/controle-financeiro-pessoal/checagens.png", "/assets/img/produtos/controle-financeiro-pessoal/detalhe-do-mes.png", "/assets/img/produtos/controle-financeiro-pessoal/instrucoes.png", "/assets/img/produtos/controle-financeiro-pessoal/lancamentos.png", "/assets/img/produtos/controle-financeiro-pessoal/orcamento.png", "/assets/img/produtos/controle-financeiro-pessoal/painel-comparativo.png", "/assets/img/produtos/controle-financeiro-pessoal/painel-indicadores.png", "/assets/img/produtos/controle-financeiro-pessoal/painel-visao-geral.png", "/assets/img/produtos/controle-financeiro-pessoal/parametros.png"],
@@ -19,7 +19,7 @@ return [
  "autor": "CM Soluções Financeiras",
  "capa": "/assets/img/produtos/controle-financeiro-pessoal/capa.png",
  "capaAlt": "Planilha de Controle Financeiro Pessoal, com o painel do mês em destaque",
- "precoLabel": "",
+ "precoLabel": "R$ 4,90",
  "gratuito": false,
  "linkCompra": "https://pay.hotmart.com/F107277810N",
  "ctaRotulo": "Quero a planilha",
