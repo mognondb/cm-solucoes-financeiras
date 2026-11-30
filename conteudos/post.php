@@ -7,6 +7,7 @@
 declare(strict_types=1);
 require __DIR__ . '/_layout.php';
 require __DIR__ . '/_capa.php';
+require_once __DIR__ . '/_instagram.php';
 
 $tipo = defined('CM_TIPO') ? CM_TIPO : 'blog';
 $slug = strtolower(trim((string)($_GET['slug'] ?? '')));
@@ -69,6 +70,7 @@ $compartilhar = rawurlencode($r['titulo'] . ' ' . $urlAbs);
 $tempo = blogTempoLeitura($blocos);
 $tags = array_values(array_filter(array_map('trim', explode(',', (string)($r['tags'] ?? '')))));
 $externo = blogUrlExterna($cta['url']);
+$igOk = !$venda && cmInstagramDisponivel(); // botão "Instagram" (imagem do artigo) só nos artigos do blog
 ?>
 <?php if ($venda): ?>
 <!-- =============================== PÁGINA DE VENDA =============================== -->
@@ -141,6 +143,9 @@ $externo = blogUrlExterna($cta['url']);
       <span>Compartilhar</span>
       <a href="https://wa.me/?text=<?= $compartilhar ?>" target="_blank" rel="noopener noreferrer">WhatsApp</a>
       <a href="https://www.linkedin.com/sharing/share-offsite/?url=<?= rawurlencode($urlAbs) ?>" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+      <?php if ($igOk): ?><a href="<?= blogEsc(cmInstagramUrl($r, 'story')) ?>" target="_blank" rel="noopener noreferrer" data-instagram
+         data-ig-story="<?= blogEsc(cmInstagramUrl($r, 'story')) ?>" data-ig-feed="<?= blogEsc(cmInstagramUrl($r, 'feed')) ?>"
+         data-ig-link="<?= blogEsc($urlAbs) ?>" data-ig-titulo="<?= blogEsc($r['titulo']) ?>" data-ig-arquivo="<?= blogEsc('cm-' . $r['slug']) ?>">Instagram</a><?php endif; ?>
       <button type="button" data-copiar-link="<?= blogEsc($urlAbs) ?>">Copiar link</button>
     </div>
   </footer>
@@ -162,6 +167,35 @@ $externo = blogUrlExterna($cta['url']);
     <p class="c-todos"><a href="/conteudos/">Ver todos os conteúdos →</a></p>
   </div>
 </section>
+<?php endif; ?>
+<?php if ($igOk): ?>
+<dialog class="ig" id="igDialog" aria-labelledby="igTitulo">
+  <div class="ig-cab">
+    <h2 id="igTitulo">Compartilhar no Instagram</h2>
+    <button type="button" class="ig-x" data-ig-fechar aria-label="Fechar">×</button>
+  </div>
+  <div class="ig-corpo">
+    <div class="ig-previa carregando" data-formato="story"><img alt="" width="540" height="960"></div>
+    <div class="ig-lado">
+      <p class="ig-intro">O Instagram não aceita link pronto numa publicação. Por isso, geramos uma imagem deste artigo para você publicar e colocar o link junto.</p>
+      <div class="ig-formatos" role="group" aria-label="Formato da imagem">
+        <button type="button" data-ig-formato="story" aria-pressed="true"><b>Stories</b><small>1080 × 1920</small></button>
+        <button type="button" data-ig-formato="feed" aria-pressed="false"><b>Feed</b><small>1080 × 1350</small></button>
+      </div>
+      <div class="ig-acoes">
+        <button type="button" class="btn btn-primary" data-ig-compartilhar hidden>Compartilhar imagem</button>
+        <a class="btn btn-outline" data-ig-baixar href="<?= blogEsc(cmInstagramUrl($r, 'story')) ?>" download>Baixar imagem</a>
+        <button type="button" class="btn btn-outline" data-ig-copiar>Copiar link do artigo</button>
+        <a class="btn btn-ghost" href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer">Abrir o Instagram</a>
+      </div>
+      <p class="ig-aviso" role="status" aria-live="polite"></p>
+      <ol class="ig-passos">
+        <li><strong>Stories:</strong> publique a imagem, toque em <em>Adesivos › Link</em> e cole o endereço do artigo.</li>
+        <li><strong>Feed:</strong> publique a imagem e deixe o link na bio (ou na legenda, para quem copia).</li>
+      </ol>
+    </div>
+  </div>
+</dialog>
 <?php endif; ?>
 <?php endif; ?>
 <?php cmFechar(['painel' => blogPrecisaPainel($blocos)]); ?>

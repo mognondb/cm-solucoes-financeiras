@@ -144,6 +144,19 @@ capa 1200x630 desenhada pelo servidor com a marca, a categoria e o título (`con
 `assets/fonts/`, infoprodutos mostram também o preço). Se o servidor não conseguir desenhar, usa a
 imagem fixa `assets/img/capa-padrao.png`, que também é a imagem da página inicial e da lista de conteúdos.
 
+**Compartilhar no Instagram:** todo artigo do blog tem, no rodapé, ao lado de WhatsApp e LinkedIn, o botão
+"Instagram". O Instagram não tem endereço de compartilhamento para o navegador e não aceita link pronto numa
+publicação, então o botão abre uma janela com a imagem do artigo (marca, categoria e título, no mesmo desenho
+da capa provisória) em dois formatos: **Stories** 1080x1920 e **Feed** 1080x1350. Nela a pessoa pode
+"Compartilhar imagem" (só aparece onde o navegador consegue compartilhar arquivos, ou seja, no celular: abre a
+lista de apps com o Instagram), "Baixar imagem", "Copiar link do artigo" e "Abrir o Instagram"; o link do artigo
+também é copiado ao compartilhar ou baixar, para colar no adesivo "Link" dos Stories. As imagens são geradas por
+`conteudos/instagram.php` (desenho em `conteudos/_instagram.php`; endereço
+`/conteudos/instagram/story|feed/<endereço>.png`, só para artigos publicados do blog, `noindex`, cache de 7 dias
+com `?v=` que muda quando o título ou a categoria mudam). Se o servidor não tiver GD com FreeType, o botão não
+aparece. Mudou o desenho? Aumente `CM_IG_VERSAO` em `_instagram.php`. Páginas de venda de infoprodutos não têm o
+botão.
+
 Detalhes técnicos: tabela `posts` (criada sozinha na primeira chamada, sem passo manual); código em
 `api/blog_lib.php` (sanitização e renderização) e `api/blog_routes.php` (rotas `/api/posts`,
 `/api/post` públicas e `/api/admin/post*` e `/api/admin/upload` só para administrador); páginas em

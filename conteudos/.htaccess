@@ -1,12 +1,15 @@
 # /conteudos/            -> lista (index.php)
 # /conteudos/sitemap.xml -> mapa do site
 # /conteudos/capa/<endereço>.png -> capa provisória
+# /conteudos/instagram/<story|feed>/<endereço>.png -> imagem para o Instagram
 # /conteudos/<endereco>  -> página do conteúdo
 DirectoryIndex index.php
 RewriteEngine On
 RewriteRule ^sitemap\.xml$ sitemap.php [L]
 # /conteudos/capa/<endereço>.png -> capa provisória desenhada com o título (publicação sem imagem de capa)
 RewriteRule ^capa/([A-Za-z0-9-]+)\.png$ capa.php?slug=$1 [L]
+# /conteudos/instagram/<story|feed>/<endereço>.png -> imagem do artigo para publicar no Instagram
+RewriteRule ^instagram/(story|feed)/([A-Za-z0-9-]+)\.png$ instagram.php?formato=$1&slug=$2 [L]
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
 RewriteRule ^([A-Za-z0-9-]+)/?$ post.php?slug=$1 [QSA,L]
