@@ -44,7 +44,7 @@ if ($venda) {
   if ($preco !== null) $prod['offers'] = ['@type' => 'Offer', 'price' => number_format($preco, 2, '.', ''), 'priceCurrency' => 'BRL', 'availability' => 'https://schema.org/InStock', 'url' => $cta['url']];
   $jsonld = [$prod];
 } else {
-  $art = ['@context' => 'https://schema.org', '@type' => 'Article', 'headline' => $r['titulo'], 'description' => $descricao, 'mainEntityOfPage' => $urlAbs,
+  $art = ['@context' => 'https://schema.org', '@type' => 'Article', 'inLanguage' => 'pt-BR', 'headline' => $r['titulo'], 'description' => $descricao, 'mainEntityOfPage' => $urlAbs,
           'datePublished' => $r['publicado_em'], 'dateModified' => $r['atualizado_em'] ?: $r['publicado_em'],
           'author' => ['@type' => $autor === CM_SITE_NOME ? 'Organization' : 'Person', 'name' => $autor],
           'publisher' => ['@type' => 'Organization', 'name' => CM_SITE_NOME, 'logo' => ['@type' => 'ImageObject', 'url' => cmOrigem() . '/assets/img/logo-cm.png']]];
@@ -101,6 +101,7 @@ $igOk = !$venda && cmInstagramDisponivel(); // botão "Instagram" (imagem do art
   <div class="container">
     <h2>Outros materiais</h2>
     <div class="c-grid"><?php foreach ($outros as $p) echo cmCard($p); ?></div>
+    <p class="c-todos"><a href="/infoprodutos/">Ver todos os materiais →</a></p>
   </div>
 </section>
 <?php endif; ?>

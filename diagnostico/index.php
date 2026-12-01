@@ -4,12 +4,17 @@ declare(strict_types=1);
 require __DIR__ . '/../conteudos/_layout.php';
 
 cmAbrir([
-  'titulo' => 'CM Diagnóstico',
+  'titulo' => 'CM Diagnóstico financeiro gratuito',
   'descricao' => 'Diagnóstico financeiro gratuito para pequenos negócios: análise de saúde financeira, maturidade de gestão e eficiência operacional, adaptada ao seu segmento, em cerca de 6 minutos.',
   'caminho' => '/diagnostico/',
   'css' => ['/assets/css/diagnostico.css?v=5'],
   'corpo' => 'pg-dg dg-root',
   'ativo' => 'diagnostico', // marca o item "Diagnóstico grátis" do menu
+  'jsonld' => [['@context' => 'https://schema.org', '@type' => 'WebApplication', 'name' => 'CM Diagnóstico', 'url' => cmOrigem() . '/diagnostico/',
+    'description' => 'Diagnóstico financeiro gratuito para pequenos negócios: saúde financeira, maturidade de gestão e eficiência operacional, com relatório na hora.',
+    'applicationCategory' => 'BusinessApplication', 'operatingSystem' => 'Qualquer navegador', 'inLanguage' => 'pt-BR', 'isAccessibleForFree' => true,
+    'offers' => ['@type' => 'Offer', 'price' => '0', 'priceCurrency' => 'BRL'],
+    'provider' => ['@type' => 'Organization', 'name' => CM_SITE_NOME, 'url' => cmOrigem() . '/']]],
 ]);
 ?>
 <div id="dg-app" aria-live="polite">

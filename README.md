@@ -164,6 +164,30 @@ Detalhes técnicos: tabela `posts` (criada sozinha na primeira chamada, sem pass
 enviados ficam em `uploads/midia/` no servidor (não vão para o Git). Qualquer pessoa com o endereço
 consegue baixar um arquivo enviado: para produtos pagos, entregue o arquivo pela plataforma de venda.
 
+### Aparecer no Google (SEO)
+
+O que o site já entrega aos buscadores, e onde mexer:
+
+- **Mapa do site:** `/sitemap.xml` (arquivo fixo na raiz, um índice) aponta para `/conteudos/sitemap.xml`, que é
+  gerado na hora por `conteudos/sitemap.php` com a página inicial, as listas (`/conteudos/`, `/infoprodutos/`),
+  o diagnóstico e cada publicação, com a data de atualização. `robots.txt` aponta para o `/sitemap.xml`.
+  Não cadastre sitemap novo à mão: publicar ou editar no painel já atualiza.
+- **Página inicial (`index.html`):** título e descrição com o que as pessoas pesquisam (BPO financeiro), `canonical`,
+  Open Graph e Twitter, e dados estruturados `Organization` + `WebSite` (nome, logo, telefone, e-mail, horário,
+  Instagram e a lista de serviços). Se mudar telefone, e-mail, horário ou serviços na página, ajuste também o bloco
+  `<script type="application/ld+json">` no `<head>`. Os valores (R$) ficam de fora de propósito, para não ficarem
+  desatualizados.
+- **Demais páginas** (`conteudos/_layout.php`): `canonical`, Open Graph, `robots` com `max-image-preview:large`
+  (imagem grande nos resultados e no Discover), `noindex` só em 404. Artigos têm `Article` + `BreadcrumbList`,
+  páginas de venda têm `Product`, `/diagnostico/` tem `WebApplication` e `/infoprodutos/` tem `CollectionPage`.
+- **Vitrine `/infoprodutos/`:** lista, no servidor, todas as páginas de venda publicadas (antes era um redirecionamento
+  para a página inicial). É o caminho que o Google segue até cada material; se não houver nenhum publicado, fica
+  `noindex`. A vitrine da página inicial continua como estava.
+- **Portal, painel e CLINCM** ficam com `noindex` (meta e cabeçalho) e fora do sitemap.
+- **O que depende de você** (não está no código): cadastrar o domínio no Google Search Console (verificação por DNS),
+  enviar o `https://cmfinanceiro.com/sitemap.xml`, pedir a indexação das páginas principais e criar o Perfil da
+  Empresa no Google. Se verificar o Search Console por tag HTML, a tag vai no `<head>` de `index.html`.
+
 ### Usuários com acesso limitado
 
 Além do seu login (usuário/senha configurado como secret do Worker — sempre com

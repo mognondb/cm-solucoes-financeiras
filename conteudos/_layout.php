@@ -59,6 +59,7 @@ function cmAbrir(array $o): void {
 <meta name="description" content="<?= blogEsc($desc) ?>">
 <link rel="canonical" href="<?= blogEsc($url) ?>">
 <?php if (!empty($o['noindex'])): ?><meta name="robots" content="noindex, follow">
+<?php else: ?><meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
 <?php endif; ?>
 <meta property="og:site_name" content="<?= blogEsc(CM_SITE_NOME) ?>">
 <meta property="og:locale" content="pt_BR">
@@ -139,7 +140,7 @@ function cmFechar(array $o = []): void {
       <a href="/conteudos/"><?= blogEsc(BLOG_NOME_PUBLICO) ?></a>
       <a href="/#painel">Painel</a>
       <a href="/#servicos">Serviços</a>
-      <a href="/#infoprodutos">Infoprodutos</a>
+      <a href="/infoprodutos/">Infoprodutos</a>
       <a href="/#contato">Contato</a>
     </div>
     <div class="footer-col">
