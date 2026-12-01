@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Atlas Pinturas · Gestão de Caixa</title>
+<title>Atlas Pinturas · Gestão de Caixa (exemplo)</title>
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="../../assets/img/clientes/demonstrativo.png">
 <style>
@@ -187,12 +187,22 @@ ul.alerts li.bad{border-left-color:var(--neg);background:var(--badbg)}ul.alerts 
   body{background:#fff}.report{border:0;padding:0;max-width:none}.t th{position:static}.twrap{overflow:visible}.chart .s0{stroke:#13708f}
   @page{size:A4;margin:14mm}
 }
+.pub-aviso{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:9px 22px;background:var(--accentbg);border-bottom:1px solid var(--line);font-size:12.5px;color:var(--ink2)}
+.pub-aviso[hidden]{display:none}
+.pub-aviso span{flex:1 1 320px}
+.pub-aviso b{color:var(--brand)}
+.pub-aviso a{color:var(--brand);font-weight:600;text-decoration:none;white-space:nowrap}
+.pub-aviso a:hover{text-decoration:underline}
+.pub-aviso .pub-cta{background:var(--brand);color:#fff;padding:6px 14px;border-radius:999px}
+.pub-aviso .pub-cta:hover{background:var(--brand2);text-decoration:none}
+@media print{.pub-aviso{display:none}}
 </style>
 </head>
 <body>
 <div class="shell">
   <aside><button class="btn sm" id="navtoggle" title="Recolher menu">‹</button><div class="logo-row"><img src="../../assets/img/clientes/demonstrativo.png" alt="Atlas Pinturas Prediais"><span>Gestão de caixa</span></div><nav id="nav"></nav><p class="cm-by">Gestão financeira por<br><b>CM Soluções Financeiras</b></p></aside>
   <div>
+    <div class="pub-aviso" id="pubAviso" hidden><span><b>Relatório de exemplo.</b> A empresa e todos os números são fictícios: é só para você ver como o relatório mensal da CM funciona.</span><a href="/relatorio-exemplo/">Sobre este relatório</a><a class="pub-cta" href="/diagnostico/">Fazer o diagnóstico gratuito</a></div>
     <div class="top">
       <button class="btn" id="menu">☰</button>
       <div class="seg" id="cnpj-switch"><button data-c="01">CNPJ 01</button><button data-c="02">CNPJ 02</button><button data-c="C">Consolidado</button></div>
@@ -1201,12 +1211,18 @@ const NAV_ALIAS = { calendario: 'fluxo', alertas: 'painel', rotina: 'painel', co
 function navTarget(v) { if (v === 'calendario') S.ui.fluxoVis = 'cal'; return NAV_ALIAS[v] || v; }
 function podeVer(id) { return NAV.some(n => n[0] === id) && (isAdmin() || !SOMENTE_ADMIN.has(id)); }
 async function detectarPapel() {
-  try {
-    const r = await fetch('/api/login', { headers: { Authorization: authHeader } });
-    if (r.status === 401) { location.href = '../index.html'; return; }
-    PAPEL = ((await r.json()) || {}).papel || null;
-  } catch (e) { PAPEL = null; }
+  /* Demonstrativo público: sem login abre como visitante (só leitura, só abas de análise). Quem já está logado no painel
+     ou no portal (mesma sessão) recebe o papel de sempre; sessão vencida ou sem servidor segue como visitante. */
+  PAPEL = 'publico';
+  const h = localStorage.getItem('cm_admin_auth') || sessionStorage.getItem('cm_admin_auth') || '';
+  if (h) {
+    try {
+      const r = await fetch('/api/login', { headers: { Authorization: h } });
+      if (r.ok) PAPEL = ((await r.json()) || {}).papel || 'publico';
+    } catch (e) { /* visitante */ }
+  }
   document.body.classList.toggle('nao-admin', !isAdmin());
+  const av = document.getElementById('pubAviso'); if (av) av.hidden = PAPEL !== 'publico';
 }
 
 /* ---------- persistência: demonstrativo ----------
@@ -1215,8 +1231,6 @@ async function detectarPapel() {
    hoje, e passa pelo MESMO caminho de leitura do relatório real. Recarregar a página volta ao
    estado original. */
 const RELATORIO_ID = 'demonstrativo-fechamento-visao-geral';
-const authHeader = localStorage.getItem('cm_admin_auth') || sessionStorage.getItem('cm_admin_auth') || '';
-if (!authHeader) location.href = '../index.html';
 
 /* Gerador da base fictícia (formato do extrato financeiro do Conta Azul) do cliente demonstrativo.
    Tudo aqui é inventado: empresa, obras, clientes, fornecedores, pessoas e valores.
@@ -1462,9 +1476,8 @@ function demoSeed() {
 const Store = {
   ok: true, remoteErr: null, cache: null, cacheAt: null, onRemoteChange: null,
   async open() {
-    // quem entra como "cliente" vê só as abas de análise (como no relatório real); sem API, mostra tudo
+    // visitante sem login: só leitura e só as abas de análise; com login do painel/portal, o papel real
     await detectarPapel();
-    if (PAPEL === null) { PAPEL = 'admin'; document.body.classList.remove('nao-admin'); }
     this.cache = demoSeed(); this.cacheAt = new Date().toISOString();
   },
   async get(k) { return this.cache ? this.cache[k] : undefined; },

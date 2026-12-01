@@ -188,6 +188,28 @@ O que o site já entrega aos buscadores, e onde mexer:
   enviar o `https://cmfinanceiro.com/sitemap.xml`, pedir a indexação das páginas principais e criar o Perfil da
   Empresa no Google. Se verificar o Search Console por tag HTML, a tag vai no `<head>` de `index.html`.
 
+### Relatório de exemplo público (`/relatorio-exemplo/`)
+
+Para mostrar o produto a quem ainda não é cliente **sem expor nenhum cliente real**: a página `relatorio-exemplo/index.php`
+apresenta o relatório mensal do BPO com imagens do demonstrativo (`assets/img/exemplo/`), a lista do que o relatório reúne e
+um botão "Abrir o relatório interativo" que leva a `portal/relatorios/demo.html`.
+
+- **O demonstrativo é 100% fictício** (Atlas Pinturas Prediais) e abre **sem login**, só leitura e só com as abas de análise
+  (sem Lançamentos, Importação, Configurações, Backup e Empreitas), com uma faixa avisando que é um exemplo. Quem está
+  logado no painel ou no portal continua com o papel de sempre (admin vê tudo, sem a faixa). Nada é gravado no servidor.
+- `demo.html` é **gerado**: mudou o `premium.html` ou o comportamento do demonstrativo? Edite `tools/demo/build_demo.py` e
+  rode `python3 tools/demo/build_demo.py` (nunca edite o `demo.html` à mão).
+- O demonstrativo fica com `noindex`; quem aparece no Google é a página `/relatorio-exemplo/` (está no sitemap, com
+  botões na home, no cartão do BPO Financeiro e no rodapé).
+- As quatro imagens da galeria são capturas do demonstrativo (1400 px, WebP) e a de compartilhamento é
+  `relatorio-exemplo-og.jpg` (1200x630). Mudou o visual do relatório? Refaça as capturas.
+- **Relatórios de clientes reais nunca entram aqui**: ficam atrás do login do portal. Para mostrar um caso real, só com
+  autorização por escrito do cliente e com nomes e valores ocultos.
+
+**Cache de CSS/JS:** o navegador e o CDN da Hostinger guardam `arquivo?v=N` por 7 dias. Ao mudar `assets/css/conteudos.css`
+(ou `conteudos.js`), aumente `CM_V_CSS` (ou `CM_V_JS`) em `conteudos/_layout.php` e o `?v=` do `conteudos.css` em `index.html`;
+senão os visitantes continuam recebendo a versão antiga.
+
 ### Usuários com acesso limitado
 
 Além do seu login (usuário/senha configurado como secret do Worker — sempre com

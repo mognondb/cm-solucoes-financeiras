@@ -9,7 +9,7 @@ require_once __DIR__ . '/../api/blog_lib.php';
 
 const CM_SITE_NOME = 'CM Soluções Financeiras';
 const CM_WHATS = '554888766576';
-const CM_V_CSS = 6;
+const CM_V_CSS = 7;
 const CM_V_JS = 1;
 
 function cmOrigem(): string {
@@ -139,6 +139,7 @@ function cmFechar(array $o = []): void {
       <a href="/#sobre">Sobre</a>
       <a href="/conteudos/"><?= blogEsc(BLOG_NOME_PUBLICO) ?></a>
       <a href="/#painel">Painel</a>
+      <a href="/relatorio-exemplo/">Relatório de exemplo</a>
       <a href="/#servicos">Serviços</a>
       <a href="/infoprodutos/">Infoprodutos</a>
       <a href="/#contato">Contato</a>

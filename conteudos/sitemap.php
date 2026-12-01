@@ -1,5 +1,5 @@
 <?php
-/** Mapa do site para os buscadores: página inicial, listas (conteúdos e infoprodutos), diagnóstico e cada publicação. */
+/** Mapa do site para os buscadores: página inicial, listas (conteúdos e infoprodutos), diagnóstico, relatório de exemplo e cada publicação. */
 declare(strict_types=1);
 require __DIR__ . '/_layout.php';
 
@@ -24,6 +24,7 @@ echo '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
   <url><loc><?= blogEsc($o) ?>/conteudos/</loc><?= $data($ultima['blog']) ?></url>
 <?php if ($ultima['infoproduto'] !== ''): ?>  <url><loc><?= blogEsc($o) ?>/infoprodutos/</loc><?= $data($ultima['infoproduto']) ?></url>
 <?php endif; ?>  <url><loc><?= blogEsc($o) ?>/diagnostico/</loc></url>
+  <url><loc><?= blogEsc($o) ?>/relatorio-exemplo/</loc></url>
 <?php foreach ($linhas as $r): ?>
   <url><loc><?= blogEsc($o . blogUrlDoPost($r)) ?></loc><lastmod><?= blogEsc(substr((string)($r['atualizado_em'] ?: $r['publicado_em']), 0, 10)) ?></lastmod></url>
 <?php endforeach; ?>

@@ -6,6 +6,10 @@ empreitas, pessoas e números 100% fictícios. A base é montada em memória por
 formato do Conta Azul, com datas relativas a hoje) e passa pelo mesmo caminho de importação do relatório
 real. Nada é gravado no servidor.
 
+A página é PÚBLICA (aberta pela página /relatorio-exemplo/ do site): sem login, ela abre como visitante, só leitura e só
+com as abas de análise, e mostra uma faixa avisando que é um exemplo fictício. Quem estiver logado no painel ou no
+portal continua com o papel de sempre (admin vê tudo). Continua com noindex: quem aparece no Google é a página de exemplo.
+
 Uso (a partir da raiz do repositório):  python3 tools/demo/build_demo.py
 Rode de novo sempre que o premium.html mudar, para o demonstrativo acompanhar. Esta pasta (tools/) não vai
 para a Hostinger (ver "exclude" em .github/workflows/deploy-hostinger.yml).
@@ -38,7 +42,7 @@ def rep_re(pat, new, n=None, flags=0):
 
 # ---------------------------------------------------------------- cabeçalho / identidade
 rep('<html lang="pt-BR">', '<html lang="pt-BR" data-theme="light">')
-rep('<title>Premium · Gestão de Caixa</title>', '<title>Atlas Pinturas · Gestão de Caixa</title>\n<meta name="robots" content="noindex,nofollow">')
+rep('<title>Premium · Gestão de Caixa</title>', '<title>Atlas Pinturas · Gestão de Caixa (exemplo)</title>\n<meta name="robots" content="noindex,nofollow">')
 rep('../../assets/img/clientes/premium-pinturas.png', '../../assets/img/clientes/demonstrativo.png', 4)
 rep('Premium Pinturas Prediais', 'Atlas Pinturas Prediais', None)
 rep('/* identidade visual Premium Pinturas Prediais: vinho, marrom escuro e dourado */', '/* identidade visual do demonstrativo: verde-oliva e dourado (paleta da CM) */', None) if 'identidade visual Premium' in s else None
@@ -151,8 +155,6 @@ persist = """/* ---------- persistência: demonstrativo ----------
    hoje, e passa pelo MESMO caminho de leitura do relatório real. Recarregar a página volta ao
    estado original. */
 const RELATORIO_ID = 'demonstrativo-fechamento-visao-geral';
-const authHeader = localStorage.getItem('cm_admin_auth') || sessionStorage.getItem('cm_admin_auth') || '';
-if (!authHeader) location.href = '../index.html';
 
 """ + gen + """
 function demoSeed() {
@@ -194,9 +196,8 @@ function demoSeed() {
 const Store = {
   ok: true, remoteErr: null, cache: null, cacheAt: null, onRemoteChange: null,
   async open() {
-    // quem entra como "cliente" vê só as abas de análise (como no relatório real); sem API, mostra tudo
+    // visitante sem login: só leitura e só as abas de análise; com login do painel/portal, o papel real
     await detectarPapel();
-    if (PAPEL === null) { PAPEL = 'admin'; document.body.classList.remove('nao-admin'); }
     this.cache = demoSeed(); this.cacheAt = new Date().toISOString();
   },
   async get(k) { return this.cache ? this.cache[k] : undefined; },
@@ -208,6 +209,38 @@ const Store = {
 
 """
 s = s[:p0] + persist + s[p1:]
+
+# ---------------------------------------------------------------- modo público (sem login)
+rep_re(r"async function detectarPapel\(\) \{.*?\n\}\n",
+       """async function detectarPapel() {
+  /* Demonstrativo público: sem login abre como visitante (só leitura, só abas de análise). Quem já está logado no painel
+     ou no portal (mesma sessão) recebe o papel de sempre; sessão vencida ou sem servidor segue como visitante. */
+  PAPEL = 'publico';
+  const h = localStorage.getItem('cm_admin_auth') || sessionStorage.getItem('cm_admin_auth') || '';
+  if (h) {
+    try {
+      const r = await fetch('/api/login', { headers: { Authorization: h } });
+      if (r.ok) PAPEL = ((await r.json()) || {}).papel || 'publico';
+    } catch (e) { /* visitante */ }
+  }
+  document.body.classList.toggle('nao-admin', !isAdmin());
+  const av = document.getElementById('pubAviso'); if (av) av.hidden = PAPEL !== 'publico';
+}
+""", 1, flags=re.S)
+rep('<div>\n    <div class="top">',
+    '<div>\n    <div class="pub-aviso" id="pubAviso" hidden><span><b>Relatório de exemplo.</b> A empresa e todos os números são fictícios: é só para você ver como o relatório mensal da CM funciona.</span>'
+    '<a href="/relatorio-exemplo/">Sobre este relatório</a><a class="pub-cta" href="/diagnostico/">Fazer o diagnóstico gratuito</a></div>\n    <div class="top">')
+rep('</style>\n</head>', """.pub-aviso{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:9px 22px;background:var(--accentbg);border-bottom:1px solid var(--line);font-size:12.5px;color:var(--ink2)}
+.pub-aviso[hidden]{display:none}
+.pub-aviso span{flex:1 1 320px}
+.pub-aviso b{color:var(--brand)}
+.pub-aviso a{color:var(--brand);font-weight:600;text-decoration:none;white-space:nowrap}
+.pub-aviso a:hover{text-decoration:underline}
+.pub-aviso .pub-cta{background:var(--brand);color:#fff;padding:6px 14px;border-radius:999px}
+.pub-aviso .pub-cta:hover{background:var(--brand2);text-decoration:none}
+@media print{.pub-aviso{display:none}}
+</style>
+</head>""")
 
 open(REPO + '/portal/relatorios/demo.html', 'w', encoding='utf-8').write(s)
 print('ok', len(s))

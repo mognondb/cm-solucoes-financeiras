@@ -272,6 +272,34 @@
 .lb img { max-width: min(1400px, 100%); max-height: 100%; border-radius: 10px; box-shadow: 0 30px 80px rgba(0, 0, 0, .5); }
 .lb button { position: absolute; top: 14px; right: 18px; font-size: 2rem; line-height: 1; color: #fff; background: none; border: 0; cursor: pointer; }
 
+/* ---------------------------------------------------------------- relatório de exemplo (/relatorio-exemplo/) */
+.ex-acoes { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 28px; }
+.ex-nota { margin: 14px 0 0; text-align: center; font-size: .84rem; color: var(--color-text-light); }
+.ex-bloco { padding: 56px 0 8px; }
+.ex-bloco h2 { text-align: center; margin-bottom: 10px; }
+.ex-sub { max-width: 660px; margin: 0 auto 34px; text-align: center; color: var(--color-text-light); line-height: 1.65; }
+.ex-galeria { display: grid; grid-template-columns: repeat(2, 1fr); gap: 22px; }
+.ex-galeria figure { margin: 0; background: #fff; border: 1px solid var(--h-line); border-radius: var(--h-radius); overflow: hidden; box-shadow: var(--h-shadow); }
+.ex-galeria img { display: block; width: 100%; height: auto; cursor: zoom-in; border-bottom: 1px solid var(--h-line); background: var(--h-sage); }
+.ex-galeria figcaption { padding: 16px 20px 20px; font-size: .92rem; line-height: 1.6; color: var(--color-text-light); }
+.ex-galeria figcaption strong { display: block; margin-bottom: 4px; font-family: 'Fraunces', serif; font-weight: 500; font-size: 1.1rem; color: var(--color-olive-dark); }
+.ex-aviso { max-width: 700px; margin: 26px auto 0; text-align: center; font-size: .86rem; color: var(--h-gold-text); line-height: 1.6; }
+.ex-lista { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
+.ex-lista li { display: flex; flex-direction: column; gap: 4px; padding: 18px 20px; background: #fff; border: 1px solid var(--h-line); border-radius: 14px; }
+.ex-lista strong { font-family: 'Fraunces', serif; font-weight: 500; font-size: 1.05rem; color: var(--color-olive-dark); }
+.ex-lista span { font-size: .9rem; line-height: 1.55; color: var(--color-text-light); }
+.ex-passos { max-width: 720px; margin: 0 auto; padding: 0; list-style: none; counter-reset: passo; display: grid; gap: 14px; }
+.ex-passos li { position: relative; padding: 4px 0 4px 54px; line-height: 1.65; color: var(--color-text-light); counter-increment: passo; }
+.ex-passos li::before {
+  content: counter(passo); position: absolute; left: 0; top: 2px; width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  background: var(--h-sage); border: 1px solid var(--h-sage-line); color: var(--color-olive-dark); font-family: 'Fraunces', serif; font-size: 1.05rem;
+}
+.ex-passos strong { color: var(--color-olive-dark); font-weight: 600; }
+.ex-cta { display: flex; flex-wrap: wrap; gap: 12px; }
+.card-exemplo { margin: 10px 0 18px; font-size: .9rem; }
+.card-exemplo a { color: var(--h-gold-text); font-weight: 500; text-underline-offset: 3px; }
+.card-exemplo a:hover { color: var(--color-olive-dark); }
+
 /* ---------------------------------------------------------------- compartilhar no Instagram */
 body.ig-aberto { overflow: hidden; }
 dialog.ig {
@@ -326,6 +354,9 @@ dialog.ig::backdrop { background: rgba(28, 34, 25, .72); }
   .b-imgtexto.lado-dir figure { order: 0; }
 }
 @media (max-width: 720px) {
+  .ex-galeria { grid-template-columns: 1fr; }
+  .ex-bloco { padding-top: 44px; }
+  .ex-cta .btn, .ex-acoes .btn { width: 100%; text-align: center; }
   .ig-corpo { grid-template-columns: 1fr; gap: 18px; }
   .ig-previa { --ig-alt: min(42vh, 340px); justify-self: center; }
   .ig-previa[data-formato="feed"] { width: min(300px, 100%); height: auto; }
