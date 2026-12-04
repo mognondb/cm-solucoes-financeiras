@@ -137,7 +137,9 @@ a **pré-visualização** (computador e celular) com o mesmo visual do site.
 **Publicar por arquivo:** um post também pode entrar no ar sem passar pelo painel: o arquivo `api/seeds/<nome>.php`
 (retorna `['arquivos' => [...imagens exigidas...], 'post' => [...]]`, no mesmo formato do editor) é aplicado uma única vez,
 na primeira chamada da API depois do deploy. Depois de criado, o post é editado normalmente no painel e, se for
-apagado lá, não volta.
+apagado lá, não volta. **Agendamento:** com `'publicadoEm' => '2026-12-08T09:00:00-03:00'` no post, ele entra no banco
+na hora, mas só aparece (lista, página, sitemap e home) a partir dessa data e hora; antes disso a página dá 404. Para mudar
+o dia ou cancelar, edite a data no painel.
 
 **Capa provisória:** publicação sem foto de capa ganha, na prévia do link (WhatsApp, LinkedIn...), uma
 capa 1200x630 desenhada pelo servidor com a marca, a categoria e o título (`conteudos/capa.php`, fontes em
