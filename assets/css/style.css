@@ -174,7 +174,11 @@ img { max-width: 100%; display: block; }
   line-height: 1.4;
 }
 .nav { display: flex; gap: 30px; flex: 1; justify-content: center; }
+/* páginas internas têm 8 links (com "Diagnóstico grátis" e "BPO Financeiro"): sem quebra de linha e um pouco mais juntos */
+.pg-cont .nav { gap: 18px; }
+.pg-cont .nav a { font-size: 0.9rem; }
 .nav a {
+  white-space: nowrap;
   text-decoration: none;
   color: var(--color-text-light);
   font-weight: 400;
@@ -562,13 +566,13 @@ img { max-width: 100%; display: block; }
 .whatsapp-float svg { width: 28px; height: 28px; fill: #fff; }
 
 /* Responsivo */
-/* Menu: com 7 links (incluindo "Conteúdos") o cabeçalho precisa de ~1010px; abaixo de 1040px vira "hambúrguer".
+/* Menu: com 8 links (páginas internas, incluindo "BPO Financeiro") o cabeçalho precisa de ~1130px; abaixo de 1140px vira "hambúrguer".
    O botão do portal vai para dentro do menu aberto, no fluxo normal (sem posição calculada). */
 @media (max-width: 1100px) {
   .nav { gap: 20px; }
 }
 
-@media (max-width: 1040px) {
+@media (max-width: 1140px) {
   .nav, .nav-cta { display: none; }
   .nav-toggle { display: flex; }
 

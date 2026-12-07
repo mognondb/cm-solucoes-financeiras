@@ -23,13 +23,13 @@ $faq = [
   ['Eu perco o controle do dinheiro da empresa?', 'Não. Os pagamentos são agendados no banco com a sua aprovação, e você recebe o fechamento mensal com relatório e uma reunião para conversar sobre os números.'],
   ['Para que tipo de empresa o BPO Financeiro faz sentido?', 'Para empresas e profissionais que movimentam contas, notas e cartões o bastante para tomar tempo do dono, mas que ainda não têm (ou não querem manter) um setor financeiro interno. Se você não tem certeza, o CM Diagnóstico gratuito ajuda a enxergar o seu caso.'],
   ['A CM emite as notas fiscais?', 'Sim. A emissão de notas fiscais e o envio ao cliente fazem parte do BPO Financeiro. A emissão também pode ser contratada separadamente, com valor conforme a quantidade de notas por mês.'],
-  ['Quanto custa o BPO Financeiro?', 'O BPO Financeiro da CM parte de R$ 797 por mês. O orçamento é personalizado conforme o volume de lançamentos, contas, cartões e notas da sua empresa.'],
+  ['Quanto custa o BPO Financeiro?', 'O BPO Financeiro da CM parte de R$ 697 por mês. O orçamento é personalizado conforme o volume de lançamentos, contas, cartões e notas da sua empresa.'],
   ['Como eu começo?', 'Peça um orçamento pelo formulário desta página ou chame a CM no WhatsApp. Você recebe um resumo do que identificamos na conversa, indicamos o nível de apoio mais adequado e alinhamos escopo, prazos e investimento antes de começar.'],
 ];
 
 cmAbrir([
-  'titulo' => 'BPO Financeiro para empresas: a partir de R$ 797/mês',
-  'descricao' => 'Terceirize a rotina financeira da sua empresa: contas a pagar e a receber, conciliação, notas fiscais, fluxo de caixa e relatório mensal. BPO Financeiro a partir de R$ 797/mês. Peça um orçamento.',
+  'titulo' => 'BPO Financeiro para empresas: a partir de R$ 697/mês',
+  'descricao' => 'Terceirize a rotina financeira da sua empresa: contas a pagar e a receber, conciliação, notas fiscais, fluxo de caixa e relatório mensal. BPO Financeiro a partir de R$ 697/mês. Peça um orçamento.',
   'caminho' => '/bpo-financeiro/',
   'ativo' => 'bpo',
   'corpo' => 'pg-bpo',
@@ -39,7 +39,7 @@ cmAbrir([
      'description' => 'Terceirização da rotina financeira da empresa: contas a pagar e a receber, conciliação bancária e de cartões, emissão de notas fiscais, calendário de pagamentos, projeção de caixa e fechamento mensal com relatório interativo.',
      'url' => cmOrigem() . '/bpo-financeiro/', 'inLanguage' => 'pt-BR',
      'provider' => ['@type' => 'Organization', 'name' => CM_SITE_NOME, 'url' => cmOrigem() . '/'],
-     'offers' => ['@type' => 'Offer', 'priceCurrency' => 'BRL', 'price' => '797', 'description' => 'A partir de R$ 797 por mês; orçamento personalizado conforme a demanda de cada cliente.']],
+     'offers' => ['@type' => 'Offer', 'priceCurrency' => 'BRL', 'price' => '697', 'description' => 'A partir de R$ 697 por mês; orçamento personalizado conforme a demanda de cada cliente.']],
     ['@context' => 'https://schema.org', '@type' => 'FAQPage',
      'mainEntity' => array_map(fn($f) => ['@type' => 'Question', 'name' => $f[0], 'acceptedAnswer' => ['@type' => 'Answer', 'text' => $f[1]]], $faq)],
   ],
@@ -50,7 +50,7 @@ cmAbrir([
     <p class="eyebrow">Terceirização financeira</p>
     <h1>BPO Financeiro: o financeiro da sua empresa em dia, sem tomar o seu tempo</h1>
     <p class="hero-sub">A CM cuida das contas a pagar e a receber, da conciliação, das notas fiscais e do fechamento mensal.<span class="so-desktop"> Você acompanha pelo relatório e decide com os números na mão, não no achismo.</span></p>
-    <p class="bpo-preco-chip">A partir de R$ 797/mês</p>
+    <p class="bpo-preco-chip">A partir de R$ 697/mês</p>
     <div class="hero-actions">
       <a href="#orcamento" class="btn btn-primary">Pedir um orçamento</a>
       <a href="<?= htmlspecialchars($whats, ENT_QUOTES) ?>" class="btn btn-outline" target="_blank" rel="noopener">Falar no WhatsApp</a>
@@ -130,7 +130,7 @@ cmAbrir([
     <div class="bpo-preco">
       <div class="bpo-caixa">
         <h3>BPO Financeiro</h3>
-        <p class="bpo-preco-valor">A partir de R$ 797/mês</p>
+        <p class="bpo-preco-valor">A partir de R$ 697/mês</p>
         <p class="bpo-preco-obs">Orçamento personalizado conforme a demanda de cada cliente: volume de lançamentos, contas, cartões e notas.</p>
         <a href="#orcamento" class="btn btn-primary">Pedir um orçamento</a>
       </div>

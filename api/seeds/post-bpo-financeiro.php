@@ -186,7 +186,7 @@ return [
   },
   {
    "t": "texto",
-   "html": "<h3>4. Conversa direta</h3><p>Todo mês há uma reunião de fechamento para olhar os números juntos, e o suporte é feito por WhatsApp. Dúvida no meio do mês não precisa esperar.</p><h3>5. Preço combinado conforme a sua demanda</h3><p>O BPO Financeiro da CM parte de <strong>R$ 797 por mês</strong>, com orçamento personalizado conforme o volume de lançamentos, contas, cartões e notas da sua empresa. Você paga pelo que a sua rotina realmente exige.</p><h3>6. Dá para começar pelo diagnóstico gratuito</h3><p>Antes de contratar qualquer coisa, você pode fazer o <a href=\"/diagnostico/\">CM Diagnóstico</a>. Em cerca de 6 minutos, no modo rápido, ele entrega um relatório com a saúde financeira, a maturidade de gestão e a eficiência operacional do seu negócio, com os pontos de atenção e por onde começar.</p>"
+   "html": "<h3>4. Conversa direta</h3><p>Todo mês há uma reunião de fechamento para olhar os números juntos, e o suporte é feito por WhatsApp. Dúvida no meio do mês não precisa esperar.</p><h3>5. Preço combinado conforme a sua demanda</h3><p>O BPO Financeiro da CM parte de <strong>R$ 697 por mês</strong>, com orçamento personalizado conforme o volume de lançamentos, contas, cartões e notas da sua empresa. Você paga pelo que a sua rotina realmente exige.</p><h3>6. Dá para começar pelo diagnóstico gratuito</h3><p>Antes de contratar qualquer coisa, você pode fazer o <a href=\"/diagnostico/\">CM Diagnóstico</a>. Em cerca de 6 minutos, no modo rápido, ele entrega um relatório com a saúde financeira, a maturidade de gestão e a eficiência operacional do seu negócio, com os pontos de atenção e por onde começar.</p>"
   },
   {
    "t": "faq",
@@ -210,7 +210,7 @@ return [
     },
     {
      "p": "Quanto custa?",
-     "r": "<p>O BPO Financeiro da CM parte de R$ 797 por mês. O orçamento é personalizado conforme o volume de lançamentos, contas, cartões e notas da sua empresa.</p>"
+     "r": "<p>O BPO Financeiro da CM parte de R$ 697 por mês. O orçamento é personalizado conforme o volume de lançamentos, contas, cartões e notas da sua empresa.</p>"
     },
     {
      "p": "Como eu começo?",

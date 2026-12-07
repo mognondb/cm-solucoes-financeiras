@@ -37,7 +37,7 @@ legacy-jekyll-boilerplate/  Arquivos antigos do scaffold padrão do GitHub Pages
 3. **Sobre** — quem é a CM e como ela trabalha.
 4. **Conteúdos** — o conteúdo mais recente (some enquanto nada foi publicado); a lista completa fica em `/conteudos/`.
 5. **Painel** — dashboard interativo de demonstração.
-6. **Serviços** — BPO Financeiro (a partir de R$ 797/mês, com o que está incluso), Emissão de notas fiscais
+6. **Serviços** — BPO Financeiro (a partir de R$ 697/mês, com o que está incluso), Emissão de notas fiscais
    (valor por faixa de notas/mês) e Acompanhamento Estratégico (a partir de R$ 397/mês). Um novo serviço também entra na
    opção "Área de interesse" do formulário (`index.html`) e na lista `CONTATO_INTERESSES` de `api/index.php`.
 7. **Infoprodutos** — planilhas gratuitas e produtos pagos (Hotmart), carregados do
