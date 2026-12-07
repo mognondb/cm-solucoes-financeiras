@@ -93,6 +93,7 @@
     <button class="admin-tab" data-tab="conteudos">Conteúdos</button>
     <button class="admin-tab" data-tab="usuarios">Usuários</button>
     <button class="admin-tab" data-tab="diagnosticos">Diagnósticos</button>
+    <button class="admin-tab" data-tab="contatos">Contatos</button>
     <button class="admin-tab" data-tab="consultorio">Portal CLINCM</button>
   </nav>
 
@@ -193,6 +194,24 @@
       </div>
       <p class="admin-feedback" id="feedbackDiagnosticos" role="status"></p>
       <div class="admin-lista" id="listaDiagnosticos">
+        <p class="loading-placeholder">Carregando...</p>
+      </div>
+    </section>
+
+    <!-- TAB CONTATOS -->
+    <section class="admin-tab-panel" id="tab-contatos" hidden>
+      <p class="admin-field-hint" style="margin-bottom:16px;">
+        Contatos enviados pelos formulários do site (página inicial e página do BPO Financeiro) — a cada envio, a CM
+        recebe um e-mail de aviso. Aqui você vê de qual anúncio ou campanha a pessoa veio.
+      </p>
+      <div class="admin-toolbar">
+        <div></div>
+        <div class="admin-toolbar-actions">
+          <button class="btn btn-ghost btn-sm" id="btnRecarregarContatos">Recarregar</button>
+        </div>
+      </div>
+      <p class="admin-feedback" id="feedbackContatos" role="status"></p>
+      <div class="admin-lista" id="listaContatos">
         <p class="loading-placeholder">Carregando...</p>
       </div>
     </section>
@@ -330,11 +349,24 @@
   </div>
 </div>
 
+<!-- MODAL: DETALHE DO CONTATO -->
+<div class="admin-modal" id="modalContatoDetalhe" hidden>
+  <div class="admin-modal-box admin-modal-box-wide">
+    <h2>Contato — <span id="ctNome"></span></h2>
+    <div id="ctConteudo"></div>
+    <div class="admin-modal-actions">
+      <a id="ctEmailLink" class="btn btn-outline" href="#" hidden>Enviar e-mail</a>
+      <a id="ctWhatsLink" class="btn btn-outline" href="#" target="_blank" rel="noopener" hidden>Abrir WhatsApp</a>
+      <button type="button" class="btn btn-primary" id="btnFecharContatoDetalhe">Fechar</button>
+    </div>
+  </div>
+</div>
+
 <script src="../assets/js/diagnostico-dados.js?v=3"></script>
 <script src="../assets/js/diagnostico-recs.js?v=2"></script>
 <script src="../assets/js/diagnostico-motor.js?v=3"></script>
 <script src="../assets/js/diagnostico-relatorio.js?v=4"></script>
-<script src="admin.js?v=9"></script>
+<script src="admin.js?v=10"></script>
 <script src="consultorio.js?v=1"></script>
 </body>
 </html>

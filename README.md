@@ -321,17 +321,20 @@ erro com "tentar enviar de novo"). No exemplo (simulação) só há o download, 
 
 ## Configurações pendentes (precisam dos seus dados reais)
 
-### 1. Formulário de contato (relatório)
-O formulário geral em `index.html` (`id="formRelatorio"`) está apontando para:
-```html
-action="https://formspree.io/f/SEU_FORM_ID"
-```
-Para funcionar de verdade:
-1. Crie uma conta gratuita em https://formspree.io
-2. Crie um formulário, configure o e-mail de destino como `contato@cmfinanceiro.com`
-   e copie o endpoint gerado (`https://formspree.io/f/xxxxxxx`)
-3. Substitua `SEU_FORM_ID` pelo ID real em `index.html`
+### 1. Formulário de contato (já configurado: sem Formspree)
+Os formulários de contato do site (`#formRelatorio` na página inicial e o da página `/bpo-financeiro/`) usam o
+próprio servidor, não um serviço externo. O script `assets/js/contato.js` envia qualquer
+`<form data-contato-form data-origem="...">` para `POST /api/contato`, que:
+- valida nome, telefone/WhatsApp com DDD, e-mail (opcional, se vier tem de ser válido) e o aceite do contato;
+- descarta robôs (campo-armadilha `website`) e limita 5 envios por hora por pessoa (guarda só um resumo do IP) e 80 por hora no site todo;
+- grava na tabela `contatos` (criada sozinha no primeiro envio) junto com a origem da visita: `utm_source`, `utm_medium`,
+  `utm_campaign`, `utm_term`, `utm_content`, `gclid` e `fbclid`. O script guarda essa origem durante a visita (sessionStorage),
+  então vale mesmo se a pessoa abrir outra página do site antes de enviar;
+- avisa a CM por e-mail (mesmo destino dos avisos do diagnóstico) com link direto para o WhatsApp da pessoa.
 
+Os contatos aparecem no painel, aba **Contatos** (ver, marcar como lido, remover, e de qual campanha veio). Para criar
+outro formulário em qualquer página, basta o `<form>` com os campos `nome`, `telefone`, `email`, `empresa`, `interesse`,
+`mensagem`, o campo-armadilha, a caixa `consentimento` e o script `contato.js`.
 
 **Se você já tinha publicado o Worker antes:** toda vez que `admin/worker.js` for
 atualizado (o arquivo ganhou rotas e validações novas várias vezes — clientes/

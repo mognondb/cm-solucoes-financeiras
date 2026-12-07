@@ -179,45 +179,4 @@ async function carregarInfoprodutos() {
 
 carregarInfoprodutos();
 
-// Formulário de contato/relatório via Formspree (ou similar)
-const form = document.getElementById('formRelatorio');
-const feedback = document.getElementById('formFeedback');
-
-form.addEventListener('submit', async (e) => {
-  e.preventDefault();
-  feedback.textContent = '';
-  feedback.className = 'form-feedback';
-
-  const actionUrl = form.getAttribute('action');
-  if (!actionUrl || actionUrl.includes('SEU_FORM_ID')) {
-    feedback.textContent = 'Formulário ainda não configurado: defina o endpoint de envio (ex.: Formspree) no atributo action do form.';
-    feedback.classList.add('error');
-    return;
-  }
-
-  const submitBtn = form.querySelector('button[type="submit"]');
-  submitBtn.disabled = true;
-  submitBtn.textContent = 'Enviando...';
-
-  try {
-    const response = await fetch(actionUrl, {
-      method: 'POST',
-      body: new FormData(form),
-      headers: { Accept: 'application/json' },
-    });
-
-    if (response.ok) {
-      feedback.textContent = 'Solicitação enviada com sucesso! Em breve entraremos em contato.';
-      feedback.classList.add('success');
-      form.reset();
-    } else {
-      throw new Error('Falha no envio');
-    }
-  } catch (err) {
-    feedback.textContent = 'Não foi possível enviar agora. Tente novamente em instantes.';
-    feedback.classList.add('error');
-  } finally {
-    submitBtn.disabled = false;
-    submitBtn.textContent = 'Enviar solicitação';
-  }
-});
+// O envio do formulário de contato ('#formRelatorio') é tratado por assets/js/contato.js (grava no painel e avisa a CM por e-mail).

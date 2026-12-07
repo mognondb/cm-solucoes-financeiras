@@ -712,6 +712,154 @@ function diagnosticoToJson(array $r): array {
   ];
 }
 
+// ---------- contatos: formulário "Relatório de Interesse" da página inicial e da página do BPO ----------
+// Cada envio é guardado no banco (aba "Contatos" do painel) e avisado por e-mail. Guarda também de onde a pessoa veio
+// (UTM, gclid, fbclid) para saber qual anúncio trouxe o contato. O IP não é guardado: só um resumo (hash) para limitar abusos.
+const CONTATO_MAX_POR_IP_HORA = 5;           // envios por pessoa (IP) em 1 hora
+const CONTATO_MAX_NO_SITE_HORA = 80;         // envios no site todo em 1 hora (proteção contra despejo em massa)
+const CONTATO_INTERESSES = ['Diagnóstico Financeiro (gratuito)', 'BPO Financeiro', 'Emissão de notas fiscais', 'Outro'];
+
+function garantirTabelaContatos(PDO $db): void {
+  static $feito = false;
+  if ($feito) return;
+  $db->exec('CREATE TABLE IF NOT EXISTS contatos (
+    id VARCHAR(40) PRIMARY KEY,
+    nome VARCHAR(120) NOT NULL,
+    email VARCHAR(160) NOT NULL DEFAULT \'\',
+    telefone VARCHAR(40) NOT NULL DEFAULT \'\',
+    empresa VARCHAR(120) NOT NULL DEFAULT \'\',
+    interesse VARCHAR(80) NOT NULL DEFAULT \'\',
+    mensagem TEXT NULL,
+    origem VARCHAR(40) NOT NULL DEFAULT \'\',
+    pagina VARCHAR(200) NOT NULL DEFAULT \'\',
+    campanha VARCHAR(600) NOT NULL DEFAULT \'\',
+    ip_hash CHAR(16) NOT NULL DEFAULT \'\',
+    lido TINYINT(1) NOT NULL DEFAULT 0,
+    criado_em VARCHAR(40) NOT NULL,
+    INDEX idx_contatos_criado (criado_em),
+    INDEX idx_contatos_ip (ip_hash, criado_em)
+  ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4');
+  $feito = true;
+}
+
+function contatoToJson(array $r): array {
+  return [
+    'id' => $r['id'], 'nome' => $r['nome'], 'email' => $r['email'], 'telefone' => $r['telefone'], 'empresa' => $r['empresa'],
+    'interesse' => $r['interesse'], 'mensagem' => $r['mensagem'] ?? '', 'origem' => $r['origem'], 'pagina' => $r['pagina'],
+    'campanha' => ($r['campanha'] ?? '') !== '' ? (json_decode($r['campanha'], true) ?: new stdClass()) : new stdClass(),
+    'lido' => (bool)$r['lido'], 'criadoEm' => $r['criado_em'],
+  ];
+}
+
+/** Aviso por e-mail à CM a cada contato (melhor esforço: o registro já está no painel). Só texto simples. */
+function avisarNovoContato(PDO $db, array $c): void {
+  try {
+    $stmt = $db->prepare('SELECT COUNT(*) FROM contatos WHERE criado_em >= ?');
+    $stmt->execute([gmdate('Y-m-d\TH:i:s', time() - 3600)]);
+    if ((int)$stmt->fetchColumn() > 12) return; // o painel guarda tudo; a caixa de e-mail não enche
+    $limpa = fn($v, $max = 160) => mb_substr(preg_replace('/[\x00-\x1F\x7F]+/u', ' ', trim((string)$v)), 0, $max);
+    $dig = preg_replace('/\D+/', '', (string)$c['telefone']);
+    $wa = $dig !== '' ? 'https://wa.me/' . (strlen($dig) <= 11 ? '55' . $dig : $dig) : '';
+    $camp = []; foreach ((array)$c['campanha'] as $k => $v) $camp[] = $limpa($k, 20) . '=' . $limpa($v, 80);
+    $corpo = "Novo contato pelo site cmfinanceiro.com.\n\n"
+      . 'Nome: ' . $limpa($c['nome'], 120) . "\n"
+      . 'Empresa: ' . ($limpa($c['empresa'], 120) ?: '-') . "\n"
+      . 'E-mail: ' . ($limpa($c['email']) ?: '-') . "\n"
+      . 'WhatsApp: ' . $limpa($c['telefone'], 40) . ($wa !== '' ? "  ($wa)" : '') . "\n"
+      . 'Interesse: ' . ($limpa($c['interesse'], 80) ?: '-') . "\n"
+      . 'Origem: ' . ($limpa($c['origem'], 40) ?: '-') . ($c['pagina'] !== '' ? ' (' . $limpa($c['pagina'], 200) . ')' : '') . "\n"
+      . 'Campanha: ' . ($camp ? implode(' | ', $camp) : 'sem campanha (acesso direto, orgânico ou indicação)') . "\n\n"
+      . "Mensagem:\n" . (trim((string)$c['mensagem']) !== '' ? mb_substr(preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]+/u', ' ', trim((string)$c['mensagem'])), 0, 1500) : '-') . "\n\n"
+      . "O contato fica guardado no painel administrativo, na aba Contatos.";
+    $headers = "From: CM Soluções Financeiras <nao-responda@cmfinanceiro.com>\r\nContent-Type: text/plain; charset=UTF-8";
+    @mail(EMAIL_RESET_SENHA, 'Novo contato pelo site: ' . $limpa($c['nome'] ?: 'sem nome', 60), $corpo, $headers);
+  } catch (Throwable $e) {
+    // sem alarde
+  }
+}
+
+if ($path === '/api/contato') {
+  if ($method === 'POST') {
+    $dados = bodyJson();
+    if (!empty($dados['website'])) jsonResponse(['ok' => true]); // campo-armadilha: bots preenchem, finge sucesso
+    $limpa = fn($v, $max) => mb_substr(preg_replace('/[\x00-\x1F\x7F]+/u', ' ', trim((string)($v ?? ''))), 0, $max);
+
+    $nome = $limpa($dados['nome'] ?? '', 120);
+    if (mb_strlen($nome) < 2) jsonResponse(['message' => 'Informe o seu nome'], 400);
+    $email = $limpa($dados['email'] ?? '', 160);
+    if ($email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL)) jsonResponse(['message' => 'Informe um e-mail válido'], 400);
+    $telefone = $limpa($dados['telefone'] ?? '', 40);
+    $dig = preg_replace('/\D+/', '', $telefone);
+    if (strlen($dig) < 10 || strlen($dig) > 13) jsonResponse(['message' => 'Informe um telefone ou WhatsApp com DDD'], 400);
+    if (empty($dados['consentimento'])) jsonResponse(['message' => 'É preciso concordar com o contato para enviar'], 400);
+
+    $interesse = in_array($dados['interesse'] ?? '', CONTATO_INTERESSES, true) ? $dados['interesse'] : 'Outro';
+    $origem = preg_match('/^[a-z0-9-]{1,40}$/', (string)($dados['origem'] ?? '')) ? (string)$dados['origem'] : 'site';
+    $pagina = (string)($dados['pagina'] ?? '');
+    $pagina = ($pagina !== '' && $pagina[0] === '/' && substr($pagina, 0, 2) !== '//') ? $limpa($pagina, 200) : '';
+    $campanha = [];
+    foreach (['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'gclid', 'fbclid'] as $k) {
+      $v = $limpa($dados['campanha'][$k] ?? '', 120);
+      if ($v !== '') $campanha[$k] = $v;
+    }
+    $campJson = $campanha ? (json_encode($campanha, JSON_UNESCAPED_UNICODE) ?: '') : '';
+    if (strlen($campJson) > 600) $campJson = '';
+
+    garantirTabelaContatos($db);
+    $ip = (string)($_SERVER['HTTP_X_FORWARDED_FOR'] ?? $_SERVER['REMOTE_ADDR'] ?? '');
+    $ip = trim(explode(',', $ip)[0]);
+    $ipHash = substr(hash('sha256', $ip . '|cm-contato'), 0, 16);
+    $desde = gmdate('Y-m-d\TH:i:s', time() - 3600);
+    $stmt = $db->prepare('SELECT COUNT(*) FROM contatos WHERE ip_hash = ? AND criado_em >= ?');
+    $stmt->execute([$ipHash, $desde]);
+    if ((int)$stmt->fetchColumn() >= CONTATO_MAX_POR_IP_HORA) jsonResponse(['message' => 'Recebemos vários envios seus. Tente de novo em alguns minutos ou fale com a gente pelo WhatsApp.'], 429);
+    $stmt = $db->prepare('SELECT COUNT(*) FROM contatos WHERE criado_em >= ?');
+    $stmt->execute([$desde]);
+    if ((int)$stmt->fetchColumn() >= CONTATO_MAX_NO_SITE_HORA) jsonResponse(['message' => 'Não foi possível enviar agora. Fale com a gente pelo WhatsApp.'], 429);
+
+    $c = [
+      'id' => 'ct-' . round(microtime(true) * 1000) . '-' . substr(bin2hex(random_bytes(4)), 0, 6),
+      'nome' => $nome, 'email' => $email, 'telefone' => $telefone, 'empresa' => $limpa($dados['empresa'] ?? '', 120),
+      'interesse' => $interesse, 'mensagem' => mb_substr(trim((string)($dados['mensagem'] ?? '')), 0, 1500),
+      'origem' => $origem, 'pagina' => $pagina, 'campanha' => $campanha,
+    ];
+    $db->prepare('INSERT INTO contatos (id, nome, email, telefone, empresa, interesse, mensagem, origem, pagina, campanha, ip_hash, lido, criado_em) VALUES (?,?,?,?,?,?,?,?,?,?,?,0,?)')
+       ->execute([$c['id'], $c['nome'], $c['email'], $c['telefone'], $c['empresa'], $c['interesse'], $c['mensagem'], $c['origem'], $c['pagina'], $campJson, $ipHash, nowIso()]);
+    avisarNovoContato($db, $c);
+    jsonResponse(['ok' => true]);
+  }
+
+  if ($method === 'DELETE' || $method === 'PATCH') {
+    $sessao = autenticarSessao();
+    if (!$sessao || $sessao['papel'] !== 'admin') jsonResponse(['message' => 'Acesso negado'], 403);
+    $id = $_GET['id'] ?? null;
+    if (!$id) jsonResponse(['message' => 'Parâmetro "id" obrigatório'], 400);
+    garantirTabelaContatos($db);
+    if ($method === 'DELETE') {
+      $db->prepare('DELETE FROM contatos WHERE id = ?')->execute([$id]);
+      jsonResponse(['ok' => true]);
+    }
+    $corpo = bodyJson();
+    $stmt = $db->prepare('UPDATE contatos SET lido = ? WHERE id = ?');
+    $stmt->execute([($corpo['lido'] ?? true) !== false ? 1 : 0, $id]);
+    $stmt = $db->prepare('SELECT * FROM contatos WHERE id = ?');
+    $stmt->execute([$id]);
+    $row = $stmt->fetch();
+    if (!$row) jsonResponse(['message' => 'Não encontrado'], 404);
+    jsonResponse(contatoToJson($row));
+  }
+
+  jsonResponse(['message' => 'Método não suportado'], 405);
+}
+
+if ($path === '/api/contatos') {
+  if ($method !== 'GET') jsonResponse(['message' => 'Método não suportado'], 405);
+  $sessao = autenticarSessao();
+  if (!$sessao || $sessao['papel'] !== 'admin') jsonResponse(['message' => 'Acesso negado'], 403);
+  garantirTabelaContatos($db);
+  jsonResponse(array_map('contatoToJson', $db->query('SELECT * FROM contatos ORDER BY criado_em DESC')->fetchAll()));
+}
+
 // ---------- rotas protegidas por login ----------
 $rotasProtegidas = ['/api/clientes', '/api/cliente', '/api/relatorios', '/api/relatorio', '/api/relatorio-dados', '/api/usuarios', '/api/usuario'];
 if (in_array($path, $rotasProtegidas, true)) {

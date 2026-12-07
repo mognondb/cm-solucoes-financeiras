@@ -401,6 +401,7 @@
     carregarClientes();
     carregarUsuarios();
     carregarDiagnosticos();
+    carregarContatos();
   }
 
   // ---------- Carregar / Renderizar listas ----------
@@ -1056,5 +1057,139 @@
   }
 
   document.getElementById('btnRecarregarDiagnosticos').addEventListener('click', carregarDiagnosticos);
+
+  // ---------- Contatos (formulários do site) ----------
+  const contatosState = { itens: [] };
+
+  async function apiContatos() {
+    const res = await fetch(`${config.apiUrl}/api/contatos`, { headers: { Authorization: authHeader } });
+    const body = await res.json().catch(() => ([]));
+    if (!res.ok) throw new Error(body.message || `Erro (HTTP ${res.status})`);
+    return body;
+  }
+  async function apiContatoAcao(id, metodo, corpo) {
+    const res = await fetch(`${config.apiUrl}/api/contato?id=${encodeURIComponent(id)}`, {
+      method: metodo,
+      headers: { Authorization: authHeader, 'Content-Type': 'application/json' },
+      body: corpo ? JSON.stringify(corpo) : undefined,
+    });
+    const body = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(body.message || `Erro (HTTP ${res.status})`);
+    return body;
+  }
+
+  async function carregarContatos() {
+    const lista = document.getElementById('listaContatos');
+    const feedback = document.getElementById('feedbackContatos');
+    lista.innerHTML = '<p class="loading-placeholder">Carregando...</p>';
+    feedback.textContent = '';
+    feedback.className = 'admin-feedback';
+    try {
+      contatosState.itens = await apiContatos();
+      renderListaContatos();
+    } catch (err) {
+      lista.innerHTML = '';
+      feedback.textContent = err.message;
+      feedback.className = 'admin-feedback error';
+    }
+  }
+
+  // "google / cpc / nome-da-campanha" quando veio de anúncio; "acesso direto ou orgânico" quando não há marcação.
+  function textoCampanha(c) {
+    const k = c.campanha || {};
+    const partes = [k.utm_source, k.utm_medium, k.utm_campaign].filter(Boolean);
+    if (partes.length) return partes.join(' / ');
+    if (k.gclid) return 'Google Ads (gclid)';
+    if (k.fbclid) return 'Meta / Instagram (fbclid)';
+    return 'acesso direto, orgânico ou indicação';
+  }
+  const ORIGENS_CONTATO = { home: 'Página inicial', 'bpo-financeiro': 'Página do BPO Financeiro', site: 'Site' };
+
+  function renderListaContatos() {
+    const lista = document.getElementById('listaContatos');
+    if (contatosState.itens.length === 0) {
+      lista.innerHTML = '<p class="loading-placeholder">Nenhum contato recebido ainda.</p>';
+      return;
+    }
+    lista.innerHTML = contatosState.itens.map((c) => `
+      <div class="admin-item ${c.lido ? '' : 'novo'}" data-id="${escapeHtml(c.id)}">
+        <div class="admin-item-info">
+          <h4>${escapeHtml(c.nome)}${c.empresa ? ` <small>— ${escapeHtml(c.empresa)}</small>` : ''}</h4>
+          <p>${escapeHtml(c.interesse || '—')} · ${escapeHtml(ORIGENS_CONTATO[c.origem] || c.origem || 'Site')} · ${escapeHtml(textoCampanha(c))}</p>
+          <span class="admin-item-meta">${c.criadoEm ? new Date(c.criadoEm).toLocaleString('pt-BR') : ''}${!c.lido ? ' · Novo' : ''}</span>
+        </div>
+        <div class="admin-item-actions">
+          <button class="btn btn-ghost btn-sm" data-acao="ver">Ver</button>
+          <button class="btn btn-ghost btn-sm" data-acao="alternar-lido">${c.lido ? 'Marcar como novo' : 'Marcar como lido'}</button>
+          <button class="btn btn-outline btn-sm" data-acao="remover">Remover</button>
+        </div>
+      </div>`).join('');
+
+    lista.querySelectorAll('.admin-item').forEach((el) => {
+      const id = el.dataset.id;
+      el.querySelector('[data-acao="ver"]').addEventListener('click', () => abrirDetalheContato(id));
+      el.querySelector('[data-acao="alternar-lido"]').addEventListener('click', () => alternarLidoContato(id));
+      el.querySelector('[data-acao="remover"]').addEventListener('click', () => removerContato(id));
+    });
+  }
+
+  function abrirDetalheContato(id) {
+    const c = contatosState.itens.find((i) => i.id === id);
+    if (!c) return;
+    document.getElementById('ctNome').textContent = c.nome;
+    const k = c.campanha || {};
+    const linhas = [
+      ['Nome', c.nome], ['Empresa', c.empresa], ['E-mail', c.email], ['WhatsApp', c.telefone], ['Interesse', c.interesse],
+      ['Enviado em', c.criadoEm ? new Date(c.criadoEm).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' }) : ''],
+      ['De onde veio', `${ORIGENS_CONTATO[c.origem] || c.origem || 'Site'}${c.pagina ? ` (${c.pagina})` : ''}`],
+      ['Campanha', textoCampanha(c)],
+      ['Palavra-chave / termo', k.utm_term], ['Anúncio / conteúdo', k.utm_content],
+    ].filter(([, v]) => v).map(([r, v]) => `<li><strong>${escapeHtml(r)}:</strong> ${escapeHtml(v)}</li>`).join('');
+    document.getElementById('ctConteudo').innerHTML = `<ul class="admin-preview-lista">${linhas}</ul>`
+      + (c.mensagem ? `<h3 class="subtitulo-sm">Mensagem</h3><p style="white-space:pre-wrap">${escapeHtml(c.mensagem)}</p>` : '');
+
+    const email = document.getElementById('ctEmailLink');
+    email.href = `mailto:${encodeURIComponent(c.email || '')}`;
+    email.hidden = !c.email;
+    const wa = document.getElementById('ctWhatsLink');
+    const dig = (c.telefone || '').replace(/\D/g, '');
+    wa.hidden = !dig;
+    if (dig) wa.href = `https://wa.me/${dig.length <= 11 ? '55' + dig : dig}`;
+    document.getElementById('modalContatoDetalhe').hidden = false;
+    if (!c.lido) alternarLidoContato(id, true);
+  }
+  document.getElementById('btnFecharContatoDetalhe').addEventListener('click', () => {
+    document.getElementById('modalContatoDetalhe').hidden = true;
+  });
+
+  async function alternarLidoContato(id, forcarLido) {
+    const c = contatosState.itens.find((i) => i.id === id);
+    if (!c) return;
+    const feedback = document.getElementById('feedbackContatos');
+    const novoValor = forcarLido !== undefined ? forcarLido : !c.lido;
+    try {
+      await apiContatoAcao(id, 'PATCH', { lido: novoValor });
+      c.lido = novoValor;
+      renderListaContatos();
+    } catch (err) {
+      feedback.textContent = err.message;
+      feedback.className = 'admin-feedback error';
+    }
+  }
+
+  async function removerContato(id) {
+    if (!confirm('Remover este contato definitivamente?')) return;
+    const feedback = document.getElementById('feedbackContatos');
+    try {
+      await apiContatoAcao(id, 'DELETE');
+      contatosState.itens = contatosState.itens.filter((c) => c.id !== id);
+      renderListaContatos();
+    } catch (err) {
+      feedback.textContent = err.message;
+      feedback.className = 'admin-feedback error';
+    }
+  }
+
+  document.getElementById('btnRecarregarContatos').addEventListener('click', carregarContatos);
 
 })();

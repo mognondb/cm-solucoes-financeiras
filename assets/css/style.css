@@ -502,6 +502,8 @@ img { max-width: 100%; display: block; }
 .form-feedback { margin: 14px 0 0; font-size: 0.9rem; text-align: center; }
 .form-feedback.success { color: var(--color-olive); }
 .form-feedback.error { color: #b3261e; }
+/* campo-armadilha dos formulários: pessoas não veem, robôs preenchem (o envio é descartado) */
+.campo-armadilha { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 
 /* Campo-armadilha anti-spam: invisível pra gente, visível (e preenchível) só por bots */
 .campo-oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
