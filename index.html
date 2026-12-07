@@ -28,7 +28,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/style.css?v=20">
+<link rel="stylesheet" href="assets/css/style.css?v=22">
 <link rel="stylesheet" href="assets/css/dashboard.css?v=5">
 <link rel="stylesheet" href="assets/css/conteudos.css?v=7">
 <script type="application/ld+json">
@@ -114,6 +114,16 @@
        "name": "Emissão de notas fiscais",
        "serviceType": "Emissão de notas fiscais",
        "description": "Emissão das notas fiscais da empresa e envio ao cliente.",
+       "url": "https://cmfinanceiro.com/#servicos"
+      }
+     },
+     {
+      "@type": "Offer",
+      "itemOffered": {
+       "@type": "Service",
+       "name": "Acompanhamento Estratégico",
+       "serviceType": "Acompanhamento financeiro estratégico",
+       "description": "Revisão das classificações, consolidação, conferência e análise das informações financeiras ao final de cada período, a partir dos registros mantidos pelo cliente. A partir de R$ 397 por mês.",
        "url": "https://cmfinanceiro.com/#servicos"
       }
      },
@@ -317,11 +327,17 @@
 
       <div class="cards-grid servicos-grid">
 
-        <div class="card card-servico" data-interesse="BPO Financeiro">
+        <div class="card card-servico card-servico-destaque" data-interesse="BPO Financeiro">
+          <div class="servico-info">
           <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9z"/><path d="M9 14l2 2 4-4"/></svg></div>
           <h3>BPO Financeiro</h3>
           <p class="card-preco">A partir de R$ 797/mês</p>
           <p class="card-obs">Orçamento personalizado conforme a demanda de cada cliente (volume de lançamentos, contas, cartões e notas).</p>
+          <p class="card-exemplo"><a href="relatorio-exemplo/">Veja um relatório de exemplo →</a></p>
+          <p class="card-exemplo"><a href="bpo-financeiro/">Saiba mais sobre o BPO Financeiro →</a></p>
+          <button class="btn btn-primary card-btn">Quero esse serviço</button>
+          </div>
+          <div class="servico-lista">
           <p class="card-incluso">Incluso</p>
           <ul class="card-lista">
             <li>Contas a pagar e a receber (cadastro e provisão)</li>
@@ -333,9 +349,7 @@
             <li>Fechamento financeiro mensal por centro de custo, com relatório interativo</li>
             <li>Reunião mensal de fechamento e suporte por WhatsApp</li>
           </ul>
-          <p class="card-exemplo"><a href="relatorio-exemplo/">Veja um relatório de exemplo →</a></p>
-          <p class="card-exemplo"><a href="bpo-financeiro/">Saiba mais sobre o BPO Financeiro →</a></p>
-          <button class="btn btn-primary card-btn">Quero esse serviço</button>
+          </div>
         </div>
 
         <div class="card card-servico" data-interesse="Emissão de notas fiscais">
@@ -348,6 +362,21 @@
             <li><span>Até 50 notas/mês</span><strong>R$ 597</strong></li>
             <li><span>Acima de 50 notas/mês</span><strong>Sob consulta</strong></li>
           </ul>
+          <button class="btn btn-ghost card-btn">Quero esse serviço</button>
+        </div>
+
+        <div class="card card-servico" data-interesse="Acompanhamento Estratégico">
+          <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg></div>
+          <h3>Acompanhamento Estratégico</h3>
+          <p class="card-preco">A partir de R$ 397/mês</p>
+          <p class="card-obs">Para quem já registra os próprios dados e quer a análise da CM. Pode ser contratado depois do Diagnóstico e/ou da Implantação Financeira.</p>
+          <p class="card-incluso">Incluso</p>
+          <ul class="card-lista">
+            <li>Revisão geral das classificações e dos registros antes do fechamento</li>
+            <li>Consolidação e conferência das informações ao final de cada período</li>
+            <li>Análise das informações disponíveis</li>
+          </ul>
+          <p class="card-obs">Você registra e mantém os seus dados em uma ferramenta validada pela CM (criada pela CM ou que já seja sua). Não inclui a execução diária da rotina financeira, que é feita no BPO Financeiro.</p>
           <button class="btn btn-ghost card-btn">Quero esse serviço</button>
         </div>
 
@@ -430,6 +459,7 @@
           <option>Diagnóstico Financeiro (gratuito)</option>
           <option>BPO Financeiro</option>
           <option>Emissão de notas fiscais</option>
+          <option>Acompanhamento Estratégico</option>
           <option>Outro</option>
         </select>
 

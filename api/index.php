@@ -717,7 +717,7 @@ function diagnosticoToJson(array $r): array {
 // (UTM, gclid, fbclid) para saber qual anúncio trouxe o contato. O IP não é guardado: só um resumo (hash) para limitar abusos.
 const CONTATO_MAX_POR_IP_HORA = 5;           // envios por pessoa (IP) em 1 hora
 const CONTATO_MAX_NO_SITE_HORA = 80;         // envios no site todo em 1 hora (proteção contra despejo em massa)
-const CONTATO_INTERESSES = ['Diagnóstico Financeiro (gratuito)', 'BPO Financeiro', 'Emissão de notas fiscais', 'Outro'];
+const CONTATO_INTERESSES = ['Diagnóstico Financeiro (gratuito)', 'BPO Financeiro', 'Emissão de notas fiscais', 'Acompanhamento Estratégico', 'Outro'];
 
 function garantirTabelaContatos(PDO $db): void {
   static $feito = false;
