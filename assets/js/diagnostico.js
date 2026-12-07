@@ -75,7 +75,7 @@
     ir(alvo[0], alvo[1], false);
   }
 
-  function comecar() { estado = { r: {}, vista: 'q', q: 'segmento', sim: false, resultado: null, enviado: false, falhaEnvio: false, imp: null, pularRespondidas: false }; limparSalvo(); ir('q', 'segmento'); }
+  function comecar() { if (window.cmTrack) window.cmTrack('diagnostico_iniciado'); estado = { r: {}, vista: 'q', q: 'segmento', sim: false, resultado: null, enviado: false, falhaEnvio: false, imp: null, pularRespondidas: false }; limparSalvo(); ir('q', 'segmento'); }
   function iniciarSimulacao(modo) {
     estado = { r: JSON.parse(JSON.stringify(modo === 'preciso' ? D.EXEMPLO_PRECISO : D.EXEMPLO)), vista: 'perfil', q: null, sim: true, resultado: null, enviado: false, falhaEnvio: false };
     ir('perfil');
@@ -482,7 +482,8 @@
       respostas: D.respostasAplicaveis(estado.r), resultado: res,
     };
     return fetch('/api/diagnostico', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corpo) })
-      .then(function (resp) { return resp.json().catch(function () { return {}; }).then(function (b) { if (!resp.ok) throw new Error(b.message || 'Não foi possível enviar agora.'); return b; }); });
+      .then(function (resp) { return resp.json().catch(function () { return {}; }).then(function (b) { if (!resp.ok) throw new Error(b.message || 'Não foi possível enviar agora.'); return b; }); })
+      .then(function (b) { if (window.cmTrack && !estado.sim) window.cmTrack('diagnostico_concluido', { segmento: estado.r.segmento }); return b; });
   }
 
   /* ------------------------------------------------------------------ PDF do relatório: baixar e receber por e-mail

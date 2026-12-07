@@ -81,7 +81,7 @@ function cmAbrir(array $o): void {
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/css/style.css?v=17">
+<link rel="stylesheet" href="/assets/css/style.css?v=20">
 <link rel="stylesheet" href="/assets/css/conteudos.css?v=<?= CM_V_CSS ?>">
 <?php foreach ((array)($o['css'] ?? []) as $href): ?><link rel="stylesheet" href="<?= blogEsc($href) ?>">
 <?php endforeach; ?>
@@ -159,6 +159,7 @@ function cmFechar(array $o = []): void {
   <div class="container footer-bottom">
     <p>&copy; <span id="ano"><?= date('Y') ?></span> <?= blogEsc(CM_SITE_NOME) ?>. Todos os direitos reservados.</p>
     <p class="footer-cnpj">CNPJ: 68.911.913/0001-01</p>
+    <p class="footer-links"><a href="/privacidade/">Política de Privacidade</a><span data-cookies-preferencias-sep hidden> · </span><a href="#" data-cookies-preferencias hidden>Preferências de cookies</a></p>
   </div>
 </footer>
 
@@ -167,6 +168,7 @@ function cmFechar(array $o = []): void {
   <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16.001 2.667C8.64 2.667 2.667 8.64 2.667 16c0 2.52.697 4.878 1.908 6.889L2.667 29.333l6.61-1.866a13.26 13.26 0 0 0 6.724 1.826c7.36 0 13.333-5.973 13.333-13.333S23.361 2.667 16.001 2.667zm0 24.228a11.11 11.11 0 0 1-5.98-1.74l-.429-.26-4.278 1.208 1.19-4.223-.28-.432a11.09 11.09 0 0 1-1.79-6.048c0-6.144 5.001-11.145 11.147-11.145 6.144 0 11.145 5.001 11.145 11.145 0 6.145-5.001 11.145-11.145 11.145zm6.122-8.321c-.335-.168-1.983-.978-2.29-1.09-.307-.112-.531-.168-.754.168-.223.335-.865 1.09-1.06 1.313-.195.224-.39.252-.726.084-.335-.168-1.415-.522-2.695-1.663-.996-.889-1.669-1.987-1.864-2.322-.195-.335-.021-.516.147-.683.15-.15.335-.39.502-.586.168-.195.223-.335.335-.558.112-.224.056-.419-.028-.586-.084-.168-.754-1.818-1.034-2.49-.272-.654-.548-.565-.754-.576l-.642-.012c-.223 0-.586.084-.893.419-.307.335-1.172 1.146-1.172 2.795s1.2 3.24 1.367 3.464c.168.224 2.362 3.605 5.722 5.055.8.345 1.424.551 1.911.705.803.255 1.534.219 2.112.133.644-.096 1.983-.811 2.263-1.595.28-.783.28-1.455.195-1.595-.084-.14-.307-.224-.642-.391z"/></svg>
 </a>
 
+<script src="/assets/js/analytics.js?v=1"></script>
 <script src="/assets/js/conteudos.js?v=<?= CM_V_JS ?>"></script>
 <?php if (!empty($o['painel'])): ?><script src="/assets/js/dashboard.js?v=4"></script>
 <?php endif; ?>

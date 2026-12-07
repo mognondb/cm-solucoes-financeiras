@@ -29,6 +29,6 @@ cmFechar([
     '/assets/js/diagnostico-relatorio.js?v=4',
     '/assets/js/diagnostico-importar.js?v=2',
     '/assets/js/diagnostico-pdf.js?v=2',
-    '/assets/js/diagnostico.js?v=6',
+    '/assets/js/diagnostico.js?v=7',
   ],
 ]);

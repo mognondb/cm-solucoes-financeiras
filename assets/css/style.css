@@ -534,6 +534,9 @@ img { max-width: 100%; display: block; }
 .footer-bottom { padding: 22px 0; text-align: center; font-size: 0.82rem; color: #9aa08c; }
 .footer-bottom p { margin: 0; }
 .footer-cnpj { margin-top: 4px !important; font-size: 0.78rem; opacity: .75; }
+.footer-links { margin-top: 6px !important; font-size: 0.78rem; }
+.footer-links a { color: inherit; text-decoration: underline; opacity: .85; }
+.footer-links a:hover { opacity: 1; }
 
 /* Botão flutuante do WhatsApp */
 .whatsapp-float {
