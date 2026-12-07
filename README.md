@@ -333,6 +333,15 @@ próprio servidor, não um serviço externo. O script `assets/js/contato.js` env
   então vale mesmo se a pessoa abrir outra página do site antes de enviar;
 - avisa a CM por e-mail (mesmo destino dos avisos do diagnóstico) com link direto para o WhatsApp da pessoa.
 
+### E-mails do site (avisos, relatório em PDF, redefinição de senha)
+Todos os e-mails passam por `api/mailer.php` (`cmEnviarEmail`). Se o `config.php` (que fica só no servidor, nunca no GitHub)
+tiver `smtp_host`, `smtp_user` e `smtp_pass`, o envio é por **SMTP autenticado** com uma caixa de e-mail do domínio; sem isso,
+cai no `mail()` do PHP, que em hospedagem compartilhada costuma ser descartado ou ir para o spam. Chaves (veja `api/config.sample.php`):
+`smtp_host`, `smtp_port` (465 ou 587), `smtp_secure` (`ssl`, `tls` ou `none`), `smtp_user`, `smtp_pass`, `smtp_from` e,
+opcional, `aviso_para` (quem recebe os avisos de novo contato e de novo diagnóstico). O botão **Testar aviso por e-mail**, na aba
+Contatos do painel, envia uma mensagem de teste e mostra o caminho usado e o motivo, se falhar. A senha da caixa nunca aparece
+em mensagens de erro.
+
 Os contatos aparecem no painel, aba **Contatos** (ver, marcar como lido, remover, e de qual campanha veio). Para criar
 outro formulário em qualquer página, basta o `<form>` com os campos `nome`, `telefone`, `email`, `empresa`, `interesse`,
 `mensagem`, o campo-armadilha, a caixa `consentimento` e o script `contato.js`.

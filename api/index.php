@@ -8,6 +8,7 @@
 
 declare(strict_types=1);
 require __DIR__ . '/db.php';
+require __DIR__ . '/mailer.php';
 
 header('Content-Type: application/json; charset=utf-8');
 
@@ -340,7 +341,7 @@ function enviarEmailRedefinicao(PDO $db, array $user, string $motivo): void {
       . "Se você não pediu essa redefinição, ignore este e-mail — nada foi alterado ainda.{$avisoSemEmail}";
   }
   $headers = "From: CM Soluções Financeiras <nao-responda@cmfinanceiro.com>\r\nContent-Type: text/plain; charset=UTF-8";
-  @mail($destino, $assunto, $corpo, $headers);
+  cmEnviarEmail($destino, $assunto, $corpo, $headers);
 }
 
 if ($path === '/api/esqueci-senha') {
@@ -644,7 +645,7 @@ function enviarRelatorioPdfPorEmail(array $row, string $pdf): bool {
       . "--$b1\r\nContent-Type: application/pdf; name=\"$arquivo\"\r\nContent-Transfer-Encoding: base64\r\nContent-Disposition: attachment; filename=\"$arquivo\"\r\n\r\n"
       . chunk_split(base64_encode($pdf)) . "\r\n"
       . "--$b1--\r\n";
-    return (bool)@mail($para, $enc('Seu relatório do CM Diagnóstico'), $corpo, $cab);
+    return cmEnviarEmail($para, $enc('Seu relatório do CM Diagnóstico'), $corpo, $cab);
   } catch (Throwable $e) {
     return false;
   }
@@ -687,7 +688,7 @@ function avisarNovoDiagnostico(PDO $db, array $d, array $res, string $segmento):
       . "Principais recomendações:\n" . ($recs ? implode("\n", $recs) : '-') . "\n\n"
       . "O relatório completo e as respostas estão no painel administrativo, na aba Diagnósticos.";
     $headers = "From: CM Soluções Financeiras <nao-responda@cmfinanceiro.com>\r\nContent-Type: text/plain; charset=UTF-8";
-    @mail(EMAIL_RESET_SENHA, 'Novo CM Diagnóstico: ' . $limpa($d['nome'] ?? 'sem nome', 60), $corpo, $headers);
+    cmEnviarEmail(cmEmailAvisos(), 'Novo CM Diagnóstico: ' . $limpa($d['nome'] ?? 'sem nome', 60), $corpo, $headers);
   } catch (Throwable $e) {
     // sem alarde
   }
@@ -772,7 +773,7 @@ function avisarNovoContato(PDO $db, array $c): void {
       . "Mensagem:\n" . (trim((string)$c['mensagem']) !== '' ? mb_substr(preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]+/u', ' ', trim((string)$c['mensagem'])), 0, 1500) : '-') . "\n\n"
       . "O contato fica guardado no painel administrativo, na aba Contatos.";
     $headers = "From: CM Soluções Financeiras <nao-responda@cmfinanceiro.com>\r\nContent-Type: text/plain; charset=UTF-8";
-    @mail(EMAIL_RESET_SENHA, 'Novo contato pelo site: ' . $limpa($c['nome'] ?: 'sem nome', 60), $corpo, $headers);
+    cmEnviarEmail(cmEmailAvisos(), 'Novo contato pelo site: ' . $limpa($c['nome'] ?: 'sem nome', 60), $corpo, $headers);
   } catch (Throwable $e) {
     // sem alarde
   }
@@ -858,6 +859,19 @@ if ($path === '/api/contatos') {
   if (!$sessao || $sessao['papel'] !== 'admin') jsonResponse(['message' => 'Acesso negado'], 403);
   garantirTabelaContatos($db);
   jsonResponse(array_map('contatoToJson', $db->query('SELECT * FROM contatos ORDER BY criado_em DESC')->fetchAll()));
+}
+
+// ---------- teste do envio de e-mail (botão "Testar aviso por e-mail" na aba Contatos do painel) ----------
+if ($path === '/api/email-teste') {
+  if ($method !== 'POST') jsonResponse(['message' => 'Método não suportado'], 405);
+  $sessao = autenticarSessao();
+  if (!$sessao || $sessao['papel'] !== 'admin') jsonResponse(['message' => 'Acesso negado'], 403);
+  $para = cmEmailAvisos();
+  $corpo = "Este é um e-mail de teste do site cmfinanceiro.com, enviado pelo painel administrativo em " . date('d/m/Y H:i') . ".\n\n"
+    . "Se você recebeu esta mensagem, os avisos de novo contato e de novo diagnóstico também chegam.";
+  $headers = "From: CM Soluções Financeiras <nao-responda@cmfinanceiro.com>\r\nContent-Type: text/plain; charset=UTF-8";
+  $ok = cmEnviarEmail($para, 'Teste de e-mail do site da CM', $corpo, $headers, $detalhe);
+  jsonResponse(['ok' => $ok, 'para' => $para, 'detalhe' => $detalhe, 'metodo' => strncmp((string)$detalhe, 'SMTP', 4) === 0 ? 'smtp' : 'mail']);
 }
 
 // ---------- rotas protegidas por login ----------

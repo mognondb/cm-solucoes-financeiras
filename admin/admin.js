@@ -1192,4 +1192,27 @@
 
   document.getElementById('btnRecarregarContatos').addEventListener('click', carregarContatos);
 
+  // Teste do aviso por e-mail: mostra se o servidor aceitou o envio e por qual caminho (SMTP da caixa do domínio ou mail() do PHP).
+  document.getElementById('btnTestarEmail').addEventListener('click', async () => {
+    const botao = document.getElementById('btnTestarEmail');
+    const feedback = document.getElementById('feedbackContatos');
+    botao.disabled = true;
+    feedback.textContent = 'Enviando e-mail de teste...';
+    feedback.className = 'admin-feedback';
+    try {
+      const res = await fetch(`${config.apiUrl}/api/email-teste`, { method: 'POST', headers: { Authorization: authHeader } });
+      const corpo = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(corpo.message || `Erro (HTTP ${res.status})`);
+      feedback.textContent = corpo.ok
+        ? `E-mail de teste enviado para ${corpo.para}. ${corpo.detalhe}. Confira a caixa de entrada e o spam.`
+        : `O e-mail de teste NÃO foi enviado. ${corpo.detalhe}`;
+      feedback.className = corpo.ok ? 'admin-feedback' : 'admin-feedback error';
+    } catch (err) {
+      feedback.textContent = err.message;
+      feedback.className = 'admin-feedback error';
+    } finally {
+      botao.disabled = false;
+    }
+  });
+
 })();
