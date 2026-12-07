@@ -16,7 +16,7 @@
 
   /* ======================= CONFIG: preencha com os códigos das contas ======================= */
   var CONFIG = {
-    ga4: '',                 // Google Analytics 4: ID de medição, ex.: 'G-ABC1234567'
+    ga4: 'G-7YC0NGWX7S',     // Google Analytics 4: ID de medição (fluxo "Cmfin")
     googleAds: '',           // Google Ads: ID da conta, ex.: 'AW-123456789'
     googleAdsRotulos: {      // Google Ads: rótulo (label) de cada conversão criada, ex.: 'AbCdEfGhIjK'
       lead: '',              //   contato enviado pelo formulário
