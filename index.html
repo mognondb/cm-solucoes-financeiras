@@ -28,7 +28,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/style.css?v=24">
+<link rel="stylesheet" href="assets/css/style.css?v=25">
 <link rel="stylesheet" href="assets/css/dashboard.css?v=5">
 <link rel="stylesheet" href="assets/css/conteudos.css?v=7">
 <script type="application/ld+json">
@@ -114,6 +114,16 @@
        "name": "Emissão de notas fiscais",
        "serviceType": "Emissão de notas fiscais",
        "description": "Emissão das notas fiscais da empresa e envio ao cliente.",
+       "url": "https://cmfinanceiro.com/#servicos"
+      }
+     },
+     {
+      "@type": "Offer",
+      "itemOffered": {
+       "@type": "Service",
+       "name": "Assistência Financeira",
+       "serviceType": "Implantação e organização financeira",
+       "description": "Implantação financeira, separação das contas pessoal e jurídica e organização do financeiro, para pequenos empreendedores, empresários e prestadores de serviço. A partir de R$ 297.",
        "url": "https://cmfinanceiro.com/#servicos"
       }
      },
@@ -353,15 +363,16 @@
           </div>
         </div>
 
-        <div class="card card-servico" data-interesse="Emissão de notas fiscais">
-          <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><line x1="9" y1="13" x2="15" y2="13"/><line x1="9" y1="17" x2="13" y2="17"/></svg></div>
-          <h3>Emissão de notas fiscais</h3>
-          <p class="card-obs">Emissão das notas fiscais da sua empresa e envio ao cliente. O valor varia conforme a quantidade de notas por mês.</p>
-          <ul class="preco-tabela">
-            <li><span>Até 30 notas/mês</span><strong>R$ 397</strong></li>
-            <li><span>Até 40 notas/mês</span><strong>R$ 497</strong></li>
-            <li><span>Até 50 notas/mês</span><strong>R$ 597</strong></li>
-            <li><span>Acima de 50 notas/mês</span><strong>Sob consulta</strong></li>
+        <div class="card card-servico" data-interesse="Assistência Financeira">
+          <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5"/><path d="M5.6 5.6l3.9 3.9M14.5 14.5l3.9 3.9M18.4 5.6l-3.9 3.9M9.5 14.5l-3.9 3.9"/></svg></div>
+          <h3>Assistência Financeira</h3>
+          <p class="card-preco">A partir de R$ 297</p>
+          <p class="card-obs">Para pequenos empreendedores, empresários e prestadores de serviço que querem o financeiro implantado e organizado.</p>
+          <p class="card-incluso">Incluso</p>
+          <ul class="card-lista">
+            <li>Implantação financeira</li>
+            <li>Separação das contas pessoal e jurídica</li>
+            <li>Organização do financeiro</li>
           </ul>
           <button class="btn btn-ghost card-btn">Quero esse serviço</button>
         </div>
@@ -378,6 +389,19 @@
             <li>Análise das informações disponíveis</li>
           </ul>
           <p class="card-obs">Você registra e mantém os seus dados em uma ferramenta validada pela CM (criada pela CM ou que já seja sua). Não inclui a execução diária da rotina financeira, que é feita no BPO Financeiro.</p>
+          <button class="btn btn-ghost card-btn">Quero esse serviço</button>
+        </div>
+
+        <div class="card card-servico" data-interesse="Emissão de notas fiscais">
+          <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><line x1="9" y1="13" x2="15" y2="13"/><line x1="9" y1="17" x2="13" y2="17"/></svg></div>
+          <h3>Emissão de notas fiscais</h3>
+          <p class="card-obs">Emissão das notas fiscais da sua empresa e envio ao cliente. O valor varia conforme a quantidade de notas por mês.</p>
+          <ul class="preco-tabela">
+            <li><span>Até 30 notas/mês</span><strong>R$ 397</strong></li>
+            <li><span>Até 40 notas/mês</span><strong>R$ 497</strong></li>
+            <li><span>Até 50 notas/mês</span><strong>R$ 597</strong></li>
+            <li><span>Acima de 50 notas/mês</span><strong>Sob consulta</strong></li>
+          </ul>
           <button class="btn btn-ghost card-btn">Quero esse serviço</button>
         </div>
 
@@ -460,6 +484,7 @@
           <option>Diagnóstico Financeiro (gratuito)</option>
           <option>BPO Financeiro</option>
           <option>Emissão de notas fiscais</option>
+          <option>Assistência Financeira</option>
           <option>Acompanhamento Estratégico</option>
           <option>Outro</option>
         </select>

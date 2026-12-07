@@ -392,9 +392,9 @@ img { max-width: 100%; display: block; }
 .info-nota { margin-top: 32px; font-size: 0.85rem; color: var(--color-text-light); }
 
 /* Serviços e valores */
-.servicos-grid { grid-template-columns: 1fr 1fr; align-items: stretch; margin-top: 8px; }
+.servicos-grid { grid-template-columns: repeat(3, 1fr); align-items: stretch; margin-top: 8px; }
 .card-servico p { flex: none; }
-/* o BPO é o serviço principal: cartão em largura total (informações à esquerda, o que está incluso à direita); os outros dois lado a lado embaixo */
+/* o BPO é o serviço principal: cartão em largura total (informações à esquerda, o que está incluso à direita); os outros três lado a lado embaixo (em telas médias, dois por linha e o último em largura total) */
 .servicos-grid > .card-servico-destaque { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1.25fr; column-gap: 56px; align-items: start; }
 .card-servico-destaque .servico-lista .card-incluso { margin-top: 6px; }
 .card-servico-destaque .servico-lista .card-lista { margin-bottom: 0; }
@@ -599,6 +599,11 @@ img { max-width: 100%; display: block; }
     color: var(--color-olive-dark);
   }
   .home .site-header.open .nav a.nav-cta-m { background: transparent; border-color: #c9d0bd; }
+}
+
+@media (max-width: 1100px) {
+  .servicos-grid { grid-template-columns: 1fr 1fr; }
+  .servicos-grid > .card-servico:last-child { grid-column: 1 / -1; }
 }
 
 @media (max-width: 900px) {
