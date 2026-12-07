@@ -135,7 +135,9 @@
       'font:400 14px/1.5 Inter,system-ui,sans-serif}#cm-cookies p{margin:0;flex:1 1 320px}#cm-cookies a{color:#8f6d38;text-decoration:underline}' +
       '#cm-cookies .cm-ck-bt{display:flex;gap:10px;flex:0 0 auto}#cm-cookies button{font:500 14px Inter,system-ui,sans-serif;border-radius:999px;padding:10px 20px;cursor:pointer;border:1.5px solid #b18a52}' +
       '#cm-cookies .cm-ck-ok{background:#b18a52;color:#2e382a}#cm-cookies .cm-ck-no{background:transparent;color:#5f6f52;border-color:#5f6f52}' +
-      '@media(max-width:560px){#cm-cookies{padding:16px}#cm-cookies .cm-ck-bt{width:100%}#cm-cookies button{flex:1}}';
+      '#cm-cookies .cm-ck-m{display:none}' +
+      '@media(max-width:560px){#cm-cookies{left:10px;right:10px;bottom:10px;padding:12px 14px;gap:10px;font-size:13px;line-height:1.4;border-radius:14px}' +
+      '#cm-cookies .cm-ck-d{display:none}#cm-cookies .cm-ck-m{display:inline}#cm-cookies .cm-ck-bt{width:100%;gap:8px}#cm-cookies button{flex:1;padding:8px 14px;font-size:13px}}';
     document.head.appendChild(st);
   }
 
@@ -144,8 +146,8 @@
     estilo();
     var d = document.createElement('div');
     d.id = 'cm-cookies'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'Aviso de cookies');
-    d.innerHTML = '<p>Usamos cookies e tecnologias parecidas para entender como o site é usado e medir o resultado dos nossos anúncios. ' +
-      'Você pode aceitar ou recusar: o site funciona do mesmo jeito. Saiba mais na <a href="/privacidade/">Política de Privacidade</a>.</p>' +
+    d.innerHTML = '<p><span class="cm-ck-d">Usamos cookies e tecnologias parecidas para entender como o site é usado e medir o resultado dos nossos anúncios. ' +
+      'Você pode aceitar ou recusar: o site funciona do mesmo jeito. Saiba mais na </span><span class="cm-ck-m">Usamos cookies para medir o site e os anúncios. Veja a </span><a href="/privacidade/">Política de Privacidade</a>.</p>' +
       '<div class="cm-ck-bt"><button type="button" class="cm-ck-no">Recusar</button><button type="button" class="cm-ck-ok">Aceitar</button></div>';
     d.querySelector('.cm-ck-ok').addEventListener('click', function () { guardarEscolha('aceito'); d.remove(); carregarTudo(); });
     d.querySelector('.cm-ck-no').addEventListener('click', function () { guardarEscolha('recusado'); d.remove(); });

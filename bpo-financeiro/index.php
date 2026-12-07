@@ -33,7 +33,7 @@ cmAbrir([
   'caminho' => '/bpo-financeiro/',
   'ativo' => 'bpo',
   'corpo' => 'pg-bpo',
-  'css' => ['/assets/css/bpo.css?v=1'],
+  'css' => ['/assets/css/bpo.css?v=2'],
   'jsonld' => [
     ['@context' => 'https://schema.org', '@type' => 'Service', 'serviceType' => 'BPO Financeiro', 'name' => 'BPO Financeiro',
      'description' => 'Terceirização da rotina financeira da empresa: contas a pagar e a receber, conciliação bancária e de cartões, emissão de notas fiscais, calendário de pagamentos, projeção de caixa e fechamento mensal com relatório interativo.',
@@ -49,7 +49,7 @@ cmAbrir([
   <div class="container hero-inner">
     <p class="eyebrow">Terceirização financeira</p>
     <h1>BPO Financeiro: o financeiro da sua empresa em dia, sem tomar o seu tempo</h1>
-    <p class="hero-sub">A CM cuida das contas a pagar e a receber, da conciliação, das notas fiscais e do fechamento mensal. Você acompanha pelo relatório e decide com os números na mão, não no achismo.</p>
+    <p class="hero-sub">A CM cuida das contas a pagar e a receber, da conciliação, das notas fiscais e do fechamento mensal.<span class="so-desktop"> Você acompanha pelo relatório e decide com os números na mão, não no achismo.</span></p>
     <p class="bpo-preco-chip">A partir de R$ 797/mês</p>
     <div class="hero-actions">
       <a href="#orcamento" class="btn btn-primary">Pedir um orçamento</a>

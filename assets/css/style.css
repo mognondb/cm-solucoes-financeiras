@@ -629,3 +629,9 @@ img { max-width: 100%; display: block; }
   .whatsapp-float svg { width: 26px; height: 26px; }
   .footer-bottom { padding-bottom: 86px; }
 }
+
+/* formulários no celular: campos com 16px (o iPhone dá zoom automático em campos menores) e botão de enviar com altura confortável para o toque */
+@media (max-width: 720px) {
+  .form-relatorio input, .form-relatorio select, .form-relatorio textarea { font-size: 16px; }
+}
+.form-relatorio .btn-block { min-height: 48px; }
