@@ -143,6 +143,7 @@ function cmFechar(array $o = []): void {
       <a href="/relatorio-exemplo/">Relatório de exemplo</a>
       <a href="/#servicos">Serviços</a>
       <a href="/bpo-financeiro/">BPO Financeiro</a>
+      <a href="/clinicas/">Raio-X para clínicas</a>
       <a href="/infoprodutos/">Infoprodutos</a>
       <a href="/#contato">Contato</a>
     </div>

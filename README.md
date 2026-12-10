@@ -322,6 +322,26 @@ erro com "tentar enviar de novo"). No exemplo (simulação) só há o download, 
 
 ## Configurações pendentes (precisam dos seus dados reais)
 
+### Raio-X financeiro para clínicas (`/clinicas/`)
+
+Ferramenta gratuita para prospecção de clínicas: quem recebe o link preenche números **aproximados** (3 etapas) e recebe, na hora,
+o ponto de equilíbrio (em R$ e em atendimentos por dia), margem de segurança, ocupação da agenda, custo de faltas e glosas, dinheiro
+de convênio "a caminho", "para onde vai cada R$ 100", gráfico do ponto de equilíbrio, as alavancas ordenadas por ganho e um simulador.
+
+- **Nada do que a pessoa digita é enviado ou guardado**: o cálculo roda no navegador. Os números só vão para a CM se a pessoa usar o
+  formulário da página e deixar marcada a opção "Enviar junto o resultado do meu raio-X" (um resumo em texto entra na mensagem,
+  limite de 1500 caracteres da API). A ferramenta não pede nem aceita dados de pacientes.
+- Arquivos: `clinicas/index.php` (página, campos e FAQ), `assets/js/clinicas-calculo.js` (cálculos puros: `calcular`, `cenario`,
+  `alavancas`, `achados`, `resumoTexto`; mudou uma premissa? ajuste só ali e rode um teste com `node`), `assets/js/clinicas.js` (tela)
+  e `assets/css/clinicas.css` (inclui a impressão: "Salvar em PDF" usa `window.print()` e mostra só o resultado).
+- Premissas: receita líquida = faturado menos a glosa; custos variáveis (repasse, insumos, impostos, taxas de cartão) são % da
+  receita líquida; a agenda comporta salas x horas por dia x dias por mês ÷ duração; uma falta não é reposta. Os limites usados nos
+  alertas (faltas acima de 10%, glosa acima de 5%, prazo de convênio acima de 45 dias, ocupação abaixo de 60% etc.) são referências
+  gerais, não regras: ajuste em `achados()` se a CM tiver outra referência.
+- Eventos de medição (`window.cmTrack`): `raiox_clinica_iniciado`, `raiox_clinica_concluido` (com a especialidade) e `raiox_clinica_pdf`.
+  Nenhum valor financeiro vai para as ferramentas de medição. Os contatos chegam com origem `clinicas` na aba Contatos do painel.
+- Para a prospecção, use links com UTM, por exemplo `https://cmfinanceiro.com/clinicas/?utm_source=whatsapp&utm_medium=prospeccao&utm_campaign=clinicas`.
+
 ### 1. Formulário de contato (já configurado: sem Formspree)
 Os formulários de contato do site (`#formRelatorio` na página inicial e o da página `/bpo-financeiro/`) usam o
 próprio servidor, não um serviço externo. O script `assets/js/contato.js` envia qualquer

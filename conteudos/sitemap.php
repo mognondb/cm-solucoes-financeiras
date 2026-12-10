@@ -26,6 +26,7 @@ echo '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
 <?php endif; ?>  <url><loc><?= blogEsc($o) ?>/diagnostico/</loc></url>
   <url><loc><?= blogEsc($o) ?>/relatorio-exemplo/</loc></url>
   <url><loc><?= blogEsc($o) ?>/bpo-financeiro/</loc></url>
+  <url><loc><?= blogEsc($o) ?>/clinicas/</loc></url>
 <?php foreach ($linhas as $r): ?>
   <url><loc><?= blogEsc($o . blogUrlDoPost($r)) ?></loc><lastmod><?= blogEsc(substr((string)($r['atualizado_em'] ?: $r['publicado_em']), 0, 10)) ?></lastmod></url>
 <?php endforeach; ?>
