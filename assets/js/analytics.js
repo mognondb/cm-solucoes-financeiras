@@ -107,7 +107,7 @@
         if (f) f('track', 'Contact', { content_name: 'whatsapp' });
         break;
       case 'diagnostico_iniciado':
-        if (g && cfg.ga4) g('event', 'diagnostico_iniciado');
+        if (g && cfg.ga4) g('event', 'diagnostico_iniciado', { caminho: params.caminho || '' });
         if (f) f('trackCustom', 'DiagnosticoIniciado');
         break;
       case 'diagnostico_concluido':

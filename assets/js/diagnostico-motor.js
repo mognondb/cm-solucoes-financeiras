@@ -123,7 +123,7 @@
     function resp(id) { var o = opt(id); return o ? o.t : ''; }
 
     /* ---------- indicadores quantitativos (valores exatos no modo preciso; senão, pontos médios das faixas) ---------- */
-    var precisoModo = r.modo === 'preciso';
+    var precisoModo = r.modo === 'preciso' || r.modo === 'intermediario';   // valores reais (em todas as etapas ou só na 2): mostra valores, fontes e painel
     function nv(id) { var v = r[id]; return (typeof v === 'number' && isFinite(v) && porId[id]) ? v : null; }  // valor exato informado
     function vx(base) { var e = nv(base + '_v'); return e !== null ? e : num(base); }                       // exato, ou o ponto médio da faixa
     var equipe = r.equipe && r.equipe !== 'solo';
@@ -380,7 +380,7 @@
     });
     var qTipo = seq.filter(function (q) { return q.etapa === 3 && /_tipo$/.test(q.id) && q.tipo === 'unica'; })[0];
     if (qTipo && D.respondida(qTipo, r)) perfil.push({ rotulo: qTipo.curto, valor: D.rotuloResposta(qTipo, r) });
-    perfil.push({ rotulo: 'Profundidade', valor: precisoModo ? 'Preciso' : 'Rápido' });
+    perfil.push({ rotulo: 'Profundidade', valor: r.modo === 'preciso' ? 'Completo' : r.modo === 'intermediario' ? 'Intermediário' : 'Rápido' });
     var exatos = ['fat_v', 'custo_v', 'fixas_v'].filter(function (id) { return nv(id) !== null; }).length;
     var precisao = !precisoModo ? 'faixas' : exatos === 3 ? 'exata' : exatos > 0 ? 'mista' : 'faixas';
 
@@ -389,7 +389,7 @@
       perfil: perfil, indicadores: indicadores, analises: analises, dimensoes: dimensoes,
       interpretacao: interp, recomendacoes: recs,
       confianca: analises.saude.confianca,
-      modo: precisoModo ? 'preciso' : 'rapido', precisao: precisao, importacao: r._import || null, painel: painel,
+      modo: r.modo === 'preciso' ? 'preciso' : r.modo === 'intermediario' ? 'intermediario' : 'rapido', precisao: precisao, importacao: r._import || null, painel: painel,
     };
   };
 

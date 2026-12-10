@@ -361,18 +361,21 @@
      detalhadas. Quem não sabe o valor exato usa "escolher uma faixa" (r._faixa[idDoValor] = true), que volta à pergunta de
      faixa correspondente. Os valores podem vir de um extrato importado (r._pre, r._origem) e continuam editáveis. */
   function preciso(r) { return r.modo === 'preciso'; }
+  /* três caminhos: rápido (tudo em faixas), intermediário (só a etapa 2, os números do mês, em valores reais) e preciso/completo (valores reais em todas as etapas,
+     detalhes do segmento e importação do extrato). valorEm diz se, nesta etapa, as perguntas de faixa viram campos de valor. */
+  function valorEm(r, etapa) { return r.modo === 'preciso' || (r.modo === 'intermediario' && etapa === 2); }
   function emFaixa(r, id) { return !!(r._faixa && r._faixa[id]); }
-  D._u.preciso = preciso;
+  D._u.preciso = preciso; D._u.valorEm = valorEm;
   var iA = function (id) { for (var i = 0; i < D.PERGUNTAS.length; i++) if (D.PERGUNTAS[i].id === id) return i; return -1; };
 
   /* cria idValor logo depois de idFaixa e esconde a pergunta de faixa enquanto o modo for preciso */
   function par(idFaixa, idValor, cfg) {
     var i = iA(idFaixa), qf = D.PERGUNTAS[i], seF = qf.se || function () { return true; };
-    qf.se = function (r) { return seF(r) && (!preciso(r) || emFaixa(r, idValor)); };
+    qf.se = function (r) { return seF(r) && (!valorEm(r, qf.etapa) || emFaixa(r, idValor)); };
     var qv = {
       id: idValor, etapa: qf.etapa, tipo: 'valor', unidade: cfg.unidade || 'R$', curto: qf.curto, faixaDe: idFaixa, textoFaixa: cfg.textoFaixa || 'Não sei o valor exato: escolher uma faixa',
       titulo: cfg.titulo || qf.titulo, ajuda: cfg.ajuda !== undefined ? cfg.ajuda : qf.ajuda, max: cfg.max || 1e8,
-      se: function (r) { return seF(r) && preciso(r) && !emFaixa(r, idValor); },
+      se: function (r) { return seF(r) && valorEm(r, qf.etapa) && !emFaixa(r, idValor); },
     };
     D.PERGUNTAS.splice(i + 1, 0, qv);
   }
@@ -380,7 +383,7 @@
   function nova(idAntes, q) {
     var se = q.se || function () { return true; };
     q.tipo = 'valor'; q.unidade = q.unidade || 'R$'; q.max = q.max || 1e8;
-    q.se = function (r) { return preciso(r) && se(r); };
+    q.se = function (r) { return valorEm(r, q.etapa) && se(r); };
     D.PERGUNTAS.splice(iA(idAntes) + 1, 0, q);
   }
   var NOUN = { alimentacao: 'pedido ou venda', saude: 'atendimento', estetica: 'atendimento', comercio: 'venda', servicos: 'cliente ou projeto atendido', outro: 'venda' };

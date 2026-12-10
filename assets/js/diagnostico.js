@@ -9,6 +9,25 @@
   if (!raiz || !D) return;
 
   var esc = D.esc;
+
+  /* ------------------------------------------------------------------ caminhos: a profundidade é escolhida ANTES de começar, com o tempo de cada um.
+     Tempos estimados para quem já tem as informações à mão (12 a 15 s por pergunta de escolha, 30 a 40 s por número). Mudou a quantidade de perguntas? Reveja os tempos.
+     rapido = faixas aproximadas; intermediario = os números do mês (etapa 2) em valores reais; preciso = valores reais em todas as etapas, detalhes do segmento e extrato. */
+  var CAMINHOS = [
+    { id: 'rapido', nome: 'Rápida', tempo: '6 a 8 minutos', extra: '', resumo: 'Faixas aproximadas, sem números exatos.', btn: 'Começar a rápida',
+      precisa: 'Nada à mão: você responde de cabeça, escolhendo faixas.',
+      recebe: 'Saúde financeira, maturidade de gestão e eficiência operacional, com as prioridades de melhoria.' },
+    { id: 'intermediario', nome: 'Intermediária', tempo: '10 a 12 minutos', extra: '', resumo: 'Os números do mês em valores reais; o restante em faixas.', btn: 'Começar a intermediária',
+      precisa: 'Faturamento, custos, despesas fixas, folha, saldo em caixa, impostos e retirada do mês. Se preferir, o extrato do banco preenche boa parte.',
+      recebe: 'Tudo da rápida, mais resultado do mês, ponto de equilíbrio, meta diária, cobertura de caixa e painel gráfico, calculados com os seus números.' },
+    { id: 'preciso', nome: 'Completa', tempo: '12 a 15 minutos', extra: ', mais o tempo de reunir os dados', resumo: 'Valores reais em todas as etapas, com os detalhes do seu segmento.', btn: 'Começar a completa',
+      precisa: 'Os números da intermediária, mais os detalhes do segmento (como agenda e faltas, estoque ou horas), dívidas e prazos de receber e pagar. Os extratos dos últimos 3 meses ajudam.',
+      recebe: 'Tudo da intermediária, mais os indicadores do segmento, o ciclo financeiro e o retrato mais exato do negócio.' }
+  ];
+  var CAMINHO_URL = { rapida: 'rapido', rapido: 'rapido', intermediaria: 'intermediario', intermediario: 'intermediario', completa: 'preciso', completo: 'preciso', precisa: 'preciso', preciso: 'preciso' };
+  function modoValido(m) { return m === 'preciso' || m === 'intermediario' ? m : 'rapido'; }
+  /* link com ?caminho=rapida|intermediaria|completa destaca esse caminho na tela inicial (a pessoa ainda escolhe e clica) */
+  function caminhoSugerido() { var m = /[?&]caminho=([a-z]+)/i.exec(location.search); return m ? (CAMINHO_URL[m[1].toLowerCase()] || null) : null; }
   var CHAVE = 'cm_diag_v1';
   var DIAS = 14;
   var estado = { r: {}, vista: 'intro', q: null, sim: false, resultado: null, enviado: false, falhaEnvio: false };
@@ -75,14 +94,14 @@
     ir(alvo[0], alvo[1], false);
   }
 
-  function comecar() { if (window.cmTrack) window.cmTrack('diagnostico_iniciado'); estado = { r: {}, vista: 'q', q: 'segmento', sim: false, resultado: null, enviado: false, falhaEnvio: false, imp: null, pularRespondidas: false }; limparSalvo(); ir('q', 'segmento'); }
+  function comecar(modo) { var m = modoValido(modo); if (window.cmTrack) window.cmTrack('diagnostico_iniciado', { caminho: m }); estado = { r: { modo: m }, vista: 'q', q: 'segmento', sim: false, resultado: null, enviado: false, falhaEnvio: false, imp: null, pularRespondidas: false }; limparSalvo(); ir('q', 'segmento'); }
   function iniciarSimulacao(modo) {
     estado = { r: JSON.parse(JSON.stringify(modo === 'preciso' ? D.EXEMPLO_PRECISO : D.EXEMPLO)), vista: 'perfil', q: null, sim: true, resultado: null, enviado: false, falhaEnvio: false };
     ir('perfil');
   }
   /* a partir do relatório rápido: mantém o que já foi respondido e pede só os números exatos e os detalhes */
-  function aprofundar() {
-    estado.r.modo = 'preciso'; estado.pularRespondidas = true; estado.resultado = null; estado.enviado = false; estado.falhaEnvio = false;
+  function aprofundar(modo) {
+    estado.r.modo = modo === 'intermediario' ? 'intermediario' : 'preciso'; estado.pularRespondidas = true; estado.resultado = null; estado.enviado = false; estado.falhaEnvio = false;
     estado.imp = estado.imp || novoImp();
     ir('importar');
   }
@@ -139,18 +158,30 @@
     return '<section class="dg-intro">'
       + '<p class="dg-eyebrow">CM Diagnóstico</p>'
       + '<h1 id="dg-foco" tabindex="-1">Descubra a saúde financeira do seu negócio</h1>'
-      + '<p class="dg-lead">Uma análise gratuita, adaptada ao seu segmento, em cerca de 6 minutos. Você não precisa de balanço, DRE nem planilha: faixas aproximadas bastam.</p>'
+      + '<p class="dg-lead">Uma análise gratuita, adaptada ao seu segmento. Você escolhe a profundidade: de faixas aproximadas, em poucos minutos, até valores reais de todo o negócio. Não precisa de balanço, DRE nem planilha.</p>'
       + '<div class="dg-intro-tres">'
       + [['saude', 'Saúde financeira'], ['maturidade', 'Maturidade de gestão'], ['eficiencia', 'Eficiência operacional']].map(function (x) {
         return '<div><h3>' + esc(an[x[0]].nome) + '</h3><p>' + esc(x[0] === 'eficiencia' ? 'Onde a operação do seu segmento ganha ou perde margem.' : an[x[0]].desc) + '</p></div>';
       }).join('') + '</div>'
-      + '<p class="dg-intro-modos">Você escolhe a profundidade: <strong>rápido</strong> (faixas aproximadas) ou <strong>preciso</strong> (valores reais, com a opção de importar o extrato do banco).</p>'
+      + '<h2 class="dg-caminhos-t">Escolha como quer fazer</h2>' + caminhosHtml()
+      + '<p class="dg-intro-modos">Os tempos são estimativas para quem já tem as informações à mão. Você pode aprofundar depois, sem repetir o que já respondeu.</p>'
       + '<div class="dg-intro-acoes">'
-      + '<button type="button" class="btn btn-primary" data-acao="comecar">Começar o diagnóstico</button>'
       + (salvo ? '<button type="button" class="btn btn-outline" data-acao="retomar">Continuar de onde parei</button>' : '')
       + '<button type="button" class="dg-link" data-acao="exemplo">Ver um exemplo (simulação com um negócio de alimentação)</button></div>'
       + '<p class="dg-nota-intro">Usamos suas respostas só para montar a análise e para a CM entrar em contato, se você quiser. Não pedimos dados bancários.</p>'
       + '</section>';
+  }
+
+  function caminhosHtml() {
+    var sug = caminhoSugerido();
+    return '<div class="dg-caminhos" role="group" aria-label="Caminhos do diagnóstico">' + CAMINHOS.map(function (c, i) {
+      return '<article class="dg-caminho' + (sug === c.id ? ' sugerido' : '') + '">'
+        + (sug === c.id ? '<p class="dg-caminho-tag">Sugerido para você</p>' : '')
+        + '<h3>' + esc(c.nome) + '</h3><p class="dg-caminho-tempo">Cerca de <strong>' + esc(c.tempo) + '</strong>' + esc(c.extra) + '</p>'
+        + '<p class="dg-caminho-resumo">' + esc(c.resumo) + '</p>'
+        + '<dl><dt>Você precisa ter</dt><dd>' + esc(c.precisa) + '</dd><dt>Você recebe</dt><dd>' + esc(c.recebe) + '</dd></dl>'
+        + '<button type="button" class="btn ' + (i === 0 ? 'btn-primary' : 'btn-outline') + '" data-acao="comecar" data-modo="' + c.id + '" aria-label="' + esc(c.btn) + '">Começar</button></article>';
+    }).join('') + '</div>';
   }
 
   function telaPergunta() {
@@ -231,12 +262,14 @@
     if (!estado.sim && !estado.enviado) {
       aviso = '<div class="dg-aviso-envio" role="alert"><p>Não conseguimos registrar o seu contato agora, mas o relatório está aqui.</p><button type="button" class="dg-link" data-acao="reenviar">Tentar enviar de novo</button></div>';
     }
-    var rapido = estado.resultado && estado.resultado.modo !== 'preciso';
+    var nivel = estado.resultado ? estado.resultado.modo : 'rapido', rapido = nivel === 'rapido', intermed = nivel === 'intermediario';
     var acoes = '<div class="dg-rel-acoes"><button type="button" class="btn btn-outline" data-acao="baixar-pdf">Baixar em PDF</button>'
-      + (estado.sim ? (rapido ? '<button type="button" class="btn btn-outline" data-acao="exemplo-preciso">Ver o mesmo exemplo no modo preciso</button>' : '') + '<button type="button" class="btn btn-primary" data-acao="comecar">Fazer o meu diagnóstico</button>'
-        : (rapido ? '<button type="button" class="btn btn-primary" data-acao="aprofundar">Deixar mais preciso</button>' : '') + '<button type="button" class="dg-link" data-acao="refazer">Refazer o diagnóstico</button>')
+      + (estado.sim ? (rapido ? '<button type="button" class="btn btn-outline" data-acao="exemplo-preciso">Ver o mesmo exemplo na versão completa</button>' : '') + '<button type="button" class="btn btn-primary" data-acao="comecar">Fazer o meu diagnóstico</button>'
+        : (rapido ? '<button type="button" class="btn btn-primary" data-acao="aprofundar" data-modo="intermediario">Aprofundar: intermediária (mais uns 4 minutos)</button><button type="button" class="btn btn-outline" data-acao="aprofundar" data-modo="preciso">Aprofundar: completa (mais uns 7 minutos)</button>'
+          : intermed ? '<button type="button" class="btn btn-primary" data-acao="aprofundar" data-modo="preciso">Completar com os detalhes (mais uns 3 minutos)</button>' : '') + '<button type="button" class="dg-link" data-acao="refazer">Refazer o diagnóstico</button>')
       + '<button type="button" class="dg-link" data-acao="imprimir">Imprimir</button></div>'
-      + (!estado.sim && rapido ? '<p class="dg-aprofundar">Este relatório usa faixas aproximadas. No modo preciso você informa os números reais (ou importa o extrato do banco) e responde só o que falta: os indicadores ficam bem mais exatos.</p>' : '');
+      + (!estado.sim && rapido ? '<p class="dg-aprofundar">Este relatório usa faixas aproximadas. Você pode aprofundar sem repetir o que já respondeu: na intermediária informa os números do mês; na completa, também os detalhes do segmento, as dívidas e os prazos. Dá para importar o extrato do banco.</p>' : '')
+      + (!estado.sim && intermed ? '<p class="dg-aprofundar">Os números do mês estão em valores reais; o restante usa faixas. Para o retrato mais exato, complete com os detalhes do segmento, as dívidas e os prazos.</p>' : '');
     return '<div class="dg-relatorio">' + aviso + '<h1 id="dg-foco" tabindex="-1" class="dg-sr">Relatório do CM Diagnóstico</h1>'
       + '<div class="dg-pdf-barra" id="dg-pdf-barra" role="status" aria-live="polite" data-status="' + esc(pdfEstado().status) + '">' + pdfBarraHtml() + '</div>'
       + D.relatorioHtml(estado.resultado, { simulacao: estado.sim, cta: !estado.sim }) + acoes + '</div>';
@@ -295,10 +328,10 @@
       + '<span class="dg-op-t"><strong>' + nome + '</strong> <em>· ' + tempo + '</em><small>' + desc + '</small></span></label>';
   }
   function modoHtml() {
-    var m = estado.r.modo === 'preciso' ? 'preciso' : 'rapido';
-    return '<fieldset class="dg-modo"><legend>Como você prefere seguir?</legend>'
-      + modoOp('rapido', 'Rápido', 'cerca de 6 minutos', 'Faixas aproximadas de valores. Já dá um bom retrato do negócio.', m)
-      + modoOp('preciso', 'Preciso', 'cerca de 12 minutos', 'Valores reais, perguntas mais detalhadas e a opção de importar o extrato do banco (OFX, CSV ou Excel). Indicadores bem mais exatos.', m)
+    var m = modoValido(estado.r.modo);
+    var lista = estado.sim ? CAMINHOS.filter(function (c) { return c.id !== 'intermediario'; }) : CAMINHOS;   // o exemplo só existe no rápido e no completo
+    return '<fieldset class="dg-modo"><legend>Caminho escolhido (você pode trocar)</legend>'
+      + lista.map(function (c) { return modoOp(c.id, c.nome, 'cerca de ' + c.tempo + c.extra, c.resumo, m); }).join('')
       + '</fieldset>';
   }
 
@@ -315,7 +348,7 @@
     return topo(2) + bannerSim() + '<section class="dg-imp">' + corpo + '</section>';
   }
   function htmlEscolha(imp) {
-    return '<p class="dg-eyebrow">Modo preciso</p><h2 id="dg-foco" tabindex="-1">Quer importar um extrato para preencher os números?</h2>'
+    return '<p class="dg-eyebrow">' + (estado.r.modo === 'intermediario' ? 'Caminho intermediário' : 'Caminho completo') + '</p><h2 id="dg-foco" tabindex="-1">Quer importar um extrato para preencher os números?</h2>'
       + '<p class="dg-ajuda">Leia o extrato do banco e calculamos faturamento, custos, despesas e saldo por você. Se preferir, é só digitar os valores.</p>'
       + '<div class="dg-privacidade"><strong>Seu extrato não sai do seu computador.</strong> O arquivo é lido aqui, no navegador, e não é enviado. Se você enviar o diagnóstico, a CM recebe apenas os totais por categoria: sem nomes, sem descrições e sem o arquivo.</div>'
       + (imp.fase === 'erro' ? '<p class="dg-erro" role="alert">' + esc(imp.msg) + '</p>' : '')
@@ -585,7 +618,7 @@
   }
 
   function escolherModo(v) {
-    estado.r.modo = v === 'preciso' ? 'preciso' : 'rapido';
+    estado.r.modo = modoValido(v);
     if (estado.sim) estado.r = JSON.parse(JSON.stringify(v === 'preciso' ? D.EXEMPLO_PRECISO : D.EXEMPLO)); // o exemplo acompanha o modo
     guardar();
   }
@@ -614,7 +647,7 @@
   raiz.addEventListener('submit', function (e) { if (e.target.id === 'dg-form') { e.preventDefault(); submeter(e.target); } });
   raiz.addEventListener('click', function (e) {
     var b = e.target.closest('[data-acao]');
-    if (b) return acao(b.getAttribute('data-acao'));
+    if (b) return acao(b.getAttribute('data-acao'), b.getAttribute('data-modo'));
     /* toque ou clique do mouse numa opção única avança sozinho; teclado (setas, espaço) não, para não pular perguntas */
     var lab = e.target.closest('label.dg-op'), q = qAtual();
     if (lab && q && q.tipo === 'unica' && e.target.tagName !== 'INPUT' && e.detail > 0) {
@@ -623,9 +656,9 @@
     }
   });
 
-  function acao(a) {
+  function acao(a, modo) {
     clearTimeout(timer);
-    if (a === 'comecar') comecar();
+    if (a === 'comecar') comecar(modo);
     else if (a === 'retomar') retomar();
     else if (a === 'exemplo') iniciarSimulacao();
     else if (a === 'voltar') {
@@ -641,7 +674,7 @@
       avancar();
     }
     else if (a === 'continuar-perfil') {
-      if (estado.r.modo === 'preciso' && !estado.sim) { estado.imp = estado.imp || novoImp(); ir('importar'); return; }
+      if ((estado.r.modo === 'preciso' || estado.r.modo === 'intermediario') && !estado.sim) { estado.imp = estado.imp || novoImp(); ir('importar'); return; }
       irAposPerfil();
     }
     else if (a === 'usar-faixa') { var qf = qAtual(); if (qf && qf.faixaDe) { estado.r._faixa = estado.r._faixa || {}; estado.r._faixa[qf.id] = true; delete estado.r[qf.id]; ir('q', qf.faixaDe); } }
@@ -651,7 +684,7 @@
     else if (a === 'imp-continuar') { if (confirmarAchados()) { estado.pularRespondidas = true; irAposPerfil(); } }
     else if (a === 'imp-outros') { estado.imp = novoImp(); desenhar(); }
     else if (a === 'imp-somar') { var j = estado.imp && estado.imp.juncao; if (j) { estado.imp.saldo = Math.round(j.saldos.reduce(function (t, x) { return t + x.valor; }, 0) * 100) / 100; desenhar(); } }
-    else if (a === 'aprofundar') aprofundar();
+    else if (a === 'aprofundar') aprofundar(modo);
     else if (a === 'exemplo-preciso') iniciarSimulacao('preciso');
     else if (a === 'pular-sim') mostrarRelatorio();
     else if (a === 'sair-sim') { estado = { r: {}, vista: 'intro', q: null, sim: false, resultado: null, enviado: false, falhaEnvio: false }; ir('intro'); }

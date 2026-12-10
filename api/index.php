@@ -681,7 +681,7 @@ function avisarNovoDiagnostico(PDO $db, array $d, array $res, string $segmento):
       . 'E-mail: ' . $limpa($d['email'] ?? '') . "\n"
       . 'WhatsApp: ' . $limpa($d['telefone'] ?? '', 40) . ($tel !== '' ? "  (https://wa.me/55$tel)" : '') . "\n"
       . 'Segmento: ' . $limpa($segmento, 40) . "\n"
-      . 'Modo: ' . (($res['modo'] ?? '') === 'preciso' ? 'Preciso' . (!empty($res['importacao']) ? ' (com extrato importado)' : '') : 'Rápido') . "\n\n"
+      . 'Caminho: ' . (($res['modo'] ?? '') === 'preciso' ? 'Completo' . (!empty($res['importacao']) ? ' (com extrato importado)' : '') : ((($res['modo'] ?? '') === 'intermediario') ? 'Intermediário' . (!empty($res['importacao']) ? ' (com extrato importado)' : '') : 'Rápido')) . "\n\n"
       . 'Saúde financeira: ' . $nivel('saude') . "\n"
       . 'Maturidade de gestão: ' . $nivel('maturidade') . "\n"
       . 'Eficiência operacional: ' . $nivel('eficiencia') . "\n\n"

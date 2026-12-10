@@ -340,3 +340,19 @@
 @keyframes dg-giro { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .dg-pdf-msg[data-ocupado]::before { animation: none; border-right-color: currentColor; } }
 @media (max-width: 560px) { .dg-pdf-barra .btn { width: 100%; } }
+
+/* ---------- escolha do caminho (rápida, intermediária, completa) antes de começar ---------- */
+.dg-caminhos-t { font-size: 1.25rem; margin: 6px 0 14px; color: var(--color-olive-dark, #3f4c39); }
+.dg-caminhos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 18px; align-items: stretch; }
+.dg-caminho { display: flex; flex-direction: column; position: relative; background: #fff; border: 1px solid var(--h-line, #ebe6dc); border-radius: 16px; padding: 22px; }
+.dg-caminho.sugerido { border-color: var(--color-gold, #b18a52); box-shadow: 0 0 0 2px rgba(177, 138, 82, .25); }
+.dg-caminho-tag { position: absolute; top: -12px; left: 20px; margin: 0; background: var(--color-gold, #b18a52); color: #fff; font-size: .75rem; font-weight: 600; padding: 3px 12px; border-radius: 99px; }
+.dg-caminho h3 { margin: 0 0 4px; font-size: 1.2rem; color: var(--color-olive-dark, #3f4c39); }
+.dg-caminho-tempo { margin: 0 0 8px; color: #8f6d38; font-size: .95rem; }
+.dg-caminho-tempo strong { font-weight: 600; }
+.dg-caminho-resumo { margin: 0 0 12px; font-weight: 500; font-size: .95rem; }
+.dg-caminho dl { margin: 0 0 18px; flex: 1; font-size: .88rem; color: var(--color-text-light, #6b6b63); line-height: 1.5; }
+.dg-caminho dt { font-weight: 600; color: var(--color-olive-dark, #3f4c39); margin-top: 8px; }
+.dg-caminho dd { margin: 2px 0 0; }
+.dg-caminho .btn { width: 100%; text-align: center; }
+@media (max-width: 900px) { .dg-caminhos { grid-template-columns: 1fr; } }

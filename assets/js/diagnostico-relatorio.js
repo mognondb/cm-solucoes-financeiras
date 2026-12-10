@@ -196,9 +196,9 @@
       + '<h2>Diagnóstico financeiro' + (op.simulacao ? ' <span class="dg-simul">Simulação ilustrativa</span>' : '') + '</h2>'
       + (op.simulacao ? '<p class="dg-aviso-simul">Resultado gerado com respostas demonstrativas. Não representa dados reais de nenhum negócio.</p>' : '')
       + '<ul class="dg-perfil">' + arr(res.perfil).map(function (p) { return '<li><span>' + esc(p.rotulo) + '</span>' + esc(p.valor) + '</li>'; }).join('') + '</ul>'
-      + (res.modo === 'preciso' ? '<p class="dg-precisao" data-p="' + (res.precisao === 'exata' ? 'exata' : 'mista') + '">' + (res.precisao === 'exata'
-        ? 'Modo preciso: os indicadores abaixo usam os números reais que você informou' + (res.importacao ? ' e os do extrato importado' : '') + ', não faixas.'
-        : 'Modo preciso: parte dos números veio de faixas aproximadas (o relatório indica a fonte de cada um).') + '</p>' : '')
+      + (res.modo === 'preciso' || res.modo === 'intermediario' ? '<p class="dg-precisao" data-p="' + (res.precisao === 'exata' ? 'exata' : 'mista') + '">' + (res.modo === 'intermediario' ? 'Caminho intermediário: ' : 'Caminho completo: ') + (res.precisao === 'exata'
+        ? 'os indicadores abaixo usam os números reais que você informou' + (res.importacao ? ' e os do extrato importado' : '') + (res.modo === 'intermediario' ? ' para o mês; as demais respostas usam faixas.' : ', não faixas.')
+        : 'parte dos números veio de faixas aproximadas (o relatório indica a fonte de cada um).') + '</p>' : '')
       + '</header>';
 
     /* interpretação integrada */

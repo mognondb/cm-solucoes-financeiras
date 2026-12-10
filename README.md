@@ -254,12 +254,26 @@ análises separadas** (saúde financeira, maturidade de gestão e eficiência op
 leitura integrada e recomendações por prioridade — nunca uma nota única. Há também uma **simulação** com um
 negócio de alimentação (`/diagnostico/?exemplo=1`, ou o link "Ver um exemplo"); ela não envia nada.
 
-**Modo preciso e importação de extrato.** No resumo do perfil a pessoa escolhe entre *rápido* (faixas, ~6 min) e
-*preciso* (~12 min). No preciso as perguntas de faixa viram campos de valor (R$, %, dias, horas; quem não sabe o valor
-exato volta à faixa), entram perguntas mais detalhadas (ticket médio, dias de funcionamento, impostos, retirada, saldo,
-prazos de recebimento e pagamento e, por segmento, o item mais vendido, a ocupação da agenda, o estoque, o valor da hora)
-e o relatório ganha um **painel gráfico** (cascata da venda até a sobra do mês e indicadores-chave). Quem respondeu o
-rápido pode "Deixar mais preciso" sem repetir o que já respondeu.
+**Três caminhos, escolhidos antes de começar.** A tela inicial mostra três cartões, cada um com o tempo estimado, o que a pessoa
+precisa ter à mão e o que recebe (a escolha também pode ser trocada no resumo do perfil):
+
+| Caminho (`r.modo`) | Como é | Tempo estimado* |
+|---|---|---|
+| **Rápida** (`rapido`) | tudo em faixas aproximadas | 6 a 8 minutos |
+| **Intermediária** (`intermediario`) | só a **etapa 2** (os números do mês: faturamento, vendas, dias, custos, despesas fixas, folha, impostos, retirada e saldo) em valores reais; o resto em faixas | 10 a 12 minutos |
+| **Completa** (`preciso`) | valores reais em todas as etapas, detalhes do segmento (ocupação da agenda, faltas, estoque, valor da hora), dívidas, prazos de receber e pagar | 12 a 15 minutos, mais o tempo de reunir os dados |
+
+\* Estimativa para quem já tem as informações à mão: 12 a 15 s por pergunta de escolha e 30 a 40 s por número. A quantidade de
+perguntas varia pouco por segmento (rápida 22 a 30, intermediária 26 a 34, completa 28 a 39). **Mudou a quantidade de perguntas?
+Reveja os tempos em `CAMINHOS` (`assets/js/diagnostico.js`).** Para chegar a eles basta contar com `D.sequencia(respostas)`.
+
+Nos caminhos com valores, as perguntas de faixa viram campos de valor (R$, %, dias, horas; quem não sabe o valor exato volta à
+faixa) e é oferecida a **importação de extrato** (OFX, CSV ou Excel, lida no navegador). A regra de quando uma pergunta vira valor
+está em `valorEm(r, etapa)` (`assets/js/diagnostico-dados.js`). O relatório dos caminhos intermediário e completo ganha um
+**painel gráfico** (cascata da venda até a sobra do mês e indicadores-chave). Quem respondeu um caminho menor pode "Aprofundar" sem
+repetir o que já respondeu. O link `/diagnostico/?caminho=rapida|intermediaria|completa` destaca ("Sugerido para você") o caminho
+na tela inicial, útil em mensagens de prospecção; a pessoa ainda escolhe e clica. O e-mail de aviso e a aba Diagnósticos do painel
+mostram o caminho (Rápido, Intermediário ou Completo).
 Opcionalmente a pessoa **importa o extrato** (OFX, CSV ou Excel .xlsx; PDF não é aceito): o sistema identifica faturamento,
 custos, despesas, impostos, retirada, dívidas, canais de venda e saldo, pede que ela confirme as maiores origens, mostra
 "o que encontramos e o que vamos perguntar" (só pergunta o que o extrato não deu) e o painel passa a incluir entradas e
