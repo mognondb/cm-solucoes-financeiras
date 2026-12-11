@@ -98,6 +98,7 @@ migrarColunasDiagnosticos($db);
 garantirClienteDemonstrativo($db);
 garantirProdutoPsicologos($db);
 garantirPostsIniciais($db);
+aplicarRevisoesDePosts($db);
 ajustarPrecosPlanilhas($db);
 ajustarPrecoControlePessoal($db);
 
@@ -182,6 +183,59 @@ function garantirPostsIniciais(PDO $db): void {
         // sem alarde: tenta de novo na próxima chamada
       } finally {
         if ($trava) { try { $db->query("SELECT RELEASE_LOCK('cm_seed_" . md5($marcador) . "')")->fetchColumn(); } catch (Throwable $e) {} }
+      }
+    }
+  } catch (Throwable $e) {
+    // sem alarde
+  }
+}
+
+/** Revisões de posts que já estão no ar (lista em api/seeds/revisoes.php). Cada revisão aplica UMA vez o conteúdo de uma semente por cima do post
+ *  de mesmo endereço, mas só se o post nunca foi editado no painel (atualizado_em = criado_em): o que alguém editou nunca é sobrescrito (a revisão
+ *  fica registrada como "ignorada"). Se o post ainda não existe, tenta de novo na próxima chamada. Depois de aplicar, criado_em passa a valer o
+ *  mesmo que atualizado_em, para o post continuar contando como "não editado" em revisões futuras. Falha engolida: nunca derruba a API. */
+function aplicarRevisoesDePosts(PDO $db): void {
+  try {
+    $lista = is_file(__DIR__ . '/seeds/revisoes.php') ? require __DIR__ . '/seeds/revisoes.php' : [];
+    if (!is_array($lista) || !$lista) return;
+    $db->exec('CREATE TABLE IF NOT EXISTS migracoes (
+      nome VARCHAR(80) PRIMARY KEY,
+      aplicada_em VARCHAR(40) NOT NULL
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4');
+    $feitos = $db->query('SELECT nome FROM migracoes')->fetchAll(PDO::FETCH_COLUMN);
+    foreach ($lista as $rev) {
+      $marcador = (string)($rev['marcador'] ?? '');
+      if ($marcador === '' || in_array($marcador, $feitos, true)) continue;
+      $arq = __DIR__ . '/seeds/' . basename((string)($rev['seed'] ?? '')) . '.php';
+      if (!is_file($arq)) continue;
+      $trava = false;
+      try {
+        $trava = (int)$db->query("SELECT GET_LOCK('cm_rev_" . md5($marcador) . "', 0)")->fetchColumn() === 1;
+        if (!$trava) continue;
+        $stmt = $db->prepare('SELECT 1 FROM migracoes WHERE nome = ?');
+        $stmt->execute([$marcador]);
+        if ($stmt->fetchColumn()) continue;
+        require_once __DIR__ . '/blog_lib.php';
+        blogMigrar($db);
+        $def = require $arq;
+        $post = $def['post'] ?? null;
+        if (!is_array($post) || empty($post['slug'])) continue;
+        $stmt = $db->prepare("SELECT id, criado_em, atualizado_em FROM posts WHERE tipo = 'blog' AND slug = ? LIMIT 1");
+        $stmt->execute([$post['slug']]);
+        $linha = $stmt->fetch();
+        if (!$linha) continue;                                     // a semente ainda não criou o post: tenta de novo depois
+        if ($linha['atualizado_em'] === $linha['criado_em']) {
+          blogSalvar($db, array_merge($post, ['id' => $linha['id']]));
+          $db->prepare('UPDATE posts SET criado_em = atualizado_em WHERE id = ?')->execute([$linha['id']]);
+          $registro = nowIso();
+        } else {
+          $registro = 'ignorada ' . nowIso();                      // alguém já editou o post: não sobrescreve
+        }
+        $db->prepare('INSERT IGNORE INTO migracoes (nome, aplicada_em) VALUES (?, ?)')->execute([$marcador, $registro]);
+      } catch (Throwable $e) {
+        // sem alarde: tenta de novo na próxima chamada
+      } finally {
+        if ($trava) { try { $db->query("SELECT RELEASE_LOCK('cm_rev_" . md5($marcador) . "')")->fetchColumn(); } catch (Throwable $e) {} }
       }
     }
   } catch (Throwable $e) {
