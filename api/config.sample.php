@@ -23,4 +23,10 @@ return [
   // 'smtp_pass'   => 'SENHA_DA_CAIXA_DE_EMAIL',
   // 'smtp_from'   => 'contato@seudominio.com.br',  // remetente; normalmente é a própria caixa
   // 'aviso_para'  => 'quem.recebe@exemplo.com',    // opcional: quem recebe os avisos do site (padrão: o e-mail de avisos do site)
+
+  // Portal CLINCM: chave que protege (criptografa) o texto das anotações das sessões. Opcional, mas recomendado: com ela, o texto
+  // não depende da senha do banco. Use uma frase longa e aleatória (32+ caracteres) e GUARDE UMA CÓPIA FORA DO SERVIDOR: sem a chave
+  // o texto das anotações não pode ser recuperado. Pode ser definida depois: anotações já gravadas continuam legíveis (desde que a
+  // senha do banco não tenha mudado). Depois de definida, não a altere.
+  // 'consultorio_chave' => 'TROQUE-POR-UMA-FRASE-LONGA-E-ALEATORIA',
 ];

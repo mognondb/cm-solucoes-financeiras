@@ -250,3 +250,12 @@ details.bloco { border: 1px solid var(--linha); border-radius: 12px; padding: 10
   .mv-nums .mv-num.suave { display: none; }   /* no celular, o que está zerado não ocupa lugar */
   .mv-mov { flex-wrap: wrap; } .mv-mov .corpo { flex: 1 1 150px; } .mv-mov .tit, .mv-mov .sub { white-space: normal; overflow: visible; text-overflow: clip; }
 }
+
+/* ---------- anotações das sessões ---------- */
+.nota-bloco { margin: 14px 0 6px; padding: 12px 14px; background: var(--salvia); border: 1px solid var(--salvia-lin); border-radius: 12px; } .nota-bloco h4 { margin: 0 0 6px; font-size: .95rem; }
+.nota-previa { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; white-space: pre-line; margin: 0 0 8px; font-size: .88rem; color: var(--texto); overflow-wrap: anywhere; }
+.nota-linha .nota-previa { margin: 2px 0 0; color: var(--suave); } .nota-linha { align-items: flex-start; } .nota-linha .tit { white-space: normal; }
+.ponto-nota { display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; background: var(--ouro); vertical-align: 1px; }
+#nota-texto { line-height: 1.55; }
+.cols > * { min-width: 0; }   /* uma palavra ou link longo numa anotação não pode alargar a coluna */
+.btn-nota { display: block; margin-top: 3px; font-weight: 600; font-size: .84rem; }

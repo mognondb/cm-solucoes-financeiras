@@ -7,7 +7,7 @@
 declare(strict_types=1);
 
 const PSI_TABELAS_DA_CONTA = [ // tudo o que tem conta_id: usado ao excluir uma conta
-  'psi_auditoria', 'psi_cobrancas', 'psi_transferencias', 'psi_recorrentes', 'psi_extrato_itens', 'psi_extratos', 'psi_recibo_baixas', 'psi_recibos', 'psi_baixas', 'psi_lancamentos', 'psi_agendamentos', 'psi_series', 'psi_pacotes', 'psi_pacientes', 'psi_servicos',
+  'psi_auditoria', 'psi_cobrancas', 'psi_transferencias', 'psi_recorrentes', 'psi_extrato_itens', 'psi_extratos', 'psi_recibo_baixas', 'psi_recibos', 'psi_baixas', 'psi_lancamentos', 'psi_agendamentos', 'psi_series', 'psi_pacotes', 'psi_notas', 'psi_pacientes', 'psi_servicos',
   'psi_contas_fin', 'psi_fornecedores', 'psi_categorias', 'psi_profissionais', 'psi_sessoes', 'psi_usuarios',
 ];
 
@@ -202,6 +202,16 @@ function psi_migracoes(): array {
       fn(PDO $db) => psi_add_coluna($db, 'psi_lancamentos', 'pacote_id', 'BIGINT UNSIGNED NULL'),
       fn(PDO $db) => psi_add_indice($db, 'psi_agendamentos', 'k_pacote', 'conta_id, pacote_id'),
       fn(PDO $db) => psi_add_indice($db, 'psi_lancamentos', 'k_pacote', 'conta_id, pacote_id'),
+    ],
+    /* v9 (anotações das sessões): observações do profissional sobre cada sessão, guardadas na ficha do paciente. O texto fica CRIPTOGRAFADO (anotacoes.php).
+       Uma anotação por sessão (índice único; várias linhas com agendamento_id nulo são permitidas = anotações avulsas na ficha). "quando" guarda a data e hora da sessão
+       (ou a data da anotação avulsa), para a anotação continuar na ficha mesmo que a sessão seja apagada da agenda. */
+    9 => [
+      "CREATE TABLE IF NOT EXISTS psi_notas (
+        id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY, conta_id BIGINT UNSIGNED NOT NULL, paciente_id BIGINT UNSIGNED NOT NULL, agendamento_id BIGINT UNSIGNED NULL,
+        quando DATETIME NOT NULL, texto MEDIUMTEXT NOT NULL, usuario_id BIGINT UNSIGNED NULL, criado_em DATETIME NOT NULL, atualizado_em DATETIME NOT NULL,
+        UNIQUE KEY uq_sessao (conta_id, agendamento_id), KEY k_paciente (conta_id, paciente_id, quando)
+      ) $t",
     ],
   ];
 }

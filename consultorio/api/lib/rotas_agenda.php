@@ -302,6 +302,7 @@ function psi_registrar_rotas_agenda(PsiRoteador $r): void {
       $db->prepare('UPDATE psi_agendamentos SET status = ?, atualizado_em = ? WHERE id = ? AND conta_id = ?')->execute([$st, psi_agora(), $id, $c]);
       if ($st === 'cancelada' && $escopo === 'seguintes' && $a['serie_id'] !== null) {
         /* cancelar "esta e as seguintes": as futuras somem e a série termina aqui (esta fica registrada como cancelada) */
+        psi_notas_soltar("a.conta_id = ? AND a.serie_id = ? AND a.inicio > ? AND a.status IN ('agendada','confirmada') AND NOT EXISTS (SELECT 1 FROM psi_lancamentos l WHERE l.agendamento_id = a.id)", [$c, (int)$a['serie_id'], $a['inicio']]);
         $del = $db->prepare("DELETE FROM psi_agendamentos WHERE conta_id = ? AND serie_id = ? AND inicio > ? AND status IN ('agendada','confirmada')
           AND NOT EXISTS (SELECT 1 FROM psi_lancamentos l WHERE l.agendamento_id = psi_agendamentos.id)"); $del->execute([$c, (int)$a['serie_id'], $a['inicio']]); $removidas = $del->rowCount();
         $db->prepare('UPDATE psi_series SET fim = ?, ativa = 0 WHERE id = ? AND conta_id = ?')->execute([substr($a['inicio'], 0, 10), (int)$a['serie_id'], $c]);
@@ -323,8 +324,10 @@ function psi_registrar_rotas_agenda(PsiRoteador $r): void {
     $db->beginTransaction();
     try {
       $removidas = 1;
+      psi_notas_soltar('a.id = ? AND a.conta_id = ?', [$id, $c]);   // a anotação da sessão apagada continua na ficha do paciente
       $db->prepare('DELETE FROM psi_agendamentos WHERE id = ? AND conta_id = ?')->execute([$id, $c]);
       if ($escopo === 'seguintes') {
+        psi_notas_soltar("a.conta_id = ? AND a.serie_id = ? AND a.inicio > ? AND a.status IN ('agendada','confirmada') AND NOT EXISTS (SELECT 1 FROM psi_lancamentos l WHERE l.agendamento_id = a.id)", [$c, (int)$a['serie_id'], $a['inicio']]);
         $del = $db->prepare("DELETE FROM psi_agendamentos WHERE conta_id = ? AND serie_id = ? AND inicio > ? AND status IN ('agendada','confirmada')
           AND NOT EXISTS (SELECT 1 FROM psi_lancamentos l WHERE l.agendamento_id = psi_agendamentos.id)"); $del->execute([$c, (int)$a['serie_id'], $a['inicio']]); $removidas += $del->rowCount();
         $db->prepare('UPDATE psi_series SET fim = ?, ativa = 0 WHERE id = ? AND conta_id = ?')->execute([psi_somar_dias(substr($a['inicio'], 0, 10), -1), (int)$a['serie_id'], $c]);

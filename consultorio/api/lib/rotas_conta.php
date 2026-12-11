@@ -56,6 +56,7 @@ function psi_registrar_rotas_conta(PsiRoteador $r): void {
       'consultorio' => ['nome' => $conta['nome'], 'documento' => $conta['documento'] ?? null, 'crp' => $conta['crp'] ?? null, 'telefone' => $conta['telefone'] ?? null, 'cidade' => $conta['cidade'] ?? null, 'uf' => $conta['uf'] ?? null, 'endereco' => $conta['endereco'] ?? null, 'configuracoes' => psi_config()],
       'usuario' => ['nome' => PsiSessao::$usuario['nome'], 'email' => PsiSessao::$usuario['email']]];
     foreach ($tabelas as $nome => $tab) { $s = $db->prepare("SELECT * FROM $tab WHERE conta_id = ?"); $s->execute([$c]); $linhas = $s->fetchAll(); foreach ($linhas as &$l) unset($l['conta_id']); unset($l); $saida[$nome] = $linhas; }
+    $saida['anotacoes_das_sessoes'] = psi_notas_para_exportar();
     psi_auditar('exportar', 'conta', $c);
     header('Content-Disposition: attachment; filename="portal-clincm-dados-' . gmdate('Y-m-d') . '.json"');
     return $saida;

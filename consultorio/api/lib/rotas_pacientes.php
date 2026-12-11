@@ -1,5 +1,5 @@
 <?php
-/** Rotas de pacientes: cadastro administrativo (sem informação clínica), como cada um paga e a situação financeira de cada um. */
+/** Rotas de pacientes: cadastro administrativo (os campos do cadastro são administrativos; as anotações das sessões ficam à parte, em anotacoes.php), como cada um paga e a situação financeira de cada um. */
 declare(strict_types=1);
 
 const PSI_TIPOS_PACIENTE = ['individual', 'casal', 'familia', 'infantil', 'grupo'];
@@ -119,8 +119,8 @@ function psi_registrar_rotas_pacientes(PsiRoteador $r): void {
     if (!$pac) psi_erro('Paciente não encontrado.', 404);
     $agora = psi_agora_local();
     $q = function (string $extra, array $par) use ($db, $c, $id): array {
-      $s = $db->prepare("SELECT id, inicio, fim, status, modalidade, valor, cobrar, serie_id FROM psi_agendamentos WHERE conta_id = ? AND paciente_id = ? $extra"); $s->execute(array_merge([$c, $id], $par));
-      return array_map(fn($a) => ['id' => (int)$a['id'], 'inicio' => $a['inicio'], 'fim' => $a['fim'], 'status' => $a['status'], 'modalidade' => $a['modalidade'], 'valor' => (int)$a['valor'], 'cobrar' => (bool)$a['cobrar'], 'serieId' => $a['serie_id'] === null ? null : (int)$a['serie_id']], $s->fetchAll());
+      $s = $db->prepare("SELECT id, inicio, fim, status, modalidade, valor, cobrar, serie_id, EXISTS(SELECT 1 FROM psi_notas n WHERE n.conta_id = psi_agendamentos.conta_id AND n.agendamento_id = psi_agendamentos.id) AS tem_nota FROM psi_agendamentos WHERE conta_id = ? AND paciente_id = ? $extra"); $s->execute(array_merge([$c, $id], $par));
+      return array_map(fn($a) => ['id' => (int)$a['id'], 'inicio' => $a['inicio'], 'fim' => $a['fim'], 'status' => $a['status'], 'modalidade' => $a['modalidade'], 'valor' => (int)$a['valor'], 'cobrar' => (bool)$a['cobrar'], 'serieId' => $a['serie_id'] === null ? null : (int)$a['serie_id'], 'temAnotacao' => (bool)$a['tem_nota']], $s->fetchAll());
     };
     $proximas = $q("AND status IN ('agendada','confirmada') AND inicio >= ? ORDER BY inicio ASC LIMIT 6", [$agora]);
     $historico = $q('AND inicio < ? ORDER BY inicio DESC LIMIT 12', [$agora]);
@@ -170,9 +170,9 @@ function psi_registrar_rotas_pacientes(PsiRoteador $r): void {
   /* Só apaga quem nunca teve agenda nem cobrança (cadastro por engano); os demais são arquivados. */
   $r->add('DELETE', 'pacientes/{id}', function ($p) {
     $id = psi_da_conta('psi_pacientes', $p['id'], 'Paciente', true); $db = psi_db(); $c = psi_conta_id();
-    $s = $db->prepare('SELECT (SELECT COUNT(*) FROM psi_agendamentos WHERE conta_id = ? AND paciente_id = ?) + (SELECT COUNT(*) FROM psi_lancamentos WHERE conta_id = ? AND paciente_id = ?) + (SELECT COUNT(*) FROM psi_series WHERE conta_id = ? AND paciente_id = ?)');
-    $s->execute([$c, $id, $c, $id, $c, $id]);
-    if ((int)$s->fetchColumn() > 0) psi_erro('Este paciente já tem agenda ou cobranças registradas, então não pode ser apagado. Arquive o cadastro.', 409);
+    $s = $db->prepare('SELECT (SELECT COUNT(*) FROM psi_agendamentos WHERE conta_id = ? AND paciente_id = ?) + (SELECT COUNT(*) FROM psi_lancamentos WHERE conta_id = ? AND paciente_id = ?) + (SELECT COUNT(*) FROM psi_series WHERE conta_id = ? AND paciente_id = ?) + (SELECT COUNT(*) FROM psi_notas WHERE conta_id = ? AND paciente_id = ?)');
+    $s->execute([$c, $id, $c, $id, $c, $id, $c, $id]);
+    if ((int)$s->fetchColumn() > 0) psi_erro('Este paciente já tem agenda, cobranças ou anotações registradas, então não pode ser apagado. Arquive o cadastro.', 409);
     $db->prepare('DELETE FROM psi_cobrancas WHERE conta_id = ? AND paciente_id = ?')->execute([$c, $id]);
     $db->prepare('DELETE FROM psi_pacientes WHERE id = ? AND conta_id = ?')->execute([$id, $c]);
     psi_auditar('apagar', 'paciente', $id);

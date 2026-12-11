@@ -83,8 +83,9 @@ export function aviso(msg, tipo = 'ok', ms = 3800) {
 }
 
 /* ---------------------------------------------------------------- diálogos
-   abrirModal({ titulo, corpo, acoes, largo }) → { fechar, el }. Fecha com ESC e clique fora; devolve o <dialog> para ligar eventos. */
-export function abrirModal({ titulo, corpo, acoes = [], largo = false, aoFechar }) {
+   abrirModal({ titulo, corpo, acoes, largo, guarda }) → { fechar, tentarFechar, el }. Fecha com ESC e clique fora; devolve o <dialog> para ligar eventos.
+   guarda (opcional): função que diz se há algo digitado por salvar; com ela, ESC, clique fora e × pedem confirmação antes de descartar (o botão Cancelar da própria tela deve chamar tentarFechar()). */
+export function abrirModal({ titulo, corpo, acoes = [], largo = false, aoFechar, guarda }) {
   const dlg = document.createElement('dialog'); dlg.className = 'modal' + (largo ? ' modal-largo' : '');
   montar(dlg, html`<form method="dialog" class="modal-caixa" novalidate>
     <header class="modal-topo"><h2>${titulo}</h2><button type="button" class="modal-x" data-fechar aria-label="Fechar">×</button></header>
@@ -95,11 +96,13 @@ export function abrirModal({ titulo, corpo, acoes = [], largo = false, aoFechar 
   // Enter dentro de um campo aciona a ação principal (em vez de fechar o diálogo, que é o padrão de <form method="dialog">).
   dlg.querySelector('form').addEventListener('submit', (e) => { e.preventDefault(); const pri = dlg.querySelector('[data-acao].btn-pri'); if (pri && !pri.disabled) pri.click(); });
   const fechar = () => { try { dlg.close(); } catch { /* já fechado */ } };
+  const tentarFechar = async () => { if (guarda && guarda() && !(await confirmar('Você tem alterações que ainda não foram salvas. Descartar?', { titulo: 'Descartar alterações?', ok: 'Descartar', perigo: true }))) return; fechar(); };
   dlg.addEventListener('close', () => { dlg.remove(); aoFechar && aoFechar(); });
-  dlg.addEventListener('click', (e) => { if (e.target === dlg || e.target.closest('[data-fechar]')) fechar(); });
+  dlg.addEventListener('cancel', (e) => { if (guarda && guarda()) { e.preventDefault(); tentarFechar(); } });   // ESC
+  dlg.addEventListener('click', (e) => { if (e.target === dlg || e.target.closest('[data-fechar]')) tentarFechar(); });
   dlg.showModal();
   const primeiro = dlg.querySelector('[autofocus], input:not([type=hidden]):not([disabled]), select, textarea'); if (primeiro) primeiro.focus();
-  return { el: dlg, fechar };
+  return { el: dlg, fechar, tentarFechar };
 }
 export function confirmar(mensagem, { titulo = 'Confirmar', ok = 'Confirmar', perigo = false } = {}) {
   return new Promise((res) => {

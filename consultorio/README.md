@@ -8,7 +8,8 @@ Pense em um "Conta Azul" feito para essa rotina, com a agenda no centro: o que a
   (o cookie de sessão, a API e o deploy dependem dele); trocar o endereço só faz sentido quando a plataforma for aberta ao público, com redirecionamento.
 - **Não é linkada em lugar nenhum do site público** (nem menu, rodapé, sitemap ou robots). Enquanto estiver em desenvolvimento só se entra
   pela aba **Portal CLINCM** do painel administrativo (`/admin/`), que libera o acesso. Quando estiver pronta, a mesma aba abre ao público.
-- Só administrativo e financeiro. **Sem prontuário nem anotações clínicas** (os termos pedem que o profissional não registre nada clínico).
+- Administrativo e financeiro, mais um espaço de **anotações das sessões** (G7): observações de apoio do profissional na ficha do paciente, **criptografadas**. **Não é prontuário**
+  (os termos e a tela dizem isso) e os campos do cadastro continuam administrativos.
 - Este arquivo é bloqueado na web pelo `.htaccess` da pasta.
 
 ## Estado
@@ -28,6 +29,7 @@ Pense em um "Conta Azul" feito para essa rotina, com a agenda no centro: o que a
 | G4 | Extrato: apagar importação errada, sugestões v2 (categoria, fornecedor, grupos), edição em massa, conciliação manual com busca e seletor de categoria/fornecedor com busca | feito |
 | G5 | Pacotes de sessões pagos antecipadamente: vender, marcar todas as sessões ligadas ao pacote sem nova cobrança, saldo, validade e encerramento | feito |
 | G6 | Movimentações bancárias: o que entrou e saiu das contas dia a dia (dias expansíveis), saldo, não conciliado por dia, uma conta ou todas | feito |
+| G7 | Anotações das sessões: texto de apoio por sessão (agenda) ou avulso, reunido na ficha do paciente, criptografado | feito |
 
 Rotas do aplicativo que ainda não têm tela aparecem como "Em construção" (lista `PRONTAS` em `app/main.js`: ao criar uma tela, acrescente-a ali).
 O hash aceita parâmetros (`#/agenda?paciente=12`): a tela recebe `abrir(el, resto, consulta)`.
@@ -97,7 +99,8 @@ validar a entrega de e-mail (SPF/DKIM do domínio) e então usar "Abrir ao públ
 - Papéis na LGPD: o profissional é o controlador dos dados dos pacientes; a CM é operadora. Para o cadastro do profissional a CM é controladora.
 - **Seus dados** (Configurações → Minha conta): exportação completa em JSON (`GET conta/exportar`, sem senhas nem tokens) e exclusão definitiva da conta
   (`POST conta/excluir`, exige a senha e a palavra EXCLUIR; apaga todas as tabelas `psi_*` da conta, lista em `PSI_TABELAS_DA_CONTA`). Ambas funcionam também com o teste expirado.
-- Pendente antes de abrir ao público: criptografia de campo para CPF, revisão jurídica dos textos e verificação de SPF/DKIM do e-mail.
+- **Anotações das sessões (dado de saúde):** texto cifrado com AES-256-GCM antes de ir ao banco (`api/lib/anotacoes.php`), com a conta e o paciente como dado autenticado (não dá para copiar um texto cifrado para outro paciente). A chave **não está no banco**: vem de `consultorio_chave` no `api/config.php` do servidor (versão `v2`) ou, sem ela, é derivada dos dados do banco desse arquivo (versão `v1`). Anotações `v1` seguem legíveis depois que a chave `v2` for definida, desde que a senha do banco não mude. **Perder a chave = perder o texto das anotações**: guarde uma cópia da `consultorio_chave` fora do servidor. A auditoria registra quem criou, alterou ou apagou (nunca o conteúdo). A aba da CM no painel e `admin/*` não listam nem leem anotações. Sem OpenSSL/AES-GCM no servidor a gravação é recusada (nunca grava texto aberto).
+- Pendente antes de abrir ao público: criptografia de campo para CPF, revisão jurídica dos textos (agora também sobre dado sensível de saúde e o papel de operadora da CM) e verificação de SPF/DKIM do e-mail.
 
 ## Modelo de dados (prefixo `psi_`)
 
@@ -118,9 +121,10 @@ validar a entrega de e-mail (SPF/DKIM do domínio) e então usar "Abrir ao públ
 | `psi_extratos`, `psi_extrato_itens` | Extratos importados e suas linhas (pendente, conciliada, lançada, transferência, ignorada) |
 | `psi_fornecedores` | Quem o consultório paga (nome, CPF/CNPJ, contato, categoria padrão da despesa). A ligação com as despesas é pelo nome (`contraparte`) |
 | `psi_recibos`, `psi_recibo_baixas` | Recibos numerados (com cópia dos dados do emitente e do pagador no momento da emissão) e os pagamentos que cada um cobre |
+| `psi_notas` | Anotações das sessões: uma por sessão (`agendamento_id`, índice único) ou avulsa (`agendamento_id` nulo); `texto` **cifrado**; `quando` = dia e hora da sessão (ou data da anotação avulsa) |
 | `psi_auditoria` | Quem fez o quê |
 
-Migrações: v1 base · v2 agenda (índice único das séries) · v3 `psi_transferencias` e `psi_recorrentes`. · v4 `psi_extratos` e `psi_extrato_itens` · v5 `psi_recibos` e `psi_recibo_baixas` · v6 `psi_fornecedores` · v7 colunas do preço social.
+Migrações: v1 base · v2 agenda (índice único das séries) · v3 `psi_transferencias` e `psi_recorrentes`. · v4 `psi_extratos` e `psi_extrato_itens` · v5 `psi_recibos` e `psi_recibo_baixas` · v6 `psi_fornecedores` · v7 colunas do preço social · v8 pacotes de sessões · v9 `psi_notas` (anotações das sessões).
 
 ### Agenda (F1)
 
@@ -276,6 +280,20 @@ Aba parecida com o extrato, mais compacta: **um dia por linha** (entradas, saíd
   para avisar do que está em outros meses. Movimentos ligados a uma linha do extrato levam `conciliado: true`. "Conciliar" leva ao extrato já na conta da linha (`#/extrato?conta=ID`).
 - A resposta traz `contas` (id, nome, tipo, saldo e pendências de cada uma) para o seletor. Mês muito movimentado é cortado em 3.000 registros e a resposta avisa (`truncado`).
 - Na tela: seletor de conta, mês anterior/seguinte, "Só dias com pendência", "Abrir todos/Fechar todos", clicar num movimento abre o detalhe do lançamento. Cada dia é um botão com `aria-expanded` (teclado: Enter/Espaço).
+
+### Anotações das sessões (G7)
+
+Para o profissional registrar, sessão a sessão, observações que o ajudem a conduzir o acompanhamento (como chegou, o que foi trabalhado, combinados, pontos para retomar) e vê-las reunidas na **ficha do paciente**. Texto livre, até 10.000 caracteres.
+
+- **Uma anotação por sessão** (`PUT agenda/{id}/anotacao`, texto vazio apaga; `GET agenda/{id}/anotacao`). Vale para qualquer sessão, inclusive futura (para se preparar) e cancelada. Bloqueio de horário não tem.
+  Na agenda, a janela da sessão tem o bloco **Anotações da sessão** (prévia + "Anotar esta sessão" / "Abrir / editar anotação").
+- **Anotação avulsa** na ficha, com a data a que se refere (nunca no futuro): `POST pacientes/{id}/anotacoes`, `PUT`/`DELETE anotacoes/{id}`.
+- **Ficha do paciente**: cartão **Anotações das sessões** (da mais recente para a mais antiga, com prévia e a situação da sessão) e o botão **Anotar** / **Anotação** (com ponto dourado quando já existe) em cada sessão de "Próximas sessões" e "Histórico" (`GET pacientes/{id}/anotacoes`; as sessões vêm com `temAnotacao`).
+- **A anotação acompanha a pessoa, não o horário**: remarcar a sessão leva a anotação junto (o vínculo é pelo id da sessão e a data exibida é a da sessão). Se a sessão for **apagada** da agenda (só as que ainda não aconteceram), `psi_notas_soltar` guarda o dia e a hora da sessão na anotação e desfaz só o vínculo: ela continua na ficha como anotação avulsa.
+  Paciente com anotações **não pode ser apagado** (arquive).
+- **Proteção da janela**: com texto digitado e não salvo, ESC, clique fora e × pedem confirmação (`guarda` em `abrirModal`).
+- **LGPD**: a exportação (`conta/exportar`) traz `anotacoes_das_sessoes` já abertas (a cópia crua do banco só teria o texto cifrado); excluir a conta apaga `psi_notas`. Conta com teste expirado continua lendo e exportando as anotações, mas não escreve.
+- Termos e política (versão `2026-12`) foram atualizados para permitir o espaço de anotações como apoio, sem substituir o prontuário. **Rascunho: precisa de revisão jurídica antes de abrir ao público.**
 
 ## Testar localmente
 

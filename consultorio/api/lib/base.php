@@ -8,7 +8,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../../../api/db.php';
 
-const PSI_VERSAO_TERMOS = '2026-11';
+const PSI_VERSAO_TERMOS = '2026-12';
 const PSI_TRIAL_DIAS_PADRAO = 30;
 
 function psi_db(): PDO { return cmDb(); }

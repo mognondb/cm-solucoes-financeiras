@@ -56,7 +56,7 @@ function cadastro(raiz) {
       <label class="marca"><input type="checkbox" name="aceite" required><span>Li e aceito os <a href="termos.html" target="_blank" rel="noopener">termos de uso</a> e a <a href="privacidade.html" target="_blank" rel="noopener">política de privacidade</a>.</span></label>
       <button class="btn btn-pri btn-bloco" type="submit">Criar minha conta</button></form>
     <p class="rodape-links">Já tem conta? <a href="#/entrar">Entrar</a></p>
-    <div class="selos-confianca"><span>Seus dados são só seus</span><span>Sem anotações clínicas</span><span>Exporte quando quiser</span></div>`));
+    <div class="selos-confianca"><span>Seus dados são só seus</span><span>Anotações protegidas</span><span>Exporte quando quiser</span></div>`));
   ligarFormulario(raiz, async (d) => { await entrouComSucesso(await api.post('auth/cadastro', d)); }, 'Criando…');
 }
 

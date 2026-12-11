@@ -1,10 +1,11 @@
-/* Pacientes: lista com busca e filtros, ficha com a situação financeira e formulário de cadastro.
-   Só dados administrativos e financeiros: nada clínico (os campos de texto avisam). */
+/* Pacientes: lista com busca e filtros, ficha com a situação financeira, anotações das sessões e formulário de cadastro.
+   Os campos do cadastro são administrativos (os textos avisam); o que é das sessões vai nas anotações, em espaço próprio e criptografado. */
 import { api, qs } from '../api.js';
 import { App, carregarBase, servicoPorId, profissionalPorId, somenteLeitura } from '../estado.js';
 import { cobrarWhatsApp, detalheLancamento, abrirContato, abrirLancamento, CANAL_NOME } from '../financeiro.js';
 import { html, raw, montar, $, $$, abrirModal, confirmar, aviso, campo, campoDinheiro, dadosForm, lerReais, brl, selo, vazio, fmtCPF, fmtTel, dataBR, dataCurta, dataDe, hhmm, diasEntre, linkWhats, preencher, primeiroNome, DIAS, DIAS_CURTOS } from '../ui.js';
 import { venderPacote, abrirPacote, barraPacote, textoSaldo, SELO_PACOTE, pacotesDoPaciente } from '../pacotes.js';
+import { abrirAnotacao, previa, quandoDaNota, SESSAO_SELO } from '../anotacoes.js';
 
 const STATUS = { ativo: 'Ativo', pausado: 'Em pausa', alta: 'Alta', arquivado: 'Arquivado' };
 const TIPOS = [['individual', 'Individual'], ['casal', 'Casal'], ['familia', 'Família'], ['infantil', 'Criança ou adolescente'], ['grupo', 'Grupo']];
@@ -28,6 +29,9 @@ const avatar = (p) => { const cor = (App.eu.profissionais || []).length > 1 ? co
 const rotuloNome = (p) => (p.apelido ? `${p.nome} (${p.apelido})` : p.nome);
 
 /** "Hoje, 10:00", "Amanhã, 10:00", "seg 17/11, 10:00". */
+/** "Anotar" / "Anotação" ao lado de cada sessão da ficha (o ponto indica que já há anotação). */
+const botaoAnotar = (a) => (a.temAnotacao || !somenteLeitura() ? html`<button type="button" class="link peq btn-nota" data-anotar="${a.id}" data-quando="${a.inicio}">${a.temAnotacao ? html`<span class="ponto-nota" aria-hidden="true"></span>Ver anotação` : 'Anotar sessão'}</button>` : '');
+
 function quando(dt) {
   if (!dt) return '';
   const d = String(dt).slice(0, 10); const n = diasEntre(App.hoje, d);
@@ -101,6 +105,7 @@ async function ficha(el, id) {
     montar(el, html`<a class="voltar" href="#/pacientes">← Pacientes</a><div class="cartao vazio"><h3>Paciente não encontrado</h3><p>${e.message}</p></div>`); return;
   }
   const p = r.paciente; const f = r.financeiro; const podeEditar = !somenteLeitura(); const pacotes = await pacotesDoPaciente(id);
+  let notas = null; try { notas = (await api.get(`pacientes/${id}/anotacoes`)).itens; } catch { /* o cartão mostra o aviso */ }
   const prof = profissionalPorId(p.profissionalId); const servico = servicoPorId(p.servicoId);
   const contato = p.respTelefone && (p.tipo === 'infantil' || p.respNome) ? p.respTelefone : p.telefone;
   const zap = linkWhats(p.telefone || p.respTelefone, '');
@@ -121,6 +126,11 @@ async function ficha(el, id) {
       <div class="kpi"><span>Sessões realizadas</span><strong>${f.sessoesRealizadas}</strong></div></div>
     <div class="cols">
       <div>
+        <div class="cartao" data-notas><div class="cartao-t"><h3>Anotações das sessões</h3>${podeEditar ? html`<button class="btn btn-ghost btn-peq" data-nova-nota>+ Nova anotação</button>` : ''}</div>
+          <p class="suave peq" style="margin:-4px 0 10px">Só você vê. Ficam guardadas criptografadas. Espaço de apoio às suas observações: não substitui o prontuário.</p>
+          ${notas === null ? html`<p class="suave">Não foi possível carregar as anotações agora. Recarregue a página.</p>`
+            : notas.length ? html`<ul class="lista notas">${notas.map((n) => html`<li class="linha linha-link nota-linha" data-nota="${n.id}" tabindex="0" role="button"><div class="corpo"><span class="tit">${quandoDaNota(n)}</span>${n.ilegivel ? html`<span class="sub ruim">Não foi possível abrir esta anotação. Avise a CM e não a apague.</span>` : html`<span class="nota-previa">${previa(n.texto)}</span>`}</div>${n.status ? selo(...(SESSAO_SELO[n.status] || [n.status])) : ''}</li>`)}</ul>`
+              : html`<p class="suave">Nenhuma anotação ainda. Anote em cada sessão pela agenda, pelo botão "Anotar" no histórico abaixo ou aqui, em "Nova anotação".</p>`}</div>
         <div class="cartao"><div class="cartao-t"><h3>Em aberto</h3><span class="pac-acoes" style="margin:0">${r.abertos.length && contato ? html`<button class="btn btn-sec btn-peq" data-cobrar>Cobrar no WhatsApp</button>` : ''}${r.abertos.length && podeEditar ? html`<button class="btn btn-ghost btn-peq" data-contato>Registrar contato</button>` : ''}${podeEditar ? html`<button class="btn btn-ghost btn-peq" data-nova-cobranca>+ Cobrança</button>` : ''}</span></div>
           ${r.abertos.length ? html`<ul class="lista">${r.abertos.map((l) => html`<li class="linha linha-link" data-lanc="${l.id}" tabindex="0" role="button"><div class="corpo"><span class="tit">${l.descricao}</span><span class="sub">Vence em ${dataBR(l.vencimento)}${l.pago ? ` · já pagou ${brl(l.pago)}` : ''}</span></div>
             <span class="dir"><strong class="num">${brl(restante(l))}</strong>${atrasado(l) ? selo(`${diasAtraso(l)} dia${diasAtraso(l) === 1 ? '' : 's'} de atraso`, 'ruim') : ''}</span></li>`)}</ul>` : html`<p class="suave">Nada em aberto. Quando uma sessão for realizada, a cobrança aparece aqui.</p>`}</div>
@@ -129,9 +139,9 @@ async function ficha(el, id) {
         ${(r.cobrancas || []).length ? html`<div class="cartao"><div class="cartao-t"><h3>Contatos de cobrança</h3></div><ul class="lista">${r.cobrancas.map((c) => html`<li class="linha"><div class="corpo"><span class="tit">${CANAL_NOME[c.canal] || c.canal} · ${dataBR(String(c.criado_em).slice(0, 10))}</span><span class="sub">${c.obs || ''}${c.promessa_em ? ` · prometeu pagar até ${dataBR(c.promessa_em)}` : ''}</span></div></li>`)}</ul></div>` : ''}
         <div class="cartao"><div class="cartao-t"><h3>Próximas sessões</h3></div>
           ${(r.series || []).length ? html`<p class="peq" style="margin:0 0 8px">${(r.series).map((s) => html`<span class="selo selo-info" style="margin-right:6px">↻ ${s.frequencia === 'quinzenal' ? 'A cada 15 dias, ' : 'Toda '}${DIAS[s.diaSemana]} às ${s.hora}</span>`)}</p>` : ''}
-          ${r.proximas.length ? html`<ul class="lista">${r.proximas.map((a) => html`<li class="linha"><div class="corpo"><span class="tit">${quando(a.inicio)}</span><span class="sub">${a.modalidade === 'online' ? 'Online' : 'Presencial'}${a.valor ? ` · ${brl(a.valor)}` : ''}</span></div>${selo(...SESSAO[a.status] || [a.status])}</li>`)}</ul>` : html`<p class="suave">Nenhuma sessão marcada.</p>`}</div>
+          ${r.proximas.length ? html`<ul class="lista">${r.proximas.map((a) => html`<li class="linha"><div class="corpo"><span class="tit">${quando(a.inicio)}</span><span class="sub">${a.modalidade === 'online' ? 'Online' : 'Presencial'}${a.valor ? ` · ${brl(a.valor)}` : ''}</span>${botaoAnotar(a)}</div>${selo(...SESSAO[a.status] || [a.status])}</li>`)}</ul>` : html`<p class="suave">Nenhuma sessão marcada.</p>`}</div>
         <div class="cartao"><div class="cartao-t"><h3>Histórico</h3></div>
-          ${r.historico.length ? html`<ul class="lista">${r.historico.map((a) => html`<li class="linha"><div class="corpo"><span class="tit">${dataBR(a.inicio.slice(0, 10))} · ${hhmm(a.inicio)}</span></div>${selo(...SESSAO[a.status] || [a.status])}</li>`)}</ul>` : html`<p class="suave">Ainda sem sessões anteriores.</p>`}</div>
+          ${r.historico.length ? html`<ul class="lista">${r.historico.map((a) => html`<li class="linha"><div class="corpo"><span class="tit">${dataBR(a.inicio.slice(0, 10))} · ${hhmm(a.inicio)}</span>${botaoAnotar(a)}</div>${selo(...SESSAO[a.status] || [a.status])}</li>`)}</ul>` : html`<p class="suave">Ainda sem sessões anteriores.</p>`}</div>
       </div>
       <div>
         <div class="cartao"><h3>Como paga</h3><dl class="detalhes">
@@ -150,9 +160,12 @@ async function ficha(el, id) {
             <button class="btn btn-ghost btn-peq" data-apagar style="color:var(--perigo)">Apagar cadastro</button></div></div>` : ''}
       </div></div>`);
 
-  el.onkeydown = (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('li[data-lanc]')) { e.preventDefault(); detalheLancamento(Number(e.target.dataset.lanc), () => ficha(el, id)); } else if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('li[data-pacote]')) { e.preventDefault(); abrirPacote(Number(e.target.dataset.pacote), () => ficha(el, id)); } };
+  el.onkeydown = (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('li[data-nota]')) { e.preventDefault(); const n = (notas || []).find((x) => x.id === Number(e.target.dataset.nota)); if (n) abrirNotaDaLista(n, p, () => ficha(el, id)); } else if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('li[data-lanc]')) { e.preventDefault(); detalheLancamento(Number(e.target.dataset.lanc), () => ficha(el, id)); } else if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('li[data-pacote]')) { e.preventDefault(); abrirPacote(Number(e.target.dataset.pacote), () => ficha(el, id)); } };
   el.onclick = async (e) => {
     if (e.target.closest('[data-editar]')) return formulario(p, () => ficha(el, id));
+    if (e.target.closest('[data-nova-nota]')) return abrirAnotacao({ pacienteId: id, titulo: `Nova anotação · ${p.apelido || p.nome}`, depois: () => ficha(el, id) });
+    const nt = e.target.closest('[data-nota]'); if (nt) { const n = (notas || []).find((x) => x.id === Number(nt.dataset.nota)); return n && abrirNotaDaLista(n, p, () => ficha(el, id)); }
+    const an = e.target.closest('[data-anotar]'); if (an) return abrirAnotacao({ sessaoId: Number(an.dataset.anotar), titulo: `Anotação · ${p.apelido || p.nome}`, sub: `${dataBR(an.dataset.quando.slice(0, 10))}, ${hhmm(an.dataset.quando)}`, depois: () => ficha(el, id) });
     if (e.target.closest('[data-vender-pacote]')) return venderPacote({ pacienteId: id, depois: () => ficha(el, id) });
     const pk = e.target.closest('[data-pacote]'); if (pk) return abrirPacote(Number(pk.dataset.pacote), () => ficha(el, id));
     const st = e.target.closest('[data-st]');
@@ -167,6 +180,13 @@ async function ficha(el, id) {
     if (e.target.closest('[data-nova-cobranca]')) return abrirLancamento({ tipo: 'receber', pacienteId: id }, () => ficha(el, id));
     const lc = e.target.closest('[data-lanc]'); if (lc) return detalheLancamento(Number(lc.dataset.lanc), () => ficha(el, id));
   };
+}
+
+/** Abre uma anotação da lista da ficha: a de sessão pelo vínculo com a sessão, a avulsa pelo próprio registro. */
+function abrirNotaDaLista(n, p, depois) {
+  const titulo = `Anotação · ${p.apelido || p.nome}`;
+  if (n.avulsa) return abrirAnotacao({ pacienteId: p.id, nota: n, titulo, sub: 'Anotação avulsa (sem sessão ligada)', depois });
+  return abrirAnotacao({ sessaoId: n.agendamentoId, nota: n, titulo, sub: `${quandoDaNota(n)}`, depois });
 }
 
 /* ================================================================= formulário */
@@ -188,7 +208,7 @@ function formulario(p, depois) {
     <div data-modal="convenio"><div class="grade-3">${campo({ id: 'convenioNome', rotulo: 'Convênio', valor: v.convenioNome || '', obrig: true, placeholder: 'Ex.: Unimed' })}${campoDinheiro({ id: 'valorSessaoConv', rotulo: 'Valor por sessão', valor: v.valorSessao })}${campo({ id: 'convenioPrazoDias', rotulo: 'Prazo de repasse (dias)', tipo: 'number', valor: v.convenioPrazoDias ?? 30, extra: 'min="0" max="365"' })}</div></div>
     <div class="grade-2">${campo({ id: 'formaPagamento', rotulo: 'Forma de pagamento preferida', valor: v.formaPagamento || '', opcoes: FORMAS })}${profs.length > 1 ? campo({ id: 'profissionalId', rotulo: 'Profissional', valor: v.profissionalId || '', opcoes: [['', 'Sem profissional definida'], ...profs.map((x) => [x.id, x.nome])] }) : ''}</div>
     ${edit ? campo({ id: 'status', rotulo: 'Situação do cadastro', valor: v.status, opcoes: Object.entries(STATUS) }) : ''}
-    <p class="aviso-clinico"><strong>Atenção:</strong> use as observações só para o que é administrativo (ex.: "prefere horário de manhã"). Não registre queixas, diagnósticos nem conteúdo de sessões: esta plataforma não é um prontuário.</p>
+    <p class="aviso-clinico"><strong>Atenção:</strong> use este campo só para o que é administrativo (ex.: "prefere horário de manhã"). O que for das sessões vai em <strong>Anotações das sessões</strong>, na ficha do paciente (espaço próprio, protegido).</p>
     ${campo({ id: 'obs', rotulo: 'Observações administrativas', tipo: 'textarea', valor: v.obs || '' })}</div>`,
     acoes: [{ id: 'cancelar', rotulo: 'Cancelar' }, { id: 'salvar', rotulo: 'Salvar', classe: 'btn-pri' }] });
 
