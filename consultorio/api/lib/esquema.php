@@ -7,7 +7,7 @@
 declare(strict_types=1);
 
 const PSI_TABELAS_DA_CONTA = [ // tudo o que tem conta_id: usado ao excluir uma conta
-  'psi_auditoria', 'psi_cobrancas', 'psi_transferencias', 'psi_recorrentes', 'psi_extrato_itens', 'psi_extratos', 'psi_recibo_baixas', 'psi_recibos', 'psi_baixas', 'psi_lancamentos', 'psi_agendamentos', 'psi_series', 'psi_pacotes', 'psi_notas', 'psi_pacientes', 'psi_servicos',
+  'psi_auditoria', 'psi_cobrancas', 'psi_transferencias', 'psi_recorrentes', 'psi_extrato_itens', 'psi_extratos', 'psi_recibo_baixas', 'psi_recibos', 'psi_baixas', 'psi_lancamentos', 'psi_agendamentos', 'psi_series', 'psi_pacotes', 'psi_notas', 'psi_chamado_msgs', 'psi_chamados', 'psi_pacientes', 'psi_servicos',
   'psi_contas_fin', 'psi_fornecedores', 'psi_categorias', 'psi_profissionais', 'psi_sessoes', 'psi_usuarios',
 ];
 
@@ -211,6 +211,23 @@ function psi_migracoes(): array {
         id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY, conta_id BIGINT UNSIGNED NOT NULL, paciente_id BIGINT UNSIGNED NOT NULL, agendamento_id BIGINT UNSIGNED NULL,
         quando DATETIME NOT NULL, texto MEDIUMTEXT NOT NULL, usuario_id BIGINT UNSIGNED NULL, criado_em DATETIME NOT NULL, atualizado_em DATETIME NOT NULL,
         UNIQUE KEY uq_sessao (conta_id, agendamento_id), KEY k_paciente (conta_id, paciente_id, quando)
+      ) $t",
+    ],
+    /* v10 (chamados): o profissional relata um problema de funcionamento, de estrutura ou a falta de uma ferramenta; a equipe da CM responde pelo painel administrativo.
+       A descrição é a primeira mensagem; as respostas (do profissional e da CM) ficam em psi_chamado_msgs. "ultima_de" diz de quem foi a última palavra (o que a CM ainda precisa responder) e
+       "cliente_ciente" = 0 quando há resposta da CM que o profissional ainda não abriu (selo no menu). */
+    10 => [
+      "CREATE TABLE IF NOT EXISTS psi_chamados (
+        id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY, conta_id BIGINT UNSIGNED NOT NULL, usuario_id BIGINT UNSIGNED NULL,
+        tipo ENUM('funcionamento','estrutura','ferramenta','outro') NOT NULL DEFAULT 'funcionamento', titulo VARCHAR(140) NOT NULL, descricao TEXT NOT NULL,
+        prioridade ENUM('baixa','normal','alta') NOT NULL DEFAULT 'normal', status ENUM('aberto','em_analise','em_andamento','resolvido','fechado') NOT NULL DEFAULT 'aberto',
+        tela VARCHAR(60) NULL, navegador VARCHAR(200) NULL, ultima_de ENUM('cliente','cm') NOT NULL DEFAULT 'cliente', cliente_ciente TINYINT(1) NOT NULL DEFAULT 1,
+        resolvido_em DATETIME NULL, criado_em DATETIME NOT NULL, atualizado_em DATETIME NOT NULL,
+        KEY k_conta (conta_id, status, atualizado_em), KEY k_status (status, ultima_de, atualizado_em)
+      ) $t",
+      "CREATE TABLE IF NOT EXISTS psi_chamado_msgs (
+        id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY, chamado_id BIGINT UNSIGNED NOT NULL, conta_id BIGINT UNSIGNED NOT NULL, autor ENUM('cliente','cm') NOT NULL,
+        autor_nome VARCHAR(120) NULL, texto TEXT NOT NULL, criado_em DATETIME NOT NULL, KEY k_chamado (chamado_id, id), KEY k_conta (conta_id)
       ) $t",
     ],
   ];

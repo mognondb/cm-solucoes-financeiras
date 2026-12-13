@@ -323,3 +323,12 @@ a.item-corpo:hover .item-titulo-texto, button.item-corpo:hover .item-titulo-text
   .admin-app *, .admin-app *::before, .admin-app *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
 }
 .item.abrindo { opacity: .6; pointer-events: none; }
+
+/* conversa dos chamados (a CM à direita, o profissional à esquerda) */
+.conv { display: flex; flex-direction: column; gap: 10px; }
+.conv-msg { align-self: flex-start; max-width: min(620px, 94%); padding: 11px 14px; border-radius: 14px; background: #f4efe3; border: 1px solid var(--p-borda); }
+.conv-msg-cm { align-self: flex-end; background: #eef1e8; border-color: #dfe5d4; }
+.conv-msg header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; margin-bottom: 4px; font-size: .78rem; color: var(--p-suave); } .conv-msg header strong { font-size: .85rem; color: var(--p-oliva-esc); }
+.admin-app .conv-msg p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font-size: .93rem; color: var(--p-texto); }
+.chip .chip-n { margin-left: 6px; opacity: .75; font-weight: 500; }
+

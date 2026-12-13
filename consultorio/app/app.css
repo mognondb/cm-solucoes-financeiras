@@ -259,3 +259,21 @@ details.bloco { border: 1px solid var(--linha); border-radius: 12px; padding: 10
 #nota-texto { line-height: 1.55; }
 .cols > * { min-width: 0; }   /* uma palavra ou link longo numa anotação não pode alargar a coluna */
 .btn-nota { display: block; margin-top: 3px; font-weight: 600; font-size: .84rem; }
+
+/* ---------- chamados (ajuda) ---------- */
+.selo-nav { margin-left: auto; min-width: 20px; padding: 0 7px; border-radius: 999px; background: var(--ouro); color: #fff; font-size: .7rem; font-weight: 700; line-height: 1.6; text-align: center; }
+.lateral a { position: relative; } .mais-folha .selo-nav { margin-left: auto; }
+.app.menu-min .lateral .selo-nav { position: absolute; top: 3px; right: 9px; margin: 0; }
+.nav-inf [data-mais] { position: relative; } .ponto-mais { position: absolute; top: 8px; left: calc(50% + 8px); width: 9px; height: 9px; border-radius: 50%; background: var(--ouro); }
+.ponto-mais[hidden], .selo-nav[hidden] { display: none; }
+.lateral .rodape-acoes { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; margin-top: 8px; } .app.menu-min .lateral .rodape-acoes { align-items: center; }
+.ch-tipos { border: 0; padding: 0; margin: 0 0 14px; } .ch-tipos legend { padding: 0; margin-bottom: 8px; font-weight: 600; font-size: .88rem; color: var(--oliva-esc); }
+.ch-tipo { display: flex; align-items: flex-start; gap: 12px; padding: 11px 14px; margin-bottom: 8px; border: 1.5px solid var(--linha); border-radius: 12px; background: #fff; cursor: pointer; }
+.ch-tipo:hover { border-color: var(--oliva); } .ch-tipo:has(input:checked) { border-color: var(--ouro); background: #fffaf0; }
+.ch-tipo input { width: 20px; height: 20px; margin-top: 2px; flex: none; accent-color: var(--oliva); } .ch-tipo strong { display: block; font-size: .93rem; } .ch-tipo small { display: block; color: var(--suave); font-size: .82rem; line-height: 1.4; }
+.ch-conversa { display: flex; flex-direction: column; gap: 12px; }
+.ch-msg { max-width: min(640px, 92%); padding: 12px 15px; border-radius: 14px; background: var(--creme); border: 1px solid var(--linha); } .ch-msg-cm { align-self: flex-start; background: var(--salvia); border-color: var(--salvia-lin); } .ch-msg-eu { align-self: flex-end; }
+.ch-msg header { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; margin-bottom: 4px; font-size: .78rem; color: var(--suave); } .ch-msg header strong { color: var(--oliva-esc); font-size: .85rem; }
+.ch-msg p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font-size: .93rem; }
+.ch-metas { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 4px 0 8px; } .ch-resumo { color: var(--suave); font-size: .84rem; margin: 0; }
+

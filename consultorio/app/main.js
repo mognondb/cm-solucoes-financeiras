@@ -1,6 +1,6 @@
 /* Portal CLINCM: ponto de entrada. Decide a primeira tela (acesso restrito, entrar, aplicativo), monta a casca e troca as telas. */
 import { api, aoOcorrer, definirCsrf } from './api.js';
-import { App, defineEu, carregarBase } from './estado.js';
+import { App, defineEu, carregarBase, atualizarSelosChamados } from './estado.js';
 import { html, raw, montar, $, $$, abrirModal, aviso, esc } from './ui.js';
 import { icone } from './icones.js';
 import * as acesso from './telas/acesso.js';
@@ -11,13 +11,13 @@ const NAV = [
   { titulo: 'Financeiro', itens: [['receber', 'A receber'], ['pagar', 'A pagar'], ['caixa', 'Fluxo de caixa'], ['contas', 'Contas e cartões'], ['movimentacoes', 'Movimentações bancárias'], ['extrato', 'Extrato bancário']] },
   { titulo: 'Documentos', itens: [['recibos', 'Recibos'], ['relatorios', 'Relatórios']] },
   { titulo: 'Cadastros', itens: [['fornecedores', 'Fornecedores'], ['importar', 'Importar planilha']] },
-  { itens: [['config', 'Configurações']] },
+  { itens: [['chamados', 'Ajuda e chamados'], ['config', 'Configurações']] },
 ];
 const NAV_INF = ['inicio', 'agenda', 'pacientes', 'receber'];
 const ROTULO = Object.fromEntries(NAV.flatMap((g) => g.itens));
 /* Telas já construídas (cada uma é um módulo em telas/). As demais mostram "Em construção" sem fazer pedido ao servidor;
    ao construir uma tela, acrescente-a aqui. Se uma tela listada falhar ao carregar, o erro aparece de verdade (não vira "em construção"). */
-const PRONTAS = new Set(['inicio', 'config', 'pacientes', 'agenda', 'receber', 'pagar', 'contas', 'caixa', 'extrato', 'recibos', 'relatorios', 'fornecedores', 'importar', 'pacotes', 'movimentacoes']);
+const PRONTAS = new Set(['inicio', 'config', 'pacientes', 'agenda', 'receber', 'pagar', 'contas', 'caixa', 'extrato', 'recibos', 'relatorios', 'fornecedores', 'importar', 'pacotes', 'movimentacoes', 'chamados']);
 const PUBLICAS = new Set(['entrar', 'cadastro', 'esqueci', 'redefinir', 'verificar']);
 let limpar = null;
 let casca = false;
@@ -91,19 +91,21 @@ async function rotear() {
 function montarCasca() {
   casca = true;
   const p = App.eu.usuario;
-  const link = (k, t) => `<a href="#/${k}" data-nav="${k}" title="${esc(t)}">${icone(k)}<span>${esc(t)}</span></a>`;
+  const link = (k, t) => `<a href="#/${k}" data-nav="${k}" title="${esc(t)}">${icone(k)}<span>${esc(t)}</span>${k === 'chamados' ? '<b class="selo-nav" data-selo-chamados hidden></b>' : ''}</a>`;
   const lateral = NAV.map((g) => `${g.titulo ? `<h6>${esc(g.titulo)}</h6>` : ''}${g.itens.map(([k, t]) => link(k, t)).join('')}`).join('');
-  const inferior = NAV_INF.map((k) => link(k, ROTULO[k])).join('') + `<button type="button" data-mais>${icone('mais')}<span>Mais</span></button>`;
+  const inferior = NAV_INF.map((k) => link(k, ROTULO[k])).join('') + `<button type="button" data-mais>${icone('mais')}<span>Mais</span><i class="ponto-mais" data-mais-ponto hidden></i></button>`;
   const min = menuRecolhido();
   raiz.innerHTML = `<div class="app ${min ? 'menu-min' : ''}">
     <aside class="lateral" aria-label="Menu"><div class="lateral-topo"><div class="marca-app"><small>Portal</small>CLINCM</div>
       <button type="button" class="lateral-recolher" data-recolher aria-expanded="${!min}" aria-label="${min ? 'Expandir o menu' : 'Recolher o menu'}" title="${min ? 'Expandir o menu' : 'Recolher o menu'}">${icone('voltar', 18)}</button></div>${lateral}
-      <div class="rodape"><span class="rodape-txt"><strong>${esc(p.nome)}</strong>${esc(App.eu.conta.nome)}<br></span><button type="button" class="link" data-sair title="Sair">${icone('sair', 18)}<span class="rot">Sair</span></button></div></aside>
+      <div class="rodape"><span class="rodape-txt"><strong>${esc(p.nome)}</strong>${esc(App.eu.conta.nome)}<br></span><div class="rodape-acoes"><button type="button" class="link" data-reportar title="Relatar um problema ou pedir uma ferramenta">${icone('chamados', 18)}<span class="rot">Relatar um problema</span></button>
+        <button type="button" class="link" data-sair title="Sair">${icone('sair', 18)}<span class="rot">Sair</span></button></div></div></aside>
     <div class="coluna"><header class="topo"><div class="marca-app"><small>Portal</small>CLINCM</div></header>
       <div id="faixas"></div><main class="principal" id="conteudo" tabindex="-1"></main></div>
     <nav class="nav-inf" aria-label="Menu principal">${inferior}</nav></div>`;
   raiz.onclick = aoClicar;
   faixas();
+  atualizarSelosChamados();
 }
 
 function aoClicar(e) {
@@ -112,6 +114,7 @@ function aoClicar(e) {
     const app = rec.closest('.app'); const min = !app.classList.contains('menu-min'); app.classList.toggle('menu-min', min); lembrarMenu(min);
     rec.setAttribute('aria-expanded', String(!min)); rec.setAttribute('aria-label', min ? 'Expandir o menu' : 'Recolher o menu'); rec.title = min ? 'Expandir o menu' : 'Recolher o menu'; return;
   }
+  if (e.target.closest('[data-reportar]')) { const { seg } = rota(); location.hash = '#/chamados?novo=1' + (seg && seg !== 'chamados' ? '&de=' + encodeURIComponent(seg) : ''); return; }
   if (e.target.closest('[data-sair]')) return sair();
   if (e.target.closest('[data-mais]')) return maisFolha();
   const rv = e.target.closest('[data-reenviar-verif]');
@@ -122,7 +125,7 @@ function maisFolha() {
   const restantes = NAV.flatMap((g) => g.itens).filter(([k]) => !NAV_INF.includes(k));
   const m = abrirModal({
     titulo: 'Mais',
-    corpo: html`<nav class="mais-folha">${restantes.map(([k, t]) => html`<a href="#/${k}" data-fechar>${raw(icone(k))}<span>${t}</span></a>`)}<a href="#" data-sair-mais>${raw(icone('sair'))}<span>Sair</span></a></nav>`,
+    corpo: html`<nav class="mais-folha">${restantes.map(([k, t]) => html`<a href="#/${k}" data-fechar>${raw(icone(k))}<span>${t}</span>${k === 'chamados' && App.eu.chamadosNovos ? html`<b class="selo-nav">${App.eu.chamadosNovos > 9 ? '9+' : App.eu.chamadosNovos}</b>` : ''}</a>`)}<a href="#/chamados?novo=1&de=${rota().seg}" data-fechar>${raw(icone('alerta'))}<span>Relatar um problema</span></a><a href="#" data-sair-mais>${raw(icone('sair'))}<span>Sair</span></a></nav>`,
   });
   m.el.addEventListener('click', (e) => { if (e.target.closest('[data-sair-mais]')) { e.preventDefault(); m.fechar(); sair(); } });
 }

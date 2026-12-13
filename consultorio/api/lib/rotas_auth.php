@@ -17,7 +17,7 @@ function psi_eu(): array {
     'usuario' => ['id' => $u['id'], 'nome' => $u['nome'], 'email' => $u['email'], 'papel' => $u['papel'], 'verificado' => $u['verificado']],
     'conta' => ['id' => (int)$c['id'], 'nome' => $c['nome'], 'documento' => $c['documento'], 'crp' => $c['crp'], 'telefone' => $c['telefone'], 'cidade' => $c['cidade'], 'uf' => $c['uf'], 'endereco' => $c['endereco'], 'fuso' => $c['fuso']],
     'plano' => psi_plano(), 'config' => psi_config(), 'profissionais' => array_map(fn($p) => ['id' => (int)$p['id'], 'nome' => $p['nome'], 'crp' => $p['crp'], 'cor' => $p['cor'], 'ativo' => true], $s->fetchAll()),
-    'hoje' => psi_hoje(),
+    'hoje' => psi_hoje(), 'chamadosNovos' => psi_chamados_novos(),
   ];
 }
 

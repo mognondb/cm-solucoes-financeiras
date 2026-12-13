@@ -10,6 +10,7 @@ Pense em um "Conta Azul" feito para essa rotina, com a agenda no centro: o que a
   pela aba **Portal CLINCM** do painel administrativo (`/admin/`), que libera o acesso. Quando estiver pronta, a mesma aba abre ao público.
 - Administrativo e financeiro, mais um espaço de **anotações das sessões** (G7): observações de apoio do profissional na ficha do paciente, **criptografadas**. **Não é prontuário**
   (os termos e a tela dizem isso) e os campos do cadastro continuam administrativos.
+- **Ajuda e chamados** (G8): o profissional relata problema de funcionamento, de estrutura ou falta de ferramenta e acompanha a resposta da CM dentro do portal.
 - Este arquivo é bloqueado na web pelo `.htaccess` da pasta.
 
 ## Estado
@@ -30,6 +31,7 @@ Pense em um "Conta Azul" feito para essa rotina, com a agenda no centro: o que a
 | G5 | Pacotes de sessões pagos antecipadamente: vender, marcar todas as sessões ligadas ao pacote sem nova cobrança, saldo, validade e encerramento | feito |
 | G6 | Movimentações bancárias: o que entrou e saiu das contas dia a dia (dias expansíveis), saldo, não conciliado por dia, uma conta ou todas | feito |
 | G7 | Anotações das sessões: texto de apoio por sessão (agenda) ou avulso, reunido na ficha do paciente, criptografado | feito |
+| G8 | Chamados: o profissional relata problema de funcionamento/estrutura ou falta de ferramenta; a CM responde pelo painel administrativo | feito |
 
 Rotas do aplicativo que ainda não têm tela aparecem como "Em construção" (lista `PRONTAS` em `app/main.js`: ao criar uma tela, acrescente-a ali).
 O hash aceita parâmetros (`#/agenda?paciente=12`): a tela recebe `abrir(el, resto, consulta)`.
@@ -122,9 +124,10 @@ validar a entrega de e-mail (SPF/DKIM do domínio) e então usar "Abrir ao públ
 | `psi_fornecedores` | Quem o consultório paga (nome, CPF/CNPJ, contato, categoria padrão da despesa). A ligação com as despesas é pelo nome (`contraparte`) |
 | `psi_recibos`, `psi_recibo_baixas` | Recibos numerados (com cópia dos dados do emitente e do pagador no momento da emissão) e os pagamentos que cada um cobre |
 | `psi_notas` | Anotações das sessões: uma por sessão (`agendamento_id`, índice único) ou avulsa (`agendamento_id` nulo); `texto` **cifrado**; `quando` = dia e hora da sessão (ou data da anotação avulsa) |
+| `psi_chamados`, `psi_chamado_msgs` | Chamados de suporte (tipo, resumo, descrição, prioridade, situação, tela de origem, navegador) e a conversa de cada um (mensagens do profissional e da "Equipe CM") |
 | `psi_auditoria` | Quem fez o quê |
 
-Migrações: v1 base · v2 agenda (índice único das séries) · v3 `psi_transferencias` e `psi_recorrentes`. · v4 `psi_extratos` e `psi_extrato_itens` · v5 `psi_recibos` e `psi_recibo_baixas` · v6 `psi_fornecedores` · v7 colunas do preço social · v8 pacotes de sessões · v9 `psi_notas` (anotações das sessões).
+Migrações: v1 base · v2 agenda (índice único das séries) · v3 `psi_transferencias` e `psi_recorrentes`. · v4 `psi_extratos` e `psi_extrato_itens` · v5 `psi_recibos` e `psi_recibo_baixas` · v6 `psi_fornecedores` · v7 colunas do preço social · v8 pacotes de sessões · v9 `psi_notas` (anotações das sessões) · v10 `psi_chamados` e `psi_chamado_msgs` (chamados).
 
 ### Agenda (F1)
 
@@ -294,6 +297,21 @@ Para o profissional registrar, sessão a sessão, observações que o ajudem a c
 - **Proteção da janela**: com texto digitado e não salvo, ESC, clique fora e × pedem confirmação (`guarda` em `abrirModal`).
 - **LGPD**: a exportação (`conta/exportar`) traz `anotacoes_das_sessoes` já abertas (a cópia crua do banco só teria o texto cifrado); excluir a conta apaga `psi_notas`. Conta com teste expirado continua lendo e exportando as anotações, mas não escreve.
 - Termos e política (versão `2026-12`) foram atualizados para permitir o espaço de anotações como apoio, sem substituir o prontuário. **Rascunho: precisa de revisão jurídica antes de abrir ao público.**
+
+### Chamados (G8)
+
+Canal para o profissional dizer **o que está errado ou faltando** sem sair do portal: **Ajuda e chamados** no menu (e "Relatar um problema" no rodapé do menu e na folha "Mais" do celular).
+
+- **Tipos**: problema de funcionamento (algo não faz o que deveria), problema de estrutura (organização da plataforma: campo ou etapa que falta, tela confusa) e falta de ferramenta (função de que precisa e a plataforma não tem), mais "outro assunto". Resumo (5 a 140 caracteres) e descrição (10 a 5.000), mais **quanto atrapalha** (pode esperar · atrapalha o trabalho · não consigo trabalhar).
+- **Contexto automático**: "Relatar um problema" já abre o formulário sabendo de que tela o profissional veio (`#/chamados?novo=1&de=agenda`; só letras minúsculas são aceitas) e o navegador (cabeçalho `User-Agent`, 200 caracteres) fica gravado para ajudar a reproduzir o erro.
+- **Conversa**: cada chamado tem a mensagem inicial e as respostas (`POST chamados/{id}/mensagens`). Responder a um chamado resolvido ou encerrado o **reabre**; o profissional também pode **encerrar** e **reabrir**. Situações: aberto · em análise · em andamento · resolvido · encerrado.
+- **Aviso de resposta**: quando a CM responde, o chamado ganha o selo "Resposta nova" (contador no menu do portal, ponto no botão "Mais" do celular; `auth/eu` devolve `chamadosNovos`) até o profissional abri-lo. O e-mail enviado ao profissional só avisa que há resposta, com o link para o portal: **o texto da resposta não vai por e-mail**.
+- **Aviso à CM**: cada chamado novo ou resposta do profissional envia um e-mail ao endereço de alerta da CM (o mesmo `EMAIL_RESET_SENHA` de `api/index.php` / `aviso_para` usado pelo formulário de contato; precisa do SMTP configurado em `api/config.php`, como os demais avisos). Falha de e-mail nunca impede o chamado de ser criado.
+- **Funciona com o teste expirado**: as rotas de escrita usam o nível `login_sempre` (só CSRF, sem exigir plano ativo), para que quem não consegue usar o portal ainda consiga pedir ajuda.
+- **Limites**: 8 chamados por hora e 25 por dia por conta (`429` com mensagem amigável); respostas do profissional limitadas a 40 por hora por conta.
+- **Atendimento pelo painel da CM**: seção **Chamados** (grupo Plataforma, `admin/chamados.js`): filtros "Aguardando a CM" (padrão, com selo no menu e no título da aba), "Em aberto", "Encerrados" e "Todos", busca por título, consultório ou e-mail, e janela com os dados do chamado, a conversa e o campo de resposta com a nova situação (se ficar em "Manter" um chamado aberto passa a "Em análise"). Usa as rotas `admin/chamados*` (HTTP Basic com a mesma senha do painel). O painel confere novos chamados a cada 3 minutos com a aba visível.
+- **Privacidade**: o formulário e o campo de resposta avisam para **não escrever dados de pacientes**; a CM atende o chamado e pode ver o que o profissional escreveu. O texto fica em claro no banco (diferente das anotações das sessões). Entra na exportação (`conta/exportar`: `chamados` e `mensagens_dos_chamados`) e é apagado com a conta. Termos e política mencionam o canal. **Rascunho: precisa de revisão jurídica antes de abrir ao público.**
+- **Fora do escopo por enquanto**: anexos e capturas de tela (o profissional descreve o problema em texto).
 
 ## Testar localmente
 

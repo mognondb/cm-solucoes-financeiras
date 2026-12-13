@@ -276,6 +276,7 @@
     atualizarSaudacao();
     mostrarSecao(secaoDoHash());
     carregarTudo();
+    document.dispatchEvent(new CustomEvent('cm:logado'));
   }
 
   async function tentarEntrar(e) {
@@ -493,6 +494,7 @@
     clientes: { titulo: 'Clientes', recarregar: () => carregarClientes() },
     usuarios: { titulo: 'Usuários', recarregar: () => carregarUsuarios() },
     consultorio: { titulo: 'Portal CLINCM', recarregar: () => document.dispatchEvent(new CustomEvent('cm:recarregar', { detail: 'consultorio' })) },
+    chamados: { titulo: 'Chamados', recarregar: () => document.dispatchEvent(new CustomEvent('cm:recarregar', { detail: 'chamados' })) },
   };
   const NAS_ABAS = ['visao', 'contatos', 'diagnosticos', 'conteudos'];
   let secaoAtual = 'visao';
@@ -530,7 +532,7 @@
     grade.innerHTML = $$('#menuPrincipal .nav-item').map((a) => {
       const aba = a.dataset.tab;
       const icone = a.querySelector('use').getAttribute('href').slice(1).replace(/^i-/, '');
-      return `<a class="folha-item" href="#${aba}" data-tab="${aba}">${ico(icone)}<span>${escapeHtml(a.querySelector('span').textContent)}</span>${aba === 'contatos' || aba === 'diagnosticos' ? `<b class="nav-cont" data-cont="${aba}" hidden></b>` : ''}${aba === 'infoprodutos' ? '<i class="nav-ponto" data-sujo="infoprodutos" hidden></i>' : ''}</a>`;
+      return `<a class="folha-item" href="#${aba}" data-tab="${aba}">${ico(icone)}<span>${escapeHtml(a.querySelector('span').textContent)}</span>${['contatos', 'diagnosticos', 'chamados'].includes(aba) ? `<b class="nav-cont" data-cont="${aba}" hidden></b>` : ''}${aba === 'infoprodutos' ? '<i class="nav-ponto" data-sujo="infoprodutos" hidden></i>' : ''}</a>`;
     }).join('');
   }
   function abrirFolha() { const f = $('#folhaMais'); f.hidden = false; $('#btnMais').setAttribute('aria-expanded', 'true'); document.body.classList.add('sem-rolagem'); }
@@ -542,10 +544,12 @@
   // ---------- Contadores de "novos" e visão geral ----------
 
   const carregou = { infoprodutos: false, conteudos: false, contatos: false, diagnosticos: false, clientes: false, usuarios: false };
-  const contagemNovos = () => contatosState.itens.filter((c) => !c.lido).length + diagnosticosState.itens.filter((d) => !d.lido).length;
+  // contadores vindos de outros arquivos (hoje: chamados aguardando a CM, de chamados.js)
+  const extras = { chamados: 0 };
+  const contagemNovos = () => contatosState.itens.filter((c) => !c.lido).length + diagnosticosState.itens.filter((d) => !d.lido).length + extras.chamados;
 
   function atualizarContadores() {
-    const porTipo = { contatos: contatosState.itens.filter((c) => !c.lido).length, diagnosticos: diagnosticosState.itens.filter((d) => !d.lido).length };
+    const porTipo = { contatos: contatosState.itens.filter((c) => !c.lido).length, diagnosticos: diagnosticosState.itens.filter((d) => !d.lido).length, ...extras };
     $$('[data-cont]').forEach((b) => {
       const n = porTipo[b.dataset.cont] || 0;
       b.hidden = n === 0;
@@ -1482,5 +1486,6 @@
   });
 
   // Ajudantes para a seção "Portal CLINCM" (consultorio.js, carregado depois).
-  window.CMPainel = { avisar, confirmar, ico, esc: escapeHtml, credencial: () => authHeader, quando, mostrarCarregando, mostrarErro, girar };
+  window.CMPainel = { avisar, confirmar, ico, esc: escapeHtml, credencial: () => authHeader, quando, mostrarCarregando, mostrarErro, girar, mostrarVazio, abrirModal, fecharModal, ligarChips, fmtDataHora, tomDe, inicial, slugify, plural,
+    definirContador(chave, n) { extras[chave] = Number(n) || 0; atualizarContadores(); } };
 })();
