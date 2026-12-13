@@ -2,8 +2,9 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#33402f">
 <title>Painel Administrativo | CM Soluções Financeiras</title>
 <link rel="icon" href="../favicon.ico?v=1" sizes="16x16 32x32 48x48">
 <link rel="icon" type="image/png" sizes="32x32" href="../assets/img/icon-32.png?v=1">
@@ -13,28 +14,67 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../assets/css/style.css?v=2">
-<link rel="stylesheet" href="admin.css?v=5">
+<link rel="stylesheet" href="admin.css?v=6">
+<link rel="stylesheet" href="painel.css?v=3">
 <link rel="stylesheet" href="../assets/css/diagnostico.css?v=4">
 </head>
-<body class="admin-body">
+<body class="admin-body admin-app">
+
+<!-- Ícones (traço simples, herdam a cor do texto) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5"/><path d="M5 10v9a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1v-9"/></symbol>
+    <symbol id="i-package" viewBox="0 0 24 24"><path d="M12 3 3 7.5v9L12 21l9-4.5v-9L12 3Z"/><path d="m3 7.5 9 4.5 9-4.5M12 12v9"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5Z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></symbol>
+    <symbol id="i-clipboard" viewBox="0 0 24 24"><rect x="5.5" y="4" width="13" height="17" rx="2"/><path d="M9 4h6v2a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1V4Z"/><path d="m9.5 14 2 2 3.5-4.5"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><path d="M16 5.2a3.2 3.2 0 0 1 0 5.6M18 14.8c1.8.7 3 2.4 3 5.2"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/></symbol>
+    <symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h3M16 8l4 4-4 4M20 12H9"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4-4"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.5-3.5L4 9M4 4v5h5"/><path d="M4 13a8 8 0 0 0 14.5 3.5L20 15m0 5v-5h-5"/></symbol>
+    <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 20l1.3-4A8 8 0 1 1 8 18.7L4 20Z"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4Z"/><path d="m13.5 6.5 4 4"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.4v.1"/></symbol>
+    <symbol id="i-ok" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8.2 12.4 2.7 2.7 5-5.6"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1.5 1.5 0 0 1-1.6 1.5A16 16 0 0 1 3.5 5.6 1.5 1.5 0 0 1 5 4Z"/></symbol>
+    <symbol id="i-inbox" viewBox="0 0 24 24"><path d="M3 13h5l1.5 3h5L16 13h5"/><path d="M5.5 5h13L21 13v5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18v-5l2.5-8Z"/></symbol>
+  </defs>
+</svg>
+
+<a class="pular-link" href="#conteudoPrincipal">Pular para o conteúdo</a>
 
 <!-- LOGIN -->
 <div class="admin-login" id="loginScreen">
   <div class="admin-login-box">
     <img src="../assets/img/logo-cm.png" alt="CM Soluções Financeiras" class="admin-logo">
     <h1>Painel Administrativo</h1>
-    <p class="admin-sub">Cadastre infoprodutos e relatórios de clientes sem mexer em código.</p>
+    <p class="admin-sub">Entre para gerenciar o site, os contatos recebidos e os relatórios dos clientes.</p>
 
     <form id="loginForm">
       <label for="userInput">Usuário</label>
-      <input type="text" id="userInput" autocomplete="username" required>
+      <input type="text" id="userInput" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required>
 
       <label for="passInput">Senha</label>
-      <input type="password" id="passInput" autocomplete="current-password" required>
+      <div class="campo-senha">
+        <input type="password" id="passInput" autocomplete="current-password" required>
+        <button type="button" class="senha-ver" id="btnVerSenha" aria-label="Mostrar a senha" aria-pressed="false">Mostrar</button>
+      </div>
 
       <label class="checkbox-label">
         <input type="checkbox" id="manterConectado">
-        Manter-me conectado
+        Manter-me conectado neste aparelho
       </label>
 
       <button type="submit" class="btn btn-primary btn-block" id="btnEntrar">Entrar</button>
@@ -46,7 +86,7 @@
     <form id="formEsqueciSenha" class="admin-login-aux" hidden>
       <p class="admin-sub">Informe seu usuário. Um link de redefinição será enviado para o e-mail cadastrado desse usuário.</p>
       <label for="esqUsuario">Usuário</label>
-      <input type="text" id="esqUsuario" autocomplete="username" required>
+      <input type="text" id="esqUsuario" autocomplete="username" autocapitalize="none" required>
       <input type="text" id="esqWebsite" name="website" autocomplete="off" tabindex="-1" class="admin-honeypot">
 
       <button type="submit" class="btn btn-primary btn-block">Enviar link de redefinição</button>
@@ -77,289 +117,442 @@
 </div>
 
 <!-- PAINEL -->
-<div class="admin-painel" id="painel" hidden>
-  <header class="admin-header">
-    <div class="admin-header-inner">
-      <img src="../assets/img/logo-cm.png" alt="CM" class="admin-logo-sm">
-      <h1>Painel Administrativo</h1>
-      <a href="../portal/index.html" class="btn btn-ghost btn-sm">Portal do Cliente</a>
-      <button class="btn btn-ghost btn-sm" id="btnClientes">Clientes</button>
-      <button class="btn btn-outline btn-sm" id="btnSair">Sair</button>
+<div class="app" id="painel" hidden>
+
+  <!-- Menu lateral (computador) -->
+  <aside class="app-lateral" aria-label="Menu do painel">
+    <a class="app-marca" href="#visao" aria-label="Painel CM, visão geral">
+      <img src="../assets/img/logo-cm-branco.png" alt="" width="40" height="36">
+      <span>Painel<small>CM Soluções Financeiras</small></span>
+    </a>
+
+    <nav class="app-nav" id="menuPrincipal" aria-label="Seções do painel">
+      <a class="nav-item" href="#visao" data-tab="visao"><svg class="ico" aria-hidden="true"><use href="#i-home"/></svg><span>Visão geral</span></a>
+
+      <p class="nav-grupo">Site</p>
+      <a class="nav-item" href="#infoprodutos" data-tab="infoprodutos"><svg class="ico" aria-hidden="true"><use href="#i-package"/></svg><span>Infoprodutos</span><i class="nav-ponto" data-sujo="infoprodutos" hidden title="Alterações não salvas"></i></a>
+      <a class="nav-item" href="#conteudos" data-tab="conteudos"><svg class="ico" aria-hidden="true"><use href="#i-file"/></svg><span>Conteúdos</span></a>
+
+      <p class="nav-grupo">Atendimento</p>
+      <a class="nav-item" href="#contatos" data-tab="contatos"><svg class="ico" aria-hidden="true"><use href="#i-mail"/></svg><span>Contatos</span><b class="nav-cont" data-cont="contatos" hidden></b></a>
+      <a class="nav-item" href="#diagnosticos" data-tab="diagnosticos"><svg class="ico" aria-hidden="true"><use href="#i-clipboard"/></svg><span>Diagnósticos</span><b class="nav-cont" data-cont="diagnosticos" hidden></b></a>
+
+      <p class="nav-grupo">Clientes</p>
+      <a class="nav-item" href="#clientes" data-tab="clientes"><svg class="ico" aria-hidden="true"><use href="#i-folder"/></svg><span>Clientes</span></a>
+      <a class="nav-item" href="#usuarios" data-tab="usuarios"><svg class="ico" aria-hidden="true"><use href="#i-users"/></svg><span>Usuários</span></a>
+
+      <p class="nav-grupo">Plataforma</p>
+      <a class="nav-item" href="#consultorio" data-tab="consultorio"><svg class="ico" aria-hidden="true"><use href="#i-calendar"/></svg><span>Portal CLINCM</span></a>
+    </nav>
+
+    <div class="app-lateral-rodape">
+      <a class="nav-link" href="../index.html" target="_blank" rel="noopener"><svg class="ico" aria-hidden="true"><use href="#i-globe"/></svg><span>Ver o site</span></a>
+      <a class="nav-link" href="../portal/index.html"><svg class="ico" aria-hidden="true"><use href="#i-external"/></svg><span>Portal do Cliente</span></a>
+      <div class="app-usuario">
+        <span class="app-usuario-avatar" id="usuarioInicial" aria-hidden="true">A</span>
+        <span class="app-usuario-nome" id="usuarioNome">Administrador</span>
+        <button type="button" class="ib ib-claro" id="btnSair" aria-label="Sair do painel" title="Sair"><svg class="ico" aria-hidden="true"><use href="#i-logout"/></svg></button>
+      </div>
     </div>
-  </header>
+  </aside>
 
-  <nav class="admin-tabs">
-    <button class="admin-tab active" data-tab="infoprodutos">Infoprodutos</button>
-    <button class="admin-tab" data-tab="conteudos">Conteúdos</button>
-    <button class="admin-tab" data-tab="usuarios">Usuários</button>
-    <button class="admin-tab" data-tab="diagnosticos">Diagnósticos</button>
-    <button class="admin-tab" data-tab="contatos">Contatos</button>
-    <button class="admin-tab" data-tab="consultorio">Portal CLINCM</button>
+  <div class="app-coluna">
+    <!-- Barra do topo (celular) -->
+    <header class="app-topo">
+      <img src="../assets/img/logo-cm.png" alt="CM" width="34" height="30">
+      <strong id="topoTitulo">Visão geral</strong>
+      <button type="button" class="ib" id="btnTopoAtualizar" aria-label="Atualizar esta tela" title="Atualizar"><svg class="ico" aria-hidden="true"><use href="#i-refresh"/></svg></button>
+    </header>
+
+    <main class="app-conteudo" id="conteudoPrincipal" tabindex="-1">
+
+      <!-- VISÃO GERAL -->
+      <section class="pagina" id="tab-visao" aria-labelledby="titulo-visao">
+        <header class="pagina-topo">
+          <div>
+            <h2 class="pagina-titulo" id="titulo-visao">Visão geral</h2>
+            <p class="pagina-sub" id="saudacao">Veja o que chegou e o que precisa da sua atenção.</p>
+          </div>
+          <div class="pagina-acoes">
+            <button type="button" class="ib" id="btnAtualizarTudo" aria-label="Atualizar tudo" title="Atualizar tudo"><svg class="ico" aria-hidden="true"><use href="#i-refresh"/></svg></button>
+          </div>
+        </header>
+
+        <div class="resumo" id="resumoCartoes"></div>
+
+        <div class="duas-colunas">
+          <div class="cartao">
+            <div class="cartao-topo"><h3>O que chegou</h3><span class="cartao-nota" id="chegouNota"></span></div>
+            <div id="resumoChegou" class="lista lista-compacta"></div>
+          </div>
+          <div class="cartao">
+            <div class="cartao-topo"><h3>Atalhos</h3></div>
+            <div class="atalhos">
+              <a class="atalho" href="conteudo.html"><svg class="ico" aria-hidden="true"><use href="#i-file"/></svg><span>Nova publicação</span></a>
+              <button type="button" class="atalho" id="atalhoInfoproduto"><svg class="ico" aria-hidden="true"><use href="#i-package"/></svg><span>Novo infoproduto</span></button>
+              <button type="button" class="atalho" id="atalhoCliente"><svg class="ico" aria-hidden="true"><use href="#i-folder"/></svg><span>Novo cliente</span></button>
+              <a class="atalho" href="#consultorio"><svg class="ico" aria-hidden="true"><use href="#i-calendar"/></svg><span>Portal CLINCM</span></a>
+              <a class="atalho" href="../index.html" target="_blank" rel="noopener"><svg class="ico" aria-hidden="true"><use href="#i-globe"/></svg><span>Ver o site</span></a>
+              <a class="atalho" href="../portal/index.html"><svg class="ico" aria-hidden="true"><use href="#i-external"/></svg><span>Portal do Cliente</span></a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- INFOPRODUTOS -->
+      <section class="pagina" id="tab-infoprodutos" aria-labelledby="titulo-infoprodutos" hidden>
+        <header class="pagina-topo">
+          <div>
+            <h2 class="pagina-titulo" id="titulo-infoprodutos">Infoprodutos</h2>
+            <p class="pagina-sub">Materiais da página inicial do site. As mudanças só vão ao ar quando você clicar em <strong>Salvar</strong>.</p>
+          </div>
+          <div class="pagina-acoes">
+            <button type="button" class="ib" id="btnRecarregarInfoprodutos" aria-label="Recarregar" title="Recarregar"><svg class="ico" aria-hidden="true"><use href="#i-refresh"/></svg></button>
+            <button type="button" class="btn btn-primary btn-principal" id="btnNovoInfoproduto"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg><span>Novo infoproduto</span></button>
+          </div>
+        </header>
+        <div class="lista" id="listaInfoprodutos"></div>
+        <div class="barra-salvar" id="barraSalvarInfoprodutos" hidden>
+          <span class="barra-salvar-texto" id="dirtyInfoprodutos"><i class="ponto-aviso"></i> Alterações não salvas</span>
+          <div class="barra-salvar-acoes">
+            <button type="button" class="btn btn-ghost" id="btnDescartarInfoprodutos">Descartar</button>
+            <button type="button" class="btn btn-primary" id="btnSalvarInfoprodutos">Salvar<span class="so-desktop"> alterações</span></button>
+          </div>
+        </div>
+      </section>
+
+      <!-- CONTEÚDOS (artigos, manuais, painéis e páginas de venda de infoprodutos) -->
+      <section class="pagina" id="tab-conteudos" aria-labelledby="titulo-conteudos" hidden>
+        <header class="pagina-topo">
+          <div>
+            <h2 class="pagina-titulo" id="titulo-conteudos">Conteúdos</h2>
+            <p class="pagina-sub">Artigos, manuais e <strong>páginas de venda</strong> do site. Cada publicação é uma página própria.</p>
+          </div>
+          <div class="pagina-acoes">
+            <button type="button" class="ib" id="btnRecarregarConteudos" aria-label="Recarregar" title="Recarregar"><svg class="ico" aria-hidden="true"><use href="#i-refresh"/></svg></button>
+            <a class="btn btn-primary btn-principal" href="conteudo.html"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg><span>Nova publicação</span></a>
+          </div>
+        </header>
+        <div class="filtros">
+          <label class="busca"><svg class="ico" aria-hidden="true"><use href="#i-search"/></svg><input type="search" id="buscaConteudos" placeholder="Buscar por título ou categoria" aria-label="Buscar publicações" autocomplete="off"></label>
+          <div class="chips" role="group" aria-label="Situação" id="chipsSituacaoConteudos">
+            <button type="button" class="chip ativo" data-valor="">Todas</button>
+            <button type="button" class="chip" data-valor="publicado">Publicadas</button>
+            <button type="button" class="chip" data-valor="agendado">Agendadas</button>
+            <button type="button" class="chip" data-valor="rascunho">Rascunhos</button>
+          </div>
+          <div class="chips" role="group" aria-label="Tipo" id="chipsTipoConteudos">
+            <button type="button" class="chip ativo" data-valor="">Todos os tipos</button>
+            <button type="button" class="chip" data-valor="blog">Conteúdos</button>
+            <button type="button" class="chip" data-valor="infoproduto">Páginas de venda</button>
+          </div>
+        </div>
+        <div class="lista" id="listaConteudos"></div>
+      </section>
+
+      <!-- CONTATOS -->
+      <section class="pagina" id="tab-contatos" aria-labelledby="titulo-contatos" hidden>
+        <header class="pagina-topo">
+          <div>
+            <h2 class="pagina-titulo" id="titulo-contatos">Contatos</h2>
+            <p class="pagina-sub">Mensagens dos formulários do site, com o anúncio ou a campanha de onde a pessoa veio. A cada envio a CM recebe um e-mail.</p>
+          </div>
+          <div class="pagina-acoes">
+            <button type="button" class="btn btn-outline btn-sm" id="btnTestarEmail" title="Envia um e-mail de teste para a caixa que recebe os avisos do site"><svg class="ico" aria-hidden="true"><use href="#i-mail"/></svg><span>Testar aviso por e-mail</span></button>
+            <button type="button" class="ib" id="btnRecarregarContatos" aria-label="Recarregar" title="Recarregar"><svg class="ico" aria-hidden="true"><use href="#i-refresh"/></svg></button>
+          </div>
+        </header>
+        <div class="filtros">
+          <label class="busca"><svg class="ico" aria-hidden="true"><use href="#i-search"/></svg><input type="search" id="buscaContatos" placeholder="Buscar por nome, empresa, e-mail ou interesse" aria-label="Buscar contatos" autocomplete="off"></label>
+          <div class="chips" role="group" aria-label="Filtrar contatos" id="chipsContatos">
+            <button type="button" class="chip ativo" data-valor="">Todos</button>
+            <button type="button" class="chip" data-valor="novos">Novos</button>
+          </div>
+        </div>
+        <div class="lista" id="listaContatos"></div>
+      </section>
+
+      <!-- DIAGNÓSTICOS -->
+      <section class="pagina" id="tab-diagnosticos" aria-labelledby="titulo-diagnosticos" hidden>
+        <header class="pagina-topo">
+          <div>
+            <h2 class="pagina-titulo" id="titulo-diagnosticos">Diagnósticos</h2>
+            <p class="pagina-sub">Respostas do CM Diagnóstico, com o relatório completo. A cada envio a CM recebe um e-mail de aviso.</p>
+          </div>
+          <div class="pagina-acoes">
+            <button type="button" class="ib" id="btnRecarregarDiagnosticos" aria-label="Recarregar" title="Recarregar"><svg class="ico" aria-hidden="true"><use href="#i-refresh"/></svg></button>
+          </div>
+        </header>
+        <div class="filtros">
+          <label class="busca"><svg class="ico" aria-hidden="true"><use href="#i-search"/></svg><input type="search" id="buscaDiagnosticos" placeholder="Buscar por nome, empresa ou e-mail" aria-label="Buscar diagnósticos" autocomplete="off"></label>
+          <div class="chips" role="group" aria-label="Filtrar diagnósticos" id="chipsDiagnosticos">
+            <button type="button" class="chip ativo" data-valor="">Todos</button>
+            <button type="button" class="chip" data-valor="novos">Novos</button>
+          </div>
+        </div>
+        <div class="lista" id="listaDiagnosticos"></div>
+      </section>
+
+      <!-- CLIENTES -->
+      <section class="pagina" id="tab-clientes" aria-labelledby="titulo-clientes" hidden>
+        <header class="pagina-topo">
+          <div>
+            <h2 class="pagina-titulo" id="titulo-clientes">Clientes</h2>
+            <p class="pagina-sub">Uma pasta por cliente, com os relatórios de fechamento mês a mês. Só quem faz login vê; nada aparece no site público.</p>
+          </div>
+          <div class="pagina-acoes">
+            <button type="button" class="ib" id="btnRecarregarClientes" aria-label="Recarregar" title="Recarregar"><svg class="ico" aria-hidden="true"><use href="#i-refresh"/></svg></button>
+            <button type="button" class="btn btn-primary btn-principal" id="btnNovoCliente"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg><span>Novo cliente</span></button>
+          </div>
+        </header>
+        <div class="lista" id="listaClientes"></div>
+      </section>
+
+      <!-- USUÁRIOS -->
+      <section class="pagina" id="tab-usuarios" aria-labelledby="titulo-usuarios" hidden>
+        <header class="pagina-topo">
+          <div>
+            <h2 class="pagina-titulo" id="titulo-usuarios">Usuários</h2>
+            <p class="pagina-sub">Acessos com permissão limitada: <strong>Cliente</strong> vê só a pasta dele; <strong>Dashboard</strong> vê só um relatório, ideal para compartilhar um link.</p>
+          </div>
+          <div class="pagina-acoes">
+            <button type="button" class="ib" id="btnRecarregarUsuarios" aria-label="Recarregar" title="Recarregar"><svg class="ico" aria-hidden="true"><use href="#i-refresh"/></svg></button>
+            <button type="button" class="btn btn-primary btn-principal" id="btnNovoUsuario"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg><span>Novo usuário</span></button>
+          </div>
+        </header>
+        <div class="lista" id="listaUsuarios"></div>
+      </section>
+
+      <!-- PORTAL CLINCM (plataforma: abre e controla o acesso; preenchido por consultorio.js) -->
+      <section class="pagina" id="tab-consultorio" aria-labelledby="titulo-consultorio" hidden>
+        <header class="pagina-topo">
+          <div>
+            <h2 class="pagina-titulo" id="titulo-consultorio">Portal CLINCM</h2>
+            <p class="pagina-sub">Gestão para consultórios de saúde. Abra a plataforma, controle quem pode criar conta e acompanhe os testes grátis.</p>
+          </div>
+          <div class="pagina-acoes">
+            <button type="button" class="ib" id="btnRecarregarConsultorio" aria-label="Recarregar" title="Recarregar"><svg class="ico" aria-hidden="true"><use href="#i-refresh"/></svg></button>
+          </div>
+        </header>
+        <div id="consultorioCorpo"></div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Abas (celular) -->
+  <nav class="app-abas" aria-label="Navegação rápida">
+    <a class="aba" href="#visao" data-tab="visao"><svg class="ico" aria-hidden="true"><use href="#i-home"/></svg><span>Início</span></a>
+    <a class="aba" href="#contatos" data-tab="contatos"><svg class="ico" aria-hidden="true"><use href="#i-mail"/></svg><span>Contatos</span><b class="nav-cont" data-cont="contatos" hidden></b></a>
+    <a class="aba" href="#diagnosticos" data-tab="diagnosticos"><svg class="ico" aria-hidden="true"><use href="#i-clipboard"/></svg><span>Diagnósticos</span><b class="nav-cont" data-cont="diagnosticos" hidden></b></a>
+    <a class="aba" href="#conteudos" data-tab="conteudos"><svg class="ico" aria-hidden="true"><use href="#i-file"/></svg><span>Conteúdos</span></a>
+    <button type="button" class="aba" id="btnMais" aria-haspopup="dialog" aria-expanded="false"><svg class="ico" aria-hidden="true"><use href="#i-grid"/></svg><span>Mais</span><i class="nav-ponto" data-sujo="infoprodutos" hidden></i></button>
   </nav>
+</div>
 
-  <main class="admin-main">
+<!-- Folha "Mais" (celular) -->
+<div class="folha-fundo" id="folhaMais" hidden>
+  <div class="folha" role="dialog" aria-modal="true" aria-label="Todas as seções">
+    <div class="folha-alca" aria-hidden="true"></div>
+    <div class="folha-grade" id="folhaGrade"></div>
+    <div class="folha-links">
+      <a class="nav-link" href="../index.html" target="_blank" rel="noopener"><svg class="ico" aria-hidden="true"><use href="#i-globe"/></svg><span>Ver o site</span></a>
+      <a class="nav-link" href="../portal/index.html"><svg class="ico" aria-hidden="true"><use href="#i-external"/></svg><span>Portal do Cliente</span></a>
+      <button type="button" class="nav-link" id="btnSairMobile"><svg class="ico" aria-hidden="true"><use href="#i-logout"/></svg><span>Sair</span></button>
+    </div>
+  </div>
+</div>
 
-    <!-- TAB INFOPRODUTOS -->
-    <section class="admin-tab-panel" id="tab-infoprodutos">
-      <div class="admin-toolbar">
-        <button class="btn btn-primary" id="btnNovoInfoproduto">+ Novo infoproduto</button>
-        <div class="admin-toolbar-actions">
-          <span class="admin-dirty" id="dirtyInfoprodutos" hidden>Alterações não salvas</span>
-          <button class="btn btn-ghost btn-sm" id="btnRecarregarInfoprodutos">Recarregar</button>
-          <button class="btn btn-primary btn-sm" id="btnSalvarInfoprodutos">Salvar alterações</button>
-        </div>
-      </div>
-      <p class="admin-feedback" id="feedbackInfoprodutos" role="status"></p>
-      <div class="admin-lista" id="listaInfoprodutos">
-        <p class="loading-placeholder">Carregando...</p>
-      </div>
-    </section>
+<!-- Avisos -->
+<div class="avisos" id="avisos" aria-live="polite"></div>
 
-    <!-- TAB CONTEÚDOS (artigos, manuais, painéis e páginas de venda de infoprodutos) -->
-    <section class="admin-tab-panel" id="tab-conteudos" hidden>
-      <p class="admin-field-hint" style="margin-bottom:16px;">
-        Aqui você escreve o que aparece na seção <strong>Conteúdos</strong> do site (artigos, manuais
-        de planilhas, apresentação de painéis...) e as <strong>páginas de venda</strong> dos
-        infoprodutos, com fotos, planilhas, tabelas e painéis. Cada publicação é uma página própria;
-        o tipo escolhido define onde ela aparece na página inicial.
-      </p>
-      <div class="admin-toolbar">
-        <a class="btn btn-primary" href="conteudo.html">+ Nova publicação</a>
-        <div class="admin-toolbar-actions">
-          <select id="filtroConteudos" class="admin-select-sm" aria-label="Filtrar publicações">
-            <option value="">Todas</option>
-            <option value="blog">Só conteúdos</option>
-            <option value="infoproduto">Só infoprodutos</option>
-          </select>
-          <button class="btn btn-ghost btn-sm" id="btnRecarregarConteudos">Recarregar</button>
-        </div>
-      </div>
-      <p class="admin-feedback" id="feedbackConteudos" role="status"></p>
-      <div class="admin-lista" id="listaConteudos">
-        <p class="loading-placeholder">Carregando...</p>
-      </div>
-    </section>
-
-    <!-- TAB CLIENTES -->
-    <section class="admin-tab-panel" id="tab-clientes" hidden>
-      <p class="admin-field-hint" style="margin-bottom:16px;">
-        Cada cliente é uma pasta própria: dentro dela você cadastra os relatórios de
-        fechamento (dashboards de apresentação) daquele cliente, mês a mês. Só quem
-        faz login aqui consegue ver — não aparecem no site público.
-      </p>
-      <div class="admin-toolbar">
-        <button class="btn btn-primary" id="btnNovoCliente">+ Novo cliente</button>
-        <div class="admin-toolbar-actions">
-          <button class="btn btn-ghost btn-sm" id="btnRecarregarClientes">Recarregar</button>
-        </div>
-      </div>
-      <p class="admin-feedback" id="feedbackClientes" role="status"></p>
-      <div class="admin-lista" id="listaClientes">
-        <p class="loading-placeholder">Carregando...</p>
-      </div>
-    </section>
-
-    <!-- TAB USUÁRIOS -->
-    <section class="admin-tab-panel" id="tab-usuarios" hidden>
-      <p class="admin-field-hint" style="margin-bottom:16px;">
-        Além do seu login (administrador), você pode criar outros acessos com permissão
-        limitada: um usuário do tipo <strong>Cliente</strong> só enxerga a pasta de um
-        cliente específico (em modo leitura); um usuário do tipo <strong>Dashboard</strong>
-        só enxerga um relatório específico — útil pra compartilhar um link de acesso com
-        o próprio cliente, sem dar acesso ao painel inteiro.
-      </p>
-      <div class="admin-toolbar">
-        <button class="btn btn-primary" id="btnNovoUsuario">+ Novo usuário</button>
-        <div class="admin-toolbar-actions">
-          <button class="btn btn-ghost btn-sm" id="btnRecarregarUsuarios">Recarregar</button>
-        </div>
-      </div>
-      <p class="admin-feedback" id="feedbackUsuarios" role="status"></p>
-      <div class="admin-lista" id="listaUsuarios">
-        <p class="loading-placeholder">Carregando...</p>
-      </div>
-    </section>
-
-    <!-- TAB DIAGNÓSTICOS -->
-    <section class="admin-tab-panel" id="tab-diagnosticos" hidden>
-      <p class="admin-field-hint" style="margin-bottom:16px;">
-        Respostas do CM Diagnóstico do site — a cada envio, a CM recebe um e-mail de aviso e o
-        relatório completo, com as respostas, aparece aqui.
-      </p>
-      <div class="admin-toolbar">
-        <div></div>
-        <div class="admin-toolbar-actions">
-          <button class="btn btn-ghost btn-sm" id="btnRecarregarDiagnosticos">Recarregar</button>
-        </div>
-      </div>
-      <p class="admin-feedback" id="feedbackDiagnosticos" role="status"></p>
-      <div class="admin-lista" id="listaDiagnosticos">
-        <p class="loading-placeholder">Carregando...</p>
-      </div>
-    </section>
-
-    <!-- TAB CONTATOS -->
-    <section class="admin-tab-panel" id="tab-contatos" hidden>
-      <p class="admin-field-hint" style="margin-bottom:16px;">
-        Contatos enviados pelos formulários do site (página inicial e página do BPO Financeiro) — a cada envio, a CM
-        recebe um e-mail de aviso. Aqui você vê de qual anúncio ou campanha a pessoa veio.
-      </p>
-      <div class="admin-toolbar">
-        <div></div>
-        <div class="admin-toolbar-actions">
-          <button class="btn btn-ghost btn-sm" id="btnTestarEmail" title="Envia um e-mail de teste para a caixa que recebe os avisos do site">Testar aviso por e-mail</button>
-          <button class="btn btn-ghost btn-sm" id="btnRecarregarContatos">Recarregar</button>
-        </div>
-      </div>
-      <p class="admin-feedback" id="feedbackContatos" role="status"></p>
-      <div class="admin-lista" id="listaContatos">
-        <p class="loading-placeholder">Carregando...</p>
-      </div>
-    </section>
-
-    <!-- TAB CONSULTÓRIO (plataforma em desenvolvimento: abre e controla o acesso) -->
-    <section class="admin-tab-panel" id="tab-consultorio" hidden></section>
-
-  </main>
+<!-- MODAL: CONFIRMAR -->
+<div class="admin-modal" id="modalConfirmar" hidden role="alertdialog" aria-modal="true" aria-labelledby="confirmarTitulo" aria-describedby="confirmarTexto">
+  <div class="admin-modal-box admin-modal-box-sm">
+    <div class="modal-corpo">
+      <h2 id="confirmarTitulo">Confirmar</h2>
+      <p id="confirmarTexto"></p>
+    </div>
+    <footer class="modal-rodape">
+      <button type="button" class="btn btn-outline" id="confirmarNao">Cancelar</button>
+      <button type="button" class="btn btn-primary" id="confirmarSim">Confirmar</button>
+    </footer>
+  </div>
 </div>
 
 <!-- MODAL: FORM INFOPRODUTO -->
-<div class="admin-modal" id="modalInfoproduto" hidden>
+<div class="admin-modal" id="modalInfoproduto" hidden role="dialog" aria-modal="true" aria-labelledby="modalInfoprodutoTitulo">
   <div class="admin-modal-box">
-    <h2 id="modalInfoprodutoTitulo">Novo infoproduto</h2>
+    <header class="modal-topo"><h2 id="modalInfoprodutoTitulo">Novo infoproduto</h2><button type="button" class="ib" data-fechar aria-label="Fechar"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg></button></header>
     <form id="formInfoproduto">
-      <label for="ipNome">Nome *</label>
-      <input type="text" id="ipNome" required placeholder="Ex: E-book Guia de Organização Financeira">
-
-      <label for="ipDescricao">Descrição *</label>
-      <textarea id="ipDescricao" rows="3" required placeholder="Descrição curta que aparece no card"></textarea>
-
-      <label for="ipIcone">Ícone (emoji)</label>
-      <input type="text" id="ipIcone" placeholder="📘" maxlength="4">
-
-      <label for="ipTipo">Tipo *</label>
-      <select id="ipTipo" required>
-        <option value="gratis">Grátis (download direto no site)</option>
-        <option value="hotmart">Pago (checkout na Hotmart)</option>
-      </select>
-
-      <div id="campoPreco">
-        <label for="ipPreco">Preço exibido *</label>
-        <input type="text" id="ipPreco" placeholder="Ex: R$ 47">
+      <div class="modal-corpo">
+        <div class="campo">
+          <label for="ipNome">Nome *</label>
+          <input type="text" id="ipNome" required placeholder="Ex: E-book Guia de Organização Financeira">
+        </div>
+        <div class="campo">
+          <label for="ipDescricao">Descrição *</label>
+          <textarea id="ipDescricao" rows="3" required placeholder="Descrição curta que aparece no card"></textarea>
+        </div>
+        <div class="campo-linha">
+          <div class="campo campo-icone">
+            <label for="ipIcone">Ícone (emoji)</label>
+            <input type="text" id="ipIcone" placeholder="📘" maxlength="4">
+          </div>
+          <div class="campo">
+            <label for="ipTipo">Tipo *</label>
+            <select id="ipTipo" required>
+              <option value="gratis">Grátis (download direto no site)</option>
+              <option value="hotmart">Pago (checkout na Hotmart)</option>
+            </select>
+          </div>
+        </div>
+        <div class="campo" id="campoPreco">
+          <label for="ipPreco">Preço exibido *</label>
+          <input type="text" id="ipPreco" placeholder="Ex: R$ 47">
+        </div>
+        <div class="campo">
+          <label for="ipLink" id="labelIpLink">Link de checkout na Hotmart *</label>
+          <input type="text" id="ipLink" required placeholder="https://pay.hotmart.com/XXXXXXX" autocapitalize="none" spellcheck="false">
+          <p class="admin-field-hint" id="hintIpLink">
+            Para itens grátis, use o caminho de um arquivo já existente em
+            <code>assets/downloads/</code> (ex: <code>assets/downloads/minha-planilha.csv</code>).
+            Para adicionar um arquivo novo, peça para subirmos ele no repositório.
+          </p>
+        </div>
+        <label class="interruptor">
+          <input type="checkbox" id="ipAtivo" checked>
+          <span class="interruptor-trilho" aria-hidden="true"></span>
+          <span class="interruptor-texto"><strong>Produto ativo</strong><small>Visível no site</small></span>
+        </label>
       </div>
-
-      <label for="ipLink" id="labelIpLink">Link de checkout na Hotmart *</label>
-      <input type="text" id="ipLink" required placeholder="https://pay.hotmart.com/XXXXXXX">
-      <p class="admin-field-hint" id="hintIpLink">
-        Para itens grátis, use o caminho de um arquivo já existente em
-        <code>assets/downloads/</code> (ex: <code>assets/downloads/minha-planilha.csv</code>).
-        Para adicionar um arquivo novo, peça para subirmos ele no repositório.
-      </p>
-
-      <label class="checkbox-label">
-        <input type="checkbox" id="ipAtivo" checked>
-        Produto ativo (visível no site)
-      </label>
-
-      <div class="admin-modal-actions">
+      <footer class="modal-rodape">
         <button type="button" class="btn btn-outline" id="btnCancelarInfoproduto">Cancelar</button>
         <button type="submit" class="btn btn-primary">Salvar item</button>
-      </div>
+      </footer>
     </form>
   </div>
 </div>
 
 <!-- MODAL: NOVO CLIENTE -->
-<div class="admin-modal" id="modalCliente" hidden>
+<div class="admin-modal" id="modalCliente" hidden role="dialog" aria-modal="true" aria-labelledby="modalClienteTitulo">
   <div class="admin-modal-box">
-    <h2>Novo cliente</h2>
+    <header class="modal-topo"><h2 id="modalClienteTitulo">Novo cliente</h2><button type="button" class="ib" data-fechar aria-label="Fechar"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg></button></header>
     <form id="formCliente">
-      <label for="cNome">Nome do cliente *</label>
-      <input type="text" id="cNome" required placeholder="Ex: Instituto Luanda">
-      <label for="cObservacoes">Observações (opcional)</label>
-      <textarea id="cObservacoes" rows="3" placeholder="Qualquer anotação interna sobre esse cliente"></textarea>
-
-      <div class="admin-modal-actions">
+      <div class="modal-corpo">
+        <div class="campo">
+          <label for="cNome">Nome do cliente *</label>
+          <input type="text" id="cNome" required placeholder="Ex: Instituto Luanda">
+        </div>
+        <div class="campo">
+          <label for="cObservacoes">Observações (opcional)</label>
+          <textarea id="cObservacoes" rows="3" placeholder="Qualquer anotação interna sobre esse cliente"></textarea>
+        </div>
+      </div>
+      <footer class="modal-rodape">
         <button type="button" class="btn btn-outline" id="btnCancelarCliente">Cancelar</button>
         <button type="submit" class="btn btn-primary">Criar cliente</button>
-      </div>
+      </footer>
     </form>
   </div>
 </div>
 
 <!-- MODAL: NOVO/EDITAR USUÁRIO -->
-<div class="admin-modal" id="modalUsuario" hidden>
+<div class="admin-modal" id="modalUsuario" hidden role="dialog" aria-modal="true" aria-labelledby="modalUsuarioTitulo">
   <div class="admin-modal-box">
-    <h2 id="modalUsuarioTitulo">Novo usuário</h2>
+    <header class="modal-topo"><h2 id="modalUsuarioTitulo">Novo usuário</h2><button type="button" class="ib" data-fechar aria-label="Fechar"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg></button></header>
     <form id="formUsuario">
-      <label for="uUsername">Usuário (login) *</label>
-      <input type="text" id="uUsername" required placeholder="Ex: joao.instituto">
+      <div class="modal-corpo">
+        <div class="campo-linha">
+          <div class="campo">
+            <label for="uUsername">Usuário (login) *</label>
+            <input type="text" id="uUsername" required placeholder="Ex: joao.instituto" autocapitalize="none" autocorrect="off" spellcheck="false">
+          </div>
+          <div class="campo">
+            <label for="uNome">Nome *</label>
+            <input type="text" id="uNome" required placeholder="Ex: João (Instituto Luanda)">
+          </div>
+        </div>
 
-      <label for="uNome">Nome *</label>
-      <input type="text" id="uNome" required placeholder="Ex: João (Instituto Luanda)">
+        <div class="campo">
+          <label for="uEmail">E-mail *</label>
+          <input type="email" id="uEmail" required placeholder="E-mail pessoal do usuário" autocapitalize="none">
+          <p class="admin-field-hint" id="uEmailHint">É pra esse e-mail que vão o aviso de conta criada e os links de "esqueci minha senha" desta pessoa.</p>
+        </div>
 
-      <label for="uEmail">E-mail *</label>
-      <input type="email" id="uEmail" required placeholder="E-mail pessoal do usuário">
-      <p class="admin-field-hint" id="uEmailHint">É pra esse e-mail que vão o aviso de conta criada e os links de "esqueci minha senha" desta pessoa.</p>
+        <div class="campo">
+          <label for="uSenha">Senha<span id="uSenhaObrigatoria"> *</span></label>
+          <input type="password" id="uSenha" autocomplete="new-password" placeholder="Senha inicial — a pessoa vai trocar no primeiro acesso">
+        </div>
 
-      <label for="uSenha">Senha<span id="uSenhaObrigatoria"> *</span></label>
-      <input type="password" id="uSenha" autocomplete="new-password" placeholder="Senha inicial — a pessoa vai trocar no primeiro acesso">
+        <div class="campo">
+          <label for="uPapel">Permissão *</label>
+          <select id="uPapel" required>
+            <option value="admin">Administrador — acesso total ao painel</option>
+            <option value="cliente">Cliente — só a pasta de um cliente (leitura)</option>
+            <option value="dashboard">Dashboard — só um relatório específico (leitura)</option>
+          </select>
+        </div>
 
-      <label for="uPapel">Permissão *</label>
-      <select id="uPapel" required>
-        <option value="admin">Administrador — acesso total ao painel</option>
-        <option value="cliente">Cliente — só a pasta de um cliente (leitura)</option>
-        <option value="dashboard">Dashboard — só um relatório específico (leitura)</option>
-      </select>
+        <div class="campo" id="campoUsuarioCliente">
+          <label for="uCliente">Cliente *</label>
+          <select id="uCliente"></select>
+        </div>
 
-      <div id="campoUsuarioCliente">
-        <label for="uCliente">Cliente *</label>
-        <select id="uCliente"></select>
+        <div id="campoUsuarioRelatorio">
+          <div class="campo">
+            <label for="uRelatorioCliente">Cliente do relatório *</label>
+            <select id="uRelatorioCliente"></select>
+          </div>
+          <div class="campo">
+            <label for="uRelatorio">Relatório *</label>
+            <select id="uRelatorio"></select>
+          </div>
+        </div>
+
+        <label class="interruptor">
+          <input type="checkbox" id="uAtivo" checked>
+          <span class="interruptor-trilho" aria-hidden="true"></span>
+          <span class="interruptor-texto"><strong>Usuário ativo</strong><small>Pode entrar com este login</small></span>
+        </label>
       </div>
-
-      <div id="campoUsuarioRelatorio">
-        <label for="uRelatorioCliente">Cliente do relatório *</label>
-        <select id="uRelatorioCliente"></select>
-        <label for="uRelatorio">Relatório *</label>
-        <select id="uRelatorio"></select>
-      </div>
-
-      <label class="checkbox-label">
-        <input type="checkbox" id="uAtivo" checked>
-        Usuário ativo
-      </label>
-
-      <div class="admin-modal-actions">
+      <footer class="modal-rodape">
         <button type="button" class="btn btn-outline" id="btnCancelarUsuario">Cancelar</button>
         <button type="submit" class="btn btn-primary">Salvar usuário</button>
-      </div>
+      </footer>
     </form>
   </div>
 </div>
 
 <!-- MODAL: DETALHE DO DIAGNÓSTICO -->
-<div class="admin-modal" id="modalDiagnosticoDetalhe" hidden>
+<div class="admin-modal" id="modalDiagnosticoDetalhe" hidden role="dialog" aria-modal="true" aria-labelledby="ddTitulo">
   <div class="admin-modal-box admin-modal-box-wide">
-    <h2>Diagnóstico — <span id="ddNome"></span></h2>
-    <div id="ddConteudo"></div>
-    <div class="admin-modal-actions">
-      <a id="ddEmailLink" class="btn btn-outline" href="#">Enviar e-mail</a>
-      <a id="ddWhatsLink" class="btn btn-outline" href="#" target="_blank" rel="noopener" hidden>Abrir WhatsApp</a>
+    <header class="modal-topo">
+      <div class="modal-titulo-bloco"><h2 id="ddTitulo"><span id="ddNome"></span></h2><p class="modal-sub" id="ddSub"></p></div>
+      <button type="button" class="ib" data-fechar aria-label="Fechar"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg></button>
+    </header>
+    <div class="modal-corpo" id="ddConteudo"></div>
+    <footer class="modal-rodape">
+      <a id="ddEmailLink" class="btn btn-outline" href="#"><svg class="ico" aria-hidden="true"><use href="#i-mail"/></svg><span>Enviar e-mail</span></a>
+      <a id="ddWhatsLink" class="btn btn-outline" href="#" target="_blank" rel="noopener" hidden><svg class="ico" aria-hidden="true"><use href="#i-chat"/></svg><span>Abrir WhatsApp</span></a>
       <button type="button" class="btn btn-primary" id="btnFecharDiagnosticoDetalhe">Fechar</button>
-    </div>
+    </footer>
   </div>
 </div>
 
 <!-- MODAL: DETALHE DO CONTATO -->
-<div class="admin-modal" id="modalContatoDetalhe" hidden>
+<div class="admin-modal" id="modalContatoDetalhe" hidden role="dialog" aria-modal="true" aria-labelledby="ctTitulo">
   <div class="admin-modal-box admin-modal-box-wide">
-    <h2>Contato — <span id="ctNome"></span></h2>
-    <div id="ctConteudo"></div>
-    <div class="admin-modal-actions">
-      <a id="ctEmailLink" class="btn btn-outline" href="#" hidden>Enviar e-mail</a>
-      <a id="ctWhatsLink" class="btn btn-outline" href="#" target="_blank" rel="noopener" hidden>Abrir WhatsApp</a>
+    <header class="modal-topo">
+      <div class="modal-titulo-bloco"><h2 id="ctTitulo"><span id="ctNome"></span></h2><p class="modal-sub" id="ctSub"></p></div>
+      <button type="button" class="ib" data-fechar aria-label="Fechar"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg></button>
+    </header>
+    <div class="modal-corpo" id="ctConteudo"></div>
+    <footer class="modal-rodape">
+      <a id="ctEmailLink" class="btn btn-outline" href="#" hidden><svg class="ico" aria-hidden="true"><use href="#i-mail"/></svg><span>Enviar e-mail</span></a>
+      <a id="ctWhatsLink" class="btn btn-outline" href="#" target="_blank" rel="noopener" hidden><svg class="ico" aria-hidden="true"><use href="#i-chat"/></svg><span>Abrir WhatsApp</span></a>
       <button type="button" class="btn btn-primary" id="btnFecharContatoDetalhe">Fechar</button>
-    </div>
+    </footer>
   </div>
 </div>
 
@@ -367,7 +560,7 @@
 <script src="../assets/js/diagnostico-recs.js?v=2"></script>
 <script src="../assets/js/diagnostico-motor.js?v=3"></script>
 <script src="../assets/js/diagnostico-relatorio.js?v=4"></script>
-<script src="admin.js?v=12"></script>
-<script src="consultorio.js?v=1"></script>
+<script src="admin.js?v=13"></script>
+<script src="consultorio.js?v=2"></script>
 </body>
 </html>

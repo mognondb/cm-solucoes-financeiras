@@ -51,6 +51,15 @@ Página **escondida** (não aparece no menu, bloqueada em `robots.txt`) para cad
 infoprodutos **sem editar código**.
 
 - Acesse `seusite.com/admin/`
+- **Layout (`admin/index.html` + `admin.css` + `painel.css`, `admin.js`, `consultorio.js`):** no computador, menu lateral escuro com as seções agrupadas
+  (Visão geral · Site: Infoprodutos e Conteúdos · Atendimento: Contatos e Diagnósticos · Clientes: Clientes e Usuários · Plataforma: Portal CLINCM); no celular, barra do
+  topo + abas de baixo (Início, Contatos, Diagnósticos, Conteúdos e "Mais", que abre uma folha com todas as seções). A seção aberta fica no endereço (`#contatos`),
+  então atualizar a página, voltar ou compartilhar o link mantém o lugar. **Visão geral** resume o que chegou (contatos e diagnósticos novos, publicações, infoprodutos,
+  clientes) e o selo de "novos" aparece no menu e no título da aba do navegador. Listas têm busca e filtros (Novos, situação, tipo), cada linha é clicável e as ações
+  secundárias ficam no menu "⋯". Avisos de sucesso/erro aparecem como mensagens no canto (no topo, no celular); exclusões pedem confirmação em janela própria; no
+  celular as janelas viram "folhas" que sobem do rodapé; **Infoprodutos** mostra uma barra "Alterações não salvas" (Salvar / Descartar) e avisa antes de perder o que foi
+  digitado. As chamadas à API não mudaram. `admin.css` é compartilhado com o editor de publicações, o construtor e o portal do cliente (só tem o login e ajustes de
+  telas pequenas); o visual do painel fica em `painel.css`, escopado em `body.admin-app`. Ao mudar CSS/JS, suba o `?v=` em `admin/index.html`.
 - Login: **usuário e senha**, só isso — verificados por um servidor próprio
   (Cloudflare Worker, gratuito, sem token de GitHub nem de nada) — veja
   **`admin/README-servidor.md`** para o passo a passo de publicá-lo (uma vez só,

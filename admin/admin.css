@@ -334,3 +334,34 @@ label.checkbox-label {
   color: var(--color-text);
 }
 a.btn.btn-sm, a.btn.btn-primary { text-decoration: none; }
+
+/* ---- Refinamentos compartilhados: telas de login/redefinição e telas pequenas (valem para o painel, o editor e o construtor) ---- */
+.admin-login {
+  min-height: 100vh; min-height: 100dvh;
+  background:
+    radial-gradient(1100px 560px at 10% -8%, rgba(95, 111, 82, .16), transparent 60%),
+    radial-gradient(900px 520px at 104% 108%, rgba(177, 138, 82, .17), transparent 55%),
+    var(--color-bg-alt);
+}
+.admin-login-box { border-radius: 20px; padding: 38px 36px 30px; border-color: rgba(214, 205, 189, .8); box-shadow: 0 26px 60px -26px rgba(46, 46, 42, .3); }
+.admin-logo { display: block; height: 52px; margin: 0 auto 16px; }
+.admin-login-box h1 { text-align: center; }
+.admin-login-box .admin-sub { text-align: center; }
+.admin-login-box input, .admin-login-box select, .admin-login-box textarea { min-height: 46px; border: 1.5px solid #d6cdbd; border-radius: 12px; background: #fff; }
+.admin-login-box input:focus, .admin-login-box select:focus, .admin-login-box textarea:focus { outline: 0; border-color: var(--color-gold); box-shadow: 0 0 0 3px rgba(177, 138, 82, .18); }
+.admin-login-box .checkbox-label input { width: auto; min-height: 0; }
+.admin-login-box .btn { min-height: 48px; border-radius: 12px; }
+.campo-senha { position: relative; }
+.campo-senha input { padding-right: 88px; }
+.senha-ver { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); min-height: 36px; padding: 6px 12px; border: 0; border-radius: 8px; background: none; color: var(--color-olive); font: 600 .8rem 'Inter', sans-serif; cursor: pointer; }
+.senha-ver:hover { background: var(--color-bg-alt); }
+
+@media (max-width: 600px) {
+  .admin-login { padding: 14px; }
+  .admin-login-box { padding: 28px 20px 22px; }
+  .admin-login-box input, .admin-login-box select, .admin-login-box textarea { font-size: 16px; }
+  .admin-header-inner { flex-wrap: wrap; padding: 12px 16px; gap: 10px; }
+  .admin-modal { padding: 12px; }
+  .admin-modal-box { padding: 22px 18px; }
+  .admin-modal-actions { flex-wrap: wrap; }
+}

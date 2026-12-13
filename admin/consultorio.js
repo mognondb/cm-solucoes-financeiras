@@ -1,71 +1,105 @@
-/* Aba "Portal CLINCM" do painel administrativo: abre a plataforma (Portal CLINCM), controla se ela está restrita
+/* Seção "Portal CLINCM" do painel administrativo: abre a plataforma (Portal CLINCM), controla se ela está restrita
    à equipe ou aberta ao público e acompanha as contas e os testes grátis. Fala com /consultorio/api/admin/* usando a mesma
-   credencial (HTTP Basic) que o painel já guarda no navegador. */
+   credencial (HTTP Basic) que o painel já guarda no navegador. Usa os ajudantes de admin.js (window.CMPainel). */
 (function () {
   'use strict';
-  var painel = document.getElementById('tab-consultorio');
-  var aba = document.querySelector('.admin-tab[data-tab="consultorio"]');
-  if (!painel || !aba) return;
+  var corpo = document.getElementById('consultorioCorpo');
+  var P = window.CMPainel;
+  if (!corpo || !P) return;
 
   var API = '/consultorio/api/';
-  function credencial() { return localStorage.getItem('cm_admin_auth') || sessionStorage.getItem('cm_admin_auth') || ''; }
-  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-  function chamar(metodo, rota, corpo) {
-    return fetch(API + rota, { method: metodo, headers: { Authorization: credencial(), 'Content-Type': 'application/json' }, body: corpo ? JSON.stringify(corpo) : undefined, credentials: 'same-origin', cache: 'no-store' })
+  var esc = P.esc;
+  function chamar(metodo, rota, dados) {
+    return fetch(API + rota, { method: metodo, headers: { Authorization: P.credencial(), 'Content-Type': 'application/json' }, body: dados ? JSON.stringify(dados) : undefined, credentials: 'same-origin', cache: 'no-store' })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { if (!r.ok) throw new Error(d.message || 'Erro ' + r.status); return d; }); });
   }
   function dataBR(iso) { return iso ? String(iso).slice(8, 10) + '/' + String(iso).slice(5, 7) + '/' + String(iso).slice(0, 4) : ''; }
+  function plural(n, um, varios) { return n + ' ' + (n === 1 ? um : varios); }
 
   var PLANOS = { teste: 'Teste grátis', ativo: 'Ativa', expirado: 'Teste encerrado', suspenso: 'Suspensa' };
+  var PLANO_ETQ = { teste: 'etq-info', ativo: 'etq-ok', expirado: 'etq-aten', suspenso: 'etq-ruim' };
 
   function desenhar(resumo, contas) {
     var aberto = resumo.acesso === 'aberto';
-    painel.innerHTML =
-      '<p class="admin-field-hint" style="margin-bottom:16px;">Portal CLINCM: gestão integrada (agenda, recebimentos, contas a pagar e fluxo de caixa) para pequenos consultórios de saúde. ' +
-      'Enquanto estiver <strong>restrito</strong>, só quem entra por esta aba consegue usar. A plataforma não aparece no site.</p>' +
-      '<div class="admin-card" style="padding:18px;border:1px solid #ebe6dc;border-radius:14px;background:#fff;margin-bottom:18px">' +
-      '<div style="display:flex;gap:14px;flex-wrap:wrap;align-items:center;justify-content:space-between">' +
-      '<div><strong>Acesso: ' + (aberto ? '<span style="color:#a8472f">ABERTO AO PÚBLICO</span>' : 'restrito à equipe da CM') + '</strong><br>' +
-      '<span class="admin-field-hint" style="margin:0">' + resumo.contas.total + ' conta(s): ' + resumo.contas.teste + ' em teste, ' + resumo.contas.ativo + ' ativa(s), ' + resumo.contas.expirado + ' com teste encerrado · ' + resumo.pacientes + ' paciente(s) cadastrados</span></div>' +
-      '<div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn btn-primary btn-sm" id="psiAbrir">Abrir a plataforma</button>' +
-      '<button class="btn btn-outline btn-sm" id="psiAlternar">' + (aberto ? 'Voltar para restrito' : 'Abrir ao público…') + '</button></div></div>' +
-      '<div style="margin-top:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><label for="psiDias" style="font-size:.85rem">Dias de teste grátis para novas contas:</label>' +
-      '<input type="number" id="psiDias" min="1" max="365" value="' + esc(resumo.trialDias) + '" style="width:80px;padding:6px 8px">' +
-      '<button class="btn btn-ghost btn-sm" id="psiDiasSalvar">Salvar</button></div>' +
-      '<p class="admin-feedback" id="psiFeedback" role="status"></p></div>' +
-      '<h3 style="margin:0 0 10px;font-size:1.05rem">Contas</h3>' +
-      (contas.length ? '<div class="admin-lista">' + contas.map(function (c) {
-        return '<div class="admin-item"><div class="admin-item-info"><h4>' + esc(c.nome) + ' <small>— ' + esc(c.email || 'sem e-mail') + '</small></h4>' +
-          '<p>' + esc(PLANOS[c.plano] || c.plano) + (c.plano === 'teste' && c.trial_ate ? ' até ' + dataBR(c.trial_ate) : '') + ' · criada em ' + dataBR(String(c.criado_em).slice(0, 10)) + ' · ' + c.pacientes + ' paciente(s), ' + c.agendamentos + ' agendamento(s)</p></div>' +
-          '<div class="admin-item-actions"><select data-conta="' + esc(c.id) + '" aria-label="Plano da conta">' + Object.keys(PLANOS).map(function (k) { return '<option value="' + k + '"' + (k === c.plano ? ' selected' : '') + '>' + PLANOS[k] + '</option>'; }).join('') + '</select></div></div>';
-      }).join('') + '</div>' : '<p class="loading-placeholder">Nenhuma conta ainda.</p>');
+    var c = resumo.contas;
+    corpo.innerHTML =
+      '<div class="cartao">' +
+        '<div class="estado-acesso">' +
+          '<div><h3>Acesso <span class="etq ' + (aberto ? 'etq-ruim' : 'etq-ok') + '">' + (aberto ? 'Aberto ao público' : 'Restrito à equipe da CM') + '</span></h3>' +
+          '<p>' + (aberto
+            ? 'Qualquer pessoa com o endereço pode criar uma conta e usar o teste grátis. Volte para restrito se precisar fechar a porta de entrada.'
+            : 'Só quem entra por esta página consegue usar a plataforma. Ela não aparece no site e ninguém consegue criar conta.') + '</p></div>' +
+          '<div class="acoes"><button type="button" class="btn btn-primary" id="psiAbrir">' + P.ico('external') + '<span>Abrir a plataforma</span></button>' +
+          '<button type="button" class="btn btn-outline" id="psiAlternar">' + (aberto ? 'Voltar para restrito' : 'Abrir ao público…') + '</button></div>' +
+        '</div>' +
+        '<div class="estatisticas">' +
+          '<div class="estatistica"><strong>' + c.total + '</strong><span>' + (c.total === 1 ? 'conta' : 'contas') + '</span></div>' +
+          '<div class="estatistica"><strong>' + c.teste + '</strong><span>em teste grátis</span></div>' +
+          '<div class="estatistica"><strong>' + c.ativo + '</strong><span>' + (c.ativo === 1 ? 'ativa' : 'ativas') + '</span></div>' +
+          '<div class="estatistica"><strong>' + c.expirado + '</strong><span>teste encerrado</span></div>' +
+          '<div class="estatistica"><strong>' + resumo.pacientes + '</strong><span>' + (resumo.pacientes === 1 ? 'paciente cadastrado' : 'pacientes cadastrados') + '</span></div>' +
+        '</div>' +
+        '<div class="trial-linha"><label for="psiDias">Dias de teste grátis para novas contas:</label>' +
+        '<input type="number" id="psiDias" min="1" max="365" value="' + esc(resumo.trialDias) + '" inputmode="numeric">' +
+        '<button type="button" class="btn btn-outline btn-sm" id="psiDiasSalvar">Salvar</button></div>' +
+      '</div>' +
+      '<h3 class="secao-titulo">Contas</h3>' +
+      (contas.length ? '<div class="lista">' + contas.map(function (c) {
+        var inicial = (String(c.nome || '?').trim().charAt(0) || '?').toUpperCase();
+        return '<article class="item">' +
+          '<span class="item-avatar tom-1">' + esc(inicial) + '</span>' +
+          '<div class="item-corpo"><div class="item-titulo"><span class="item-titulo-texto">' + esc(c.nome) + ' <small>— ' + esc(c.email || 'sem e-mail') + '</small></span></div>' +
+          '<div class="item-sub">' + plural(c.pacientes, 'paciente', 'pacientes') + ' · ' + plural(c.agendamentos, 'agendamento', 'agendamentos') + '</div>' +
+          '<div class="item-meta"><span class="etq ' + (PLANO_ETQ[c.plano] || '') + '">' + esc(PLANOS[c.plano] || c.plano) + (c.plano === 'teste' && c.trial_ate ? ' até ' + dataBR(c.trial_ate) : '') + '</span>' +
+          '<span>criada em ' + dataBR(String(c.criado_em).slice(0, 10)) + '</span></div></div>' +
+          '<div class="item-acoes"><select data-conta="' + esc(c.id) + '" aria-label="Plano da conta de ' + esc(c.nome) + '">' +
+          Object.keys(PLANOS).map(function (k) { return '<option value="' + k + '"' + (k === c.plano ? ' selected' : '') + '>' + PLANOS[k] + '</option>'; }).join('') +
+          '</select></div></article>';
+      }).join('') + '</div>'
+      : '<div class="vazio"><span class="vazio-icone">' + P.ico('users') + '</span><h4>Nenhuma conta ainda</h4><p>As contas criadas na plataforma aparecem aqui, com o plano e o fim do teste grátis.</p></div>');
   }
-
-  function aviso(msg, erro) { var f = document.getElementById('psiFeedback'); if (f) { f.textContent = msg; f.style.color = erro ? '#a8472f' : ''; } }
 
   function carregar() {
-    painel.innerHTML = '<p class="loading-placeholder">Carregando…</p>';
-    Promise.all([chamar('GET', 'admin/resumo'), chamar('GET', 'admin/contas')]).then(function (r) { desenhar(r[0], r[1].itens); })
-      .catch(function (e) { painel.innerHTML = '<p class="admin-feedback" style="color:#a8472f">Não foi possível carregar: ' + esc(e.message) + '</p>'; });
+    var botao = document.getElementById('btnRecarregarConsultorio');
+    P.girar(botao, true);
+    P.mostrarCarregando(corpo, 3);
+    Promise.all([chamar('GET', 'admin/resumo'), chamar('GET', 'admin/contas')])
+      .then(function (r) { desenhar(r[0], r[1].itens); })
+      .catch(function (e) { P.mostrarErro(corpo, e.message, carregar); })
+      .then(function () { P.girar(botao, false); });
   }
 
-  painel.addEventListener('click', function (e) {
+  corpo.addEventListener('click', function (e) {
     var t = e.target.closest('button'); if (!t) return;
     if (t.id === 'psiAbrir') {
       var janela = window.open('', '_blank'); // abre já (antes do fetch) para o navegador não bloquear
       chamar('POST', 'restrito/entrar', {}).then(function () { if (janela) janela.location.href = '/consultorio/'; else window.location.href = '/consultorio/'; })
-        .catch(function (er) { if (janela) janela.close(); aviso(er.message, true); });
+        .catch(function (er) { if (janela) janela.close(); P.avisar(er.message, 'erro'); });
     } else if (t.id === 'psiAlternar') {
       var abrir = t.textContent.indexOf('Abrir ao público') === 0;
-      if (abrir && !window.confirm('Abrir a plataforma ao público? Qualquer pessoa com o endereço poderá criar uma conta e usar o teste grátis. Confirme só quando estiver pronta para o lançamento.')) return;
-      chamar('POST', 'admin/acesso', { acesso: abrir ? 'aberto' : 'restrito' }).then(carregar).catch(function (er) { aviso(er.message, true); });
+      var seguir = abrir
+        ? P.confirmar({ titulo: 'Abrir ao público?', texto: 'Qualquer pessoa com o endereço poderá criar uma conta e usar o teste grátis. Confirme só quando a plataforma estiver pronta para o lançamento.', ok: 'Abrir ao público', perigo: true })
+        : Promise.resolve(true);
+      seguir.then(function (ok) {
+        if (!ok) return;
+        chamar('POST', 'admin/acesso', { acesso: abrir ? 'aberto' : 'restrito' })
+          .then(function () { P.avisar(abrir ? 'A plataforma está aberta ao público.' : 'A plataforma voltou a ser restrita.'); carregar(); })
+          .catch(function (er) { P.avisar(er.message, 'erro'); });
+      });
     } else if (t.id === 'psiDiasSalvar') {
-      chamar('POST', 'admin/trial', { dias: Number(document.getElementById('psiDias').value) }).then(function () { aviso('Salvo.'); }).catch(function (er) { aviso(er.message, true); });
+      chamar('POST', 'admin/trial', { dias: Number(document.getElementById('psiDias').value) })
+        .then(function () { P.avisar('Dias de teste salvos.'); })
+        .catch(function (er) { P.avisar(er.message, 'erro'); });
     }
   });
-  painel.addEventListener('change', function (e) {
+  corpo.addEventListener('change', function (e) {
     var s = e.target.closest('select[data-conta]'); if (!s) return;
-    chamar('POST', 'admin/contas/' + s.getAttribute('data-conta'), { plano: s.value }).then(function () { aviso('Plano atualizado.'); }).catch(function (er) { aviso(er.message, true); carregar(); });
+    chamar('POST', 'admin/contas/' + s.getAttribute('data-conta'), { plano: s.value })
+      .then(function () { P.avisar('Plano atualizado.'); })
+      .catch(function (er) { P.avisar(er.message, 'erro'); carregar(); });
   });
-  aba.addEventListener('click', carregar);
+
+  document.addEventListener('cm:aba', function (e) { if (e.detail === 'consultorio') carregar(); });
+  document.addEventListener('cm:recarregar', function (e) { if (e.detail === 'consultorio') carregar(); });
+  document.getElementById('btnRecarregarConsultorio').addEventListener('click', carregar);
 })();
