@@ -316,7 +316,7 @@
         loginFeedback.textContent = 'Este login é para clientes — redirecionando para o portal...';
         loginFeedback.className = 'admin-feedback';
         if (dadosSessao.papel === 'cliente' && dadosSessao.clienteId) {
-          location.href = `../portal/cliente.html?id=${encodeURIComponent(dadosSessao.clienteId)}`;
+          location.href = '../portal/index.html';
         } else if (dadosSessao.papel === 'dashboard' && dadosSessao.relatorioId) {
           location.href = `../portal/relatorio.html?id=${encodeURIComponent(dadosSessao.relatorioId)}`;
         } else {
@@ -897,7 +897,7 @@
   ligarChips('#chipsSituacaoConteudos', (v) => { conteudosState.situacao = v; renderListaConteudos(); });
   ligarChips('#chipsTipoConteudos', (v) => { conteudosState.tipo = v; renderListaConteudos(); });
 
-  // ---------- Clientes (pasta por cliente, com relatórios de fechamento) ----------
+  // ---------- Clientes (cada um com o seu relatório personalizado) ----------
 
   const clientesState = { itens: [] };
 
@@ -921,7 +921,7 @@
   function renderListaClientes() {
     const lista = $('#listaClientes');
     if (clientesState.itens.length === 0) {
-      mostrarVazio(lista, { icone: 'folder', titulo: 'Nenhum cliente ainda', texto: 'Crie a pasta de um cliente para cadastrar os relatórios de fechamento dele.', acao: '<button type="button" class="btn btn-primary btn-sm" data-acao-vazio="novo">Criar o primeiro cliente</button>' });
+      mostrarVazio(lista, { icone: 'folder', titulo: 'Nenhum cliente ainda', texto: 'Cadastre um cliente para vincular o relatório personalizado dele.', acao: '<button type="button" class="btn btn-primary btn-sm" data-acao-vazio="novo">Cadastrar o primeiro cliente</button>' });
       $('[data-acao-vazio="novo"]', lista).addEventListener('click', abrirModalCliente);
       return;
     }
@@ -929,23 +929,35 @@
       .sort((a, b) => (b.atualizadoEm || '').localeCompare(a.atualizadoEm || ''))
       .map((c) => {
         const q = c.qtdRelatorios || 0;
-        const href = `../portal/cliente.html?id=${encodeURIComponent(c.id)}`;
         return `
         <article class="item" data-id="${escapeHtml(c.id)}">
           <span class="item-avatar ${tomDe(c.nome)}">${escapeHtml(inicial(c.nome))}</span>
-          <a class="item-corpo" href="${href}">
+          <button type="button" class="item-corpo" data-acao="abrir">
             <div class="item-titulo"><span class="item-titulo-texto">${escapeHtml(c.nome)}</span></div>
-            <div class="item-sub">${plural(q, 'relatório cadastrado', 'relatórios cadastrados')}</div>
+            <div class="item-sub">${q ? plural(q, 'relatório cadastrado', 'relatórios cadastrados') : 'Nenhum relatório cadastrado ainda'}</div>
             <div class="item-meta">${c.atualizadoEm ? `<span>Atualizado ${escapeHtml(quando(c.atualizadoEm))}</span>` : ''}</div>
-          </a>
+          </button>
           <div class="item-acoes">
-            <a class="btn btn-outline btn-sm" href="${href}">${ico('arrow')}<span class="rotulo">Abrir</span></a>
-            ${menuHtml(`<a role="menuitem" href="${href}">${ico('folder')}<span>Abrir pasta</span></a>${menuItem('remover', 'trash', 'Remover cliente', true)}`)}
+            <button type="button" class="btn btn-outline btn-sm" data-acao="abrir">${ico('arrow')}<span class="rotulo">Abrir relatório</span></button>
+            ${menuHtml(menuItem('abrir', 'arrow', 'Abrir relatório') + menuItem('remover', 'trash', 'Remover cliente', true))}
           </div>
         </article>`;
       }).join('');
   }
   ligarLista($('#listaClientes'), {
+    // Não há mais a "pasta do cliente": abre direto o relatório personalizado (e só pergunta qual se o cliente tiver mais de um).
+    abrir: async (id, item) => {
+      item.classList.add('abrindo');
+      try {
+        const d = await CMRelatorios.destino(id, authHeader, '../portal/');
+        if (d.tipo === 'nenhum') { avisar('Este cliente ainda não tem um relatório ativo cadastrado.', 'erro'); return; }
+        location.href = d.href;
+      } catch (err) {
+        avisar(err.message, 'erro');
+      } finally {
+        item.classList.remove('abrindo');
+      }
+    },
     remover: async (id) => {
       const c = clientesState.itens.find((i) => i.id === id);
       const ok = await confirmar({ titulo: 'Excluir cliente?', texto: `${c ? `"${c.nome}" e ` : ''}TODOS os relatórios cadastrados nele serão apagados. Essa ação não pode ser desfeita.`, ok: 'Excluir cliente', perigo: true });
@@ -1011,7 +1023,7 @@
   function renderListaUsuarios() {
     const lista = $('#listaUsuarios');
     if (usuariosState.itens.length === 0) {
-      mostrarVazio(lista, { icone: 'users', titulo: 'Nenhum acesso extra ainda', texto: 'Crie um login para o cliente ver a própria pasta ou um relatório específico.', acao: '<button type="button" class="btn btn-primary btn-sm" data-acao-vazio="novo">Criar o primeiro acesso</button>' });
+      mostrarVazio(lista, { icone: 'users', titulo: 'Nenhum acesso extra ainda', texto: 'Crie um login para o cliente ver o relatório dele (ou um relatório específico).', acao: '<button type="button" class="btn btn-primary btn-sm" data-acao-vazio="novo">Criar o primeiro acesso</button>' });
       $('[data-acao-vazio="novo"]', lista).addEventListener('click', () => abrirModalUsuario(null));
       return;
     }
@@ -1019,7 +1031,7 @@
       .sort((a, b) => a.username.localeCompare(b.username))
       .map((u) => {
         const clienteNome = u.papel === 'cliente' ? (clientesState.itens.find((c) => c.id === u.clienteId)?.nome || u.clienteId) : '';
-        const escopo = u.papel === 'admin' ? 'Acesso total ao painel' : u.papel === 'cliente' ? `Pasta de ${clienteNome}` : `Relatório ${u.relatorioId || ''}`;
+        const escopo = u.papel === 'admin' ? 'Acesso total ao painel' : u.papel === 'cliente' ? `Relatório de ${clienteNome}` : `Relatório ${u.relatorioId || ''}`;
         const inativo = u.ativo === false;
         return `
         <article class="item ${inativo ? 'inativo' : ''}" data-id="${escapeHtml(u.username)}">

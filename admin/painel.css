@@ -322,3 +322,4 @@ a.item-corpo:hover .item-titulo-texto, button.item-corpo:hover .item-titulo-text
 @media (prefers-reduced-motion: reduce) {
   .admin-app *, .admin-app *::before, .admin-app *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
 }
+.item.abrindo { opacity: .6; pointer-events: none; }

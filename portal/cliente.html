@@ -4,127 +4,16 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
-<title>Cliente | CM Soluções Financeiras</title>
-<link rel="icon" href="../favicon.ico?v=1" sizes="16x16 32x32 48x48">
-<link rel="icon" type="image/png" sizes="32x32" href="../assets/img/icon-32.png?v=1">
-<link rel="icon" type="image/png" sizes="192x192" href="../assets/img/icon-192.png?v=1">
-<link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png?v=1">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/css/style.css?v=2">
-<link rel="stylesheet" href="../admin/admin.css?v=6">
+<title>Redirecionando… | CM Soluções Financeiras</title>
+<!-- Endereço antigo da "pasta do cliente" (a página deixou de existir: o relatório personalizado já reúne tudo).
+     Mantido só para links e favoritos antigos: leva ao portal, que abre direto o relatório do cliente. -->
+<script>
+  (function () {
+    var id = new URLSearchParams(location.search).get('id');
+    location.replace('index.html' + (id ? '?cliente=' + encodeURIComponent(id) : ''));
+  })();
+</script>
+<noscript><meta http-equiv="refresh" content="0; url=index.html"></noscript>
 </head>
-<body class="admin-body">
-
-<!-- LOGIN -->
-<div class="admin-login" id="loginScreen">
-  <div class="admin-login-box">
-    <img src="../assets/img/logo-cm.png" alt="CM Soluções Financeiras" class="admin-logo">
-    <h1>Portal do Cliente</h1>
-    <p class="admin-sub">Acesse para ver os relatórios da sua empresa.</p>
-
-    <form id="loginForm">
-      <label for="userInput">Usuário</label>
-      <input type="text" id="userInput" autocomplete="username" required>
-      <label for="passInput">Senha</label>
-      <input type="password" id="passInput" autocomplete="current-password" required>
-      <label class="checkbox-label">
-        <input type="checkbox" id="manterConectado">
-        Manter-me conectado
-      </label>
-      <button type="submit" class="btn btn-primary btn-block" id="btnEntrar">Entrar</button>
-      <p class="admin-feedback" id="loginFeedback" role="status"></p>
-    </form>
-
-    <button type="button" class="admin-login-link" id="btnEsqueciSenha">Esqueci minha senha</button>
-
-    <form id="formEsqueciSenha" class="admin-login-aux" hidden>
-      <p class="admin-sub">Informe seu usuário. Um link de redefinição será enviado para o e-mail cadastrado desse usuário.</p>
-      <label for="esqUsuario">Usuário</label>
-      <input type="text" id="esqUsuario" autocomplete="username" required>
-      <input type="text" id="esqWebsite" name="website" autocomplete="off" tabindex="-1" class="admin-honeypot">
-
-      <button type="submit" class="btn btn-primary btn-block">Enviar link de redefinição</button>
-      <button type="button" class="admin-login-link" id="btnCancelarEsqueciSenha">Voltar para o login</button>
-      <p class="admin-feedback" id="esqueciFeedback" role="status"></p>
-    </form>
-  </div>
-</div>
-
-<!-- PAINEL DO CLIENTE -->
-<div class="admin-painel" id="painel" hidden>
-  <header class="admin-header">
-    <div class="admin-header-inner">
-      <img src="../assets/img/logo-cm.png" alt="CM" class="admin-logo-sm">
-      <h1 id="nomeCliente">Cliente</h1>
-      <a href="index.html" class="btn btn-ghost btn-sm">← Clientes</a>
-      <button class="btn btn-outline btn-sm" id="btnSair">Sair</button>
-    </div>
-  </header>
-
-  <main class="admin-main">
-    <div class="admin-toolbar">
-      <button class="btn btn-primary" id="btnNovoDashboard">+ Novo dashboard</button>
-      <div class="admin-toolbar-actions">
-        <button class="btn btn-ghost btn-sm" id="btnRecarregar">Recarregar</button>
-      </div>
-    </div>
-    <p class="admin-feedback" id="feedbackLista" role="status"></p>
-    <div class="admin-lista" id="listaDashboards">
-      <p class="loading-placeholder">Carregando...</p>
-    </div>
-  </main>
-</div>
-
-<!-- MODAL: NOVO DASHBOARD (escolha do modo) -->
-<div class="admin-modal" id="modalNovo" hidden>
-  <div class="admin-modal-box">
-    <h2>Novo dashboard</h2>
-    <p class="admin-field-hint" style="margin-top:0;">Escolha como você quer montar este dashboard.</p>
-    <div class="admin-opcoes-escolha">
-      <button type="button" class="admin-opcao-escolha" id="btnNovoConstrutor">
-        <strong>Construtor livre</strong>
-        <span>Monte com gráficos de barras, linha, pizza, tabelas, indicadores e texto — adicione blocos e arraste para posicionar.</span>
-      </button>
-      <button type="button" class="admin-opcao-escolha" id="btnNovoEmbed">
-        <strong>Link público</strong>
-        <span>Já tem um dashboard pronto no Power BI ou Looker Studio? Cole aqui o link de incorporação (embed).</span>
-      </button>
-    </div>
-    <div class="admin-modal-actions">
-      <button type="button" class="btn btn-ghost" id="btnCancelarNovo">Cancelar</button>
-    </div>
-  </div>
-</div>
-
-<!-- MODAL: LINK PÚBLICO (criar ou editar) -->
-<div class="admin-modal" id="modalEmbed" hidden>
-  <div class="admin-modal-box">
-    <h2 id="modalEmbedTitulo">Link público</h2>
-    <form id="formEmbed">
-      <label for="eLinkPeriodo">Título / Período *</label>
-      <input type="text" id="eLinkPeriodo" required placeholder="Ex: Setembro/2026">
-      <label for="eLinkDescricao">Descrição (opcional)</label>
-      <input type="text" id="eLinkDescricao" placeholder="Ex: Dashboard de vendas no Power BI">
-      <label for="eLinkUrl">Link de incorporação (embed) *</label>
-      <input type="url" id="eLinkUrl" required placeholder="https://app.powerbi.com/view?r=... ou https://lookerstudio.google.com/embed/...">
-      <p class="admin-field-hint">
-        Use o link de <strong>"Publicar na web" / "Embed"</strong> do Power BI ou o link de
-        <strong>incorporar relatório</strong> do Looker Studio — não o link comum de acesso.
-      </p>
-      <label class="checkbox-label">
-        <input type="checkbox" id="eLinkAtivo" checked>
-        Ativo (destacado na listagem)
-      </label>
-      <div class="admin-modal-actions">
-        <button type="button" class="btn btn-outline" id="btnCancelarEmbed">Cancelar</button>
-        <button type="submit" class="btn btn-primary">Salvar</button>
-      </div>
-    </form>
-  </div>
-</div>
-
-<script src="cliente.js?v=5"></script>
-</body>
+<body><p>Redirecionando para o <a href="index.html">portal</a>…</p></body>
 </html>

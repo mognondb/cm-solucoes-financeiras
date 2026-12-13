@@ -388,7 +388,8 @@
     const voltar = document.querySelector('.rel-nav-voltar');
     if (voltar) {
       if (r.clienteId && papelSessao === 'admin') {
-        voltar.href = `cliente.html?id=${encodeURIComponent(r.clienteId)}`;
+        voltar.href = '../admin/index.html#clientes';
+        voltar.textContent = '← Painel';
       } else {
         voltar.hidden = true;
       }
@@ -434,8 +435,7 @@
   // (não há o que navegar entre seções, e o menu só tomaria espaço à toa).
   function renderizarEmbed(r) {
     document.getElementById('relApp').classList.add('rel-app-embed');
-    const voltarHref = (r.clienteId && papelSessao === 'admin')
-      ? `cliente.html?id=${encodeURIComponent(r.clienteId)}` : null;
+    const voltarHref = (r.clienteId && papelSessao === 'admin') ? '../admin/index.html#clientes' : null;
 
     document.getElementById('relMain').innerHTML = `
       <div class="rel-embed-topo">

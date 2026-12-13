@@ -77,7 +77,8 @@
   <header class="admin-header">
     <div class="admin-header-inner">
       <img src="../assets/img/logo-cm.png" alt="CM" class="admin-logo-sm">
-      <h1>Clientes</h1>
+      <h1 id="tituloPortal">Clientes</h1>
+      <button type="button" class="btn btn-ghost btn-sm" id="btnVoltarClientes" hidden>← Clientes</button>
       <a href="../admin/index.html" class="btn btn-ghost btn-sm" id="linkAdmin" hidden>Painel administrativo</a>
       <button class="btn btn-outline btn-sm" id="btnSair">Sair</button>
     </div>
@@ -85,7 +86,7 @@
 
   <main class="admin-main">
     <div class="admin-toolbar">
-      <p class="admin-sub" style="margin:0;">Escolha um cliente para ver os relatórios.</p>
+      <p class="admin-sub" id="subPortal" style="margin:0;">Escolha um cliente para abrir o relatório dele.</p>
       <div class="admin-toolbar-actions">
         <button class="btn btn-ghost btn-sm" id="btnRecarregar">Recarregar</button>
       </div>
@@ -97,6 +98,7 @@
   </main>
 </div>
 
-<script src="portal.js?v=2"></script>
+<script src="abrir-relatorio.js?v=1"></script>
+<script src="portal.js?v=3"></script>
 </body>
 </html>

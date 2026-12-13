@@ -15,7 +15,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../assets/css/style.css?v=2">
 <link rel="stylesheet" href="admin.css?v=6">
-<link rel="stylesheet" href="painel.css?v=3">
+<link rel="stylesheet" href="painel.css?v=4">
 <link rel="stylesheet" href="../assets/css/diagnostico.css?v=4">
 </head>
 <body class="admin-body admin-app">
@@ -298,7 +298,7 @@
         <header class="pagina-topo">
           <div>
             <h2 class="pagina-titulo" id="titulo-clientes">Clientes</h2>
-            <p class="pagina-sub">Uma pasta por cliente, com os relatórios de fechamento mês a mês. Só quem faz login vê; nada aparece no site público.</p>
+            <p class="pagina-sub">Clique num cliente para abrir o relatório personalizado dele. Só quem faz login vê; nada aparece no site público.</p>
           </div>
           <div class="pagina-acoes">
             <button type="button" class="ib" id="btnRecarregarClientes" aria-label="Recarregar" title="Recarregar"><svg class="ico" aria-hidden="true"><use href="#i-refresh"/></svg></button>
@@ -313,7 +313,7 @@
         <header class="pagina-topo">
           <div>
             <h2 class="pagina-titulo" id="titulo-usuarios">Usuários</h2>
-            <p class="pagina-sub">Acessos com permissão limitada: <strong>Cliente</strong> vê só a pasta dele; <strong>Dashboard</strong> vê só um relatório, ideal para compartilhar um link.</p>
+            <p class="pagina-sub">Acessos com permissão limitada: <strong>Cliente</strong> vê só o relatório dele; <strong>Dashboard</strong> vê só um relatório específico, ideal para compartilhar um link.</p>
           </div>
           <div class="pagina-acoes">
             <button type="button" class="ib" id="btnRecarregarUsuarios" aria-label="Recarregar" title="Recarregar"><svg class="ico" aria-hidden="true"><use href="#i-refresh"/></svg></button>
@@ -489,7 +489,7 @@
           <label for="uPapel">Permissão *</label>
           <select id="uPapel" required>
             <option value="admin">Administrador — acesso total ao painel</option>
-            <option value="cliente">Cliente — só a pasta de um cliente (leitura)</option>
+            <option value="cliente">Cliente — só o relatório desse cliente (leitura)</option>
             <option value="dashboard">Dashboard — só um relatório específico (leitura)</option>
           </select>
         </div>
@@ -560,7 +560,8 @@
 <script src="../assets/js/diagnostico-recs.js?v=2"></script>
 <script src="../assets/js/diagnostico-motor.js?v=3"></script>
 <script src="../assets/js/diagnostico-relatorio.js?v=4"></script>
-<script src="admin.js?v=13"></script>
+<script src="../portal/abrir-relatorio.js?v=1"></script>
+<script src="admin.js?v=14"></script>
 <script src="consultorio.js?v=2"></script>
 </body>
 </html>

@@ -13,7 +13,8 @@ assets/downloads/           Planilhas gratuitas (CSV) disponíveis para download
 assets/img/                 Logo e imagens
 admin/                      Painel administrativo (escondido, não linkado no site)
 admin/worker.js             Código do servidor (Cloudflare Worker) usado pelo painel
-admin/cliente.html(.js)     Pasta de um cliente: lista e cadastra os dashboards dele
+portal/                     Portal do cliente: login, escolha do relatório e relatórios personalizados (portal/relatorios/*.html)
+portal/cliente.html         Só redireciona (endereço antigo da "pasta do cliente", que deixou de existir)
 admin/construtor.html(.js/.css)  Construtor livre de dashboards (arrastar e soltar blocos)
 admin/widgets.js(.css)      Motor de blocos (gráficos/tabela/KPI/texto) — compartilhado
                              entre o construtor e a apresentação
@@ -82,49 +83,24 @@ O painel não aparece no menu do site e é bloqueado em `robots.txt`, mas isso �
 não aparecer em buscas — quem de fato impede alguém de salvar algo é o usuário/senha
 verificado pelo servidor.
 
-### Clientes: construtor de dashboards (apresentação ao vivo)
+### Clientes e relatórios personalizados
 
-Uma terceira aba do painel, **"Clientes"**, funciona como uma pasta por cliente
-(`admin/cliente.html?id=<id>`): dentro de cada cliente você cadastra quantos
-dashboards quiser, um por período (ex.: Instituto Luanda → Setembro/2026,
-Outubro/2026...), para apresentar numa reunião. Diferente dos infoprodutos (que são
-públicos), **esses dados de cliente nunca são públicos**: tanto a leitura quanto a
-gravação exigem login no servidor.
+A seção **Clientes** do painel lista os clientes cadastrados (nome + observações; excluir um cliente apaga também os relatórios dele).
+**Não existe mais a página "pasta do cliente"** (`portal/cliente.html`): o relatório personalizado de cada cliente
+(`portal/relatorios/<cliente>.html`, cadastrado como relatório "nativo" apontando para esse arquivo) já reúne as funções
+que ficavam nela, então o caminho é direto:
 
-- **Aba "Clientes"** (`admin/index.html`): lista os clientes cadastrados, cria novos
-  (nome + observações) e exclui (excluir um cliente apaga também todos os dashboards
-  dele).
-- **Dentro de um cliente** (`admin/cliente.html?id=<id>`): uma lista única de
-  dashboards. O botão **"+ Novo dashboard"** oferece duas formas de criar um:
-  1. **Construtor livre** (`admin/construtor.html`) — monte o dashboard do zero:
-     clique num botão de bloco (Gráfico de barras, Linha, Pizza, Tabela, Indicador/KPI,
-     Bloco de texto ou Segmentação por período) para adicioná-lo à tela, arraste-o
-     pelo ícone ⠿⠿ para a posição desejada e arraste o canto inferior direito pra
-     redimensionar. Preencha os dados de cada bloco manualmente (linha por linha) ou
-     importando uma planilha (.xlsx — primeira coluna/linha como rótulo, demais como
-     valores). Crie quantas abas quiser pelo botão **"+ Nova aba"** (clique duas vezes
-     no nome de uma aba para renomeá-la).
-
-     O bloco **Segmentação por período** cria botões (ex: "Jan/2026", "Fev/2026") que
-     trocam os dados de todos os outros blocos da mesma aba de uma vez — ao editar
-     qualquer outro bloco, a opção **"Aplicar a"** deixa escolher se o conteúdo é o
-     mesmo para todos os períodos ou diferente por período.
-  2. **Link público** — para quem já usa Power BI ou Looker Studio: cole o link de
-     **"Publicar na web" / "Embed"** (não o link comum de acesso) e a apresentação
-     mostra o dashboard embutido num iframe.
-
-  Cada dashboard pode ser editado, marcado como ativo/inativo e removido. Dashboards
-  antigos, criados antes do construtor (fechamento/orçamento/comissões importados de
-  planilha), continuam aparecendo na lista e podem ser abertos normalmente — só não
-  têm mais botão de editar, já que esse formato de criação foi substituído pelo
-  construtor livre.
-- **Apresentar ao cliente**: cada dashboard salvo ganha uma página própria em
-  `admin/relatorio.html?id=<id>` (link "Abrir" na lista do cliente) — navegável por
-  abas, pronta pra usar numa tela/projeção durante a reunião (ou, no modo de link
-  público, o próprio dashboard do Power BI/Looker Studio embutido). Pede login própria
-  (mesmo usuário/senha do painel) e tem um link de volta para a pasta do cliente certo.
-- Esses dados ficam só no Cloudflare KV (nunca no repositório Git) — por isso nenhum
-  cliente ou dashboard real está versionado aqui.
+- **Painel → Clientes → clicar no cliente** abre o relatório personalizado dele (`portal/relatorio.html?id=<id>`, que leva à página do relatório).
+  Só se o cliente tiver **mais de um relatório ativo** aparece uma lista de escolha (`portal/index.html?cliente=<id>`); sem nenhum, o painel avisa.
+- **Quem entra com um usuário do tipo "Cliente"** (pelo portal) cai direto no relatório do cliente dele, com a mesma regra de escolha.
+  O usuário do tipo "Dashboard" continua indo direto ao relatório específico.
+- `portal/abrir-relatorio.js` (`CMRelatorios.destino`) é o ajudante usado pelo painel e pelo portal para decidir entre "abrir direto", "escolher" e "não há relatório".
+- O endereço antigo `portal/cliente.html?id=<id>` só redireciona para `portal/index.html?cliente=<id>`, para links e favoritos antigos não quebrarem.
+- Ficam **sem acesso pela tela** (porque só existiam nessa página): criar dashboard pelo construtor livre (`admin/construtor.html`) ou por link público (Power BI/Looker Studio),
+  editar, desativar e remover um relatório isolado. Os arquivos do construtor continuam no repositório, mas nada mais leva até eles.
+  Relatórios já cadastrados desses tipos continuam abrindo normalmente quando aparecem na lista de escolha ou pelo link do relatório.
+- Cadastrar o relatório personalizado de um cliente novo continua sendo feito fora do painel (um registro "nativo" com o endereço do arquivo em `portal/relatorios/`).
+- **Dados de cliente nunca são públicos**: leitura e gravação exigem login no servidor, e ficam só no banco do servidor (nunca no repositório Git) — por isso nenhum cliente real está versionado aqui.
 
 ### Conteúdos e páginas de venda de infoprodutos (aba "Conteúdos")
 
@@ -229,10 +205,8 @@ acesso total), a aba **"Usuários"** do painel (`admin/index.html`) permite cria
 outros acessos, cada um com uma permissão:
 
 - **Administrador** — acesso total ao painel, igual ao login mestre.
-- **Cliente** — só enxerga a pasta de **um** cliente específico
-  (`admin/cliente.html?id=<id>`), em modo leitura (sem criar, editar, ativar/desativar
-  ou remover dashboards) — útil pra dar acesso só aos dashboards já publicados daquele
-  cliente.
+- **Cliente** — só enxerga o relatório de **um** cliente específico (o portal abre direto o
+  relatório dele), em modo leitura — útil pra dar acesso só ao que já foi publicado daquele cliente.
 - **Dashboard** — só enxerga **um** dashboard específico
   (`admin/relatorio.html?id=<id>`), em modo leitura — útil pra compartilhar o link de
   apresentação de um dashboard só com quem precisa ver aquele, sem dar acesso a mais
