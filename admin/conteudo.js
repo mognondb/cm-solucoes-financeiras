@@ -548,11 +548,17 @@
     atualizarSituacao();
   }
 
+  // Sugestões fixas de categoria: aparecem na lista do campo mesmo antes de existir um post nelas (o campo continua livre).
+  const CATEGORIAS_SUGERIDAS = ['Tecnologia e automação', 'Empreender'];
+  function mostrarCategorias(usadas) {
+    const cats = [...new Set([...CATEGORIAS_SUGERIDAS, ...usadas])].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+    $('ceCategorias').replaceChildren(...cats.map((c) => h('option', { value: c })));
+  }
   async function carregarCategorias() {
+    mostrarCategorias([]);
     try {
       const lista = await api('/api/admin/posts');
-      const cats = [...new Set(lista.map((p) => p.categoria).filter(Boolean))].sort();
-      $('ceCategorias').replaceChildren(...cats.map((c) => h('option', { value: c })));
+      mostrarCategorias(lista.map((p) => p.categoria).filter(Boolean));
     } catch { /* só sugestão */ }
   }
 
