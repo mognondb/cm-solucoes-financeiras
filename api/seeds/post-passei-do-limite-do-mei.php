@@ -1,7 +1,7 @@
 <?php
 /**
  * Semente (uma única vez): publica o post "Passei do limite do MEI: e agora? O que fazer em 2026 e o que muda em 2027".
- * Categoria "Empreender". Tom igual ao dos outros posts da CM: educativo, sem promessa de resultado; os exemplos são fictícios.
+ * Categoria "MEI" (antes "Empreender"; revisão r2 em api/seeds/revisoes.php). Tom igual ao dos outros posts da CM: educativo, sem promessa de resultado; os exemplos são fictícios.
  * REGRAS CONFERIDAS EM 14/12/2026 (fontes: Agência Brasil, Câmara, Senado, PGFN, Receita e gov.br, pela busca; as páginas oficiais não abriram no ambiente de trabalho):
  *   - 2026: teto de R$ 81.000 por ano (R$ 6.750 por mês de atividade no ano de abertura; fração de mês conta como mês inteiro); tolerância de 20% = R$ 97.200.
  *     Até 20%: paga o imposto sobre o excesso (calculado na DASN-SIMEI), desenquadra em 1º de janeiro do ano seguinte. Acima de 20%: desenquadramento
@@ -24,8 +24,8 @@ return [
  "slug": "passei-do-limite-do-mei-e-agora-o-que-fazer-e-o-que-muda-em-2027",
  "resumo": "Passar do limite do MEI é sinal de que o negócio cresceu, mas pede ação. Veja o que acontece com excesso de até 20% e acima disso em 2026, o que muda ao virar microempresa e o que a nova lei traz para 2027 e 2028: teto maior, dois empregados e perdão de dívidas.",
  "seoDescricao": "Passou do limite do MEI? Veja o que acontece com excesso de até 20% e acima, o que muda para microempresa e o novo teto do MEI em 2027 e 2028.",
- "categoria": "Empreender",
- "tags": "MEI, limite do MEI, teto do MEI, desenquadramento do MEI, microempresa, Simples Nacional, DAS, Lei Complementar 238/2026, perdão de dívidas do MEI, empreender",
+ "categoria": "MEI",
+ "tags": "MEI, limite do MEI, teto do MEI, desenquadramento do MEI, microempresa, Simples Nacional, DAS, Lei Complementar 238/2026, perdão de dívidas do MEI",
  "autor": "CM Soluções Financeiras",
  "status": "publicado",
  "publicadoEm": "2026-12-14T17:52:53-03:00",
@@ -203,7 +203,7 @@ return [
   },
   {
    "t": "texto",
-   "html": "<p>Passar do limite não é a única razão para deixar de ser MEI. Também levam ao desenquadramento: contratar mais empregados do que o permitido, pagar salário acima do mínimo ou do piso da categoria, ter sócio, participar de outra empresa, abrir filial ou exercer uma atividade que não é permitida ao MEI. Nesses casos, o prazo e o efeito da mudança seguem regras próprias.</p><h2>O que muda em 2027 e 2028: a nova lei</h2><p>Em outubro de 2026 foi sancionada a <strong>Lei Complementar 238/2026</strong>, com mudanças importantes para o MEI:</p>"
+   "html": "<p>Passar do limite não é a única razão para deixar de ser MEI. Também levam ao desenquadramento: contratar mais empregados do que o permitido, pagar salário acima do mínimo ou do piso da categoria, ter sócio, participar de outra empresa, abrir filial ou exercer uma atividade que não é permitida ao MEI. Nesses casos, o prazo e o efeito da mudança seguem regras próprias.</p><h2>O que muda em 2027 e 2028: a nova lei</h2><p>Em outubro de 2026 foi sancionada a <strong>Lei Complementar 238/2026</strong>, com mudanças importantes para o MEI (o detalhe de cada uma, incluindo a guia mensal e a nota fiscal, está no nosso post <a href=\"/conteudos/mei-em-2027-o-que-muda-e-como-se-preparar\">MEI em 2027: o que muda e como se preparar</a>):</p>"
   },
   {
    "t": "lista",
@@ -247,7 +247,7 @@ return [
   },
   {
    "t": "texto",
-   "html": "<h2>Como a CM pode ajudar</h2><p>A CM Soluções Financeiras organiza o financeiro do pequeno negócio: separa o dinheiro da empresa do pessoal, acompanha o faturamento mês a mês e ajuda a ver o impacto de um novo imposto no preço e no caixa. A parte tributária, como o desenquadramento e a escolha do enquadramento, deve ser feita com um contador. Se quiser entender onde o seu negócio está, o <a href=\"/diagnostico/\">CM Diagnóstico</a> gratuito é um bom ponto de partida, e o <a href=\"/bpo-financeiro/\">BPO financeiro</a> cuida da rotina de contas e relatórios.</p><p>Para continuar, veja também o <a href=\"/conteudos/planejamento-financeiro-2027-checklist-para-fazer-em-dezembro\">checklist de planejamento financeiro para 2027</a> e o post sobre <a href=\"/conteudos/contas-a-pagar-e-contas-a-receber-como-organizar-para-o-caixa-nao-apertar\">contas a pagar e a receber</a>. Para conferir as regras oficiais, consulte o <a href=\"https://www.gov.br/empresas-e-negocios/pt-br/empreendedor/servicos-para-mei/quero-crescer-desenquadramento\">Portal do Empreendedor</a> e o <a href=\"https://www8.receita.fazenda.gov.br/SimplesNacional/\">Portal do Simples Nacional</a>.</p><p><em>Este conteúdo é educativo, reflete as regras vigentes em dezembro de 2026 e não substitui a orientação de um contador. As regras podem mudar: confirme sempre nos portais oficiais.</em></p>"
+   "html": "<h2>Como a CM pode ajudar</h2><p>A CM Soluções Financeiras organiza o financeiro do pequeno negócio: separa o dinheiro da empresa do pessoal, acompanha o faturamento mês a mês e ajuda a ver o impacto de um novo imposto no preço e no caixa. A parte tributária, como o desenquadramento e a escolha do enquadramento, deve ser feita com um contador. Se quiser entender onde o seu negócio está, o <a href=\"/diagnostico/\">CM Diagnóstico</a> gratuito é um bom ponto de partida, e o <a href=\"/bpo-financeiro/\">BPO financeiro</a> cuida da rotina de contas e relatórios.</p><p>Para continuar, veja também o <a href=\"/conteudos/planejamento-financeiro-2027-checklist-para-fazer-em-dezembro\">checklist de planejamento financeiro para 2027</a> e o post sobre <a href=\"/conteudos/contas-a-pagar-e-contas-a-receber-como-organizar-para-o-caixa-nao-apertar\">contas a pagar e a receber</a>. Se você quer entender tudo o que muda para o MEI em 2027, leia também <a href=\"/conteudos/mei-em-2027-o-que-muda-e-como-se-preparar\">MEI em 2027: o que muda e como se preparar</a>. Para conferir as regras oficiais, consulte o <a href=\"https://www.gov.br/empresas-e-negocios/pt-br/empreendedor/servicos-para-mei/quero-crescer-desenquadramento\">Portal do Empreendedor</a> e o <a href=\"https://www8.receita.fazenda.gov.br/SimplesNacional/\">Portal do Simples Nacional</a>.</p><p><em>Este conteúdo é educativo, reflete as regras vigentes em dezembro de 2026 e não substitui a orientação de um contador. As regras podem mudar: confirme sempre nos portais oficiais.</em></p>"
   },
   {
    "t": "faq",

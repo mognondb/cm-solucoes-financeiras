@@ -127,6 +127,11 @@ apagado lá, não volta. **Agendamento:** com `'publicadoEm' => '2026-12-08T09:0
 na hora, mas só aparece (lista, página, sitemap e home) a partir dessa data e hora; antes disso a página dá 404. Para mudar
 o dia ou cancelar, edite a data no painel.
 
+**Mudar um post que já está no ar, sem o painel:** `api/seeds/revisoes.php` lista revisões que rodam **uma vez** (o marcador fica na tabela `migracoes`). Há dois tipos:
+`seed` (reaplica o conteúdo de um arquivo de `api/seeds` por cima do post, só se ninguém o editou no painel) e `categoria_para` (troca **só a categoria** de um post pelo
+endereço, mesmo de post criado no painel e mesmo se foi editado; só troca se a categoria atual estiver em `categoria_de`, então o que alguém mudou no painel não é
+sobrescrito; não mexe no texto nem nas datas). Foi assim que os posts sobre MEI passaram para a categoria **MEI**.
+
 **Capa provisória:** publicação sem foto de capa ganha, na prévia do link (WhatsApp, LinkedIn...), uma
 capa 1200x630 desenhada pelo servidor com a marca, a categoria e o título (`conteudos/capa.php`, fontes em
 `assets/fonts/`, infoprodutos mostram também o preço). Se o servidor não conseguir desenhar, usa a

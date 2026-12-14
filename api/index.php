@@ -190,6 +190,31 @@ function garantirPostsIniciais(PDO $db): void {
   }
 }
 
+/** Revisão que só troca a CATEGORIA de um post que já está no ar (item de api/seeds/revisoes.php com 'slug', 'categoria_de' e 'categoria_para').
+ *  Serve para posts criados no painel (que não têm arquivo em api/seeds) e para não sobrescrever texto. Só troca se a categoria atual for uma das
+ *  de 'categoria_de' (lista; '' vale para "sem categoria"): se alguém já mudou a categoria no painel, nada é alterado e a revisão fica "ignorada".
+ *  Não mexe em criado_em nem atualizado_em: o post continua contando como "não editado" para revisões de conteúdo. Se o post ainda não existe, tenta de novo depois. */
+function aplicarRevisaoDeCategoria(PDO $db, array $rev, string $marcador): void {
+  try {
+    $slug = (string)($rev['slug'] ?? ''); $para = trim((string)$rev['categoria_para']);
+    if ($slug === '' || $para === '') return;
+    $de = array_map(fn($c) => trim((string)$c), (array)($rev['categoria_de'] ?? []));
+    $stmt = $db->prepare("SELECT id, categoria FROM posts WHERE tipo = 'blog' AND slug = ? LIMIT 1");
+    $stmt->execute([$slug]);
+    $linha = $stmt->fetch();
+    if (!$linha) return;                                           // o post ainda não existe: tenta de novo na próxima chamada
+    if (in_array(trim((string)($linha['categoria'] ?? '')), $de, true)) {
+      $db->prepare('UPDATE posts SET categoria = ? WHERE id = ?')->execute([mb_substr($para, 0, 80), $linha['id']]);
+      $registro = nowIso();
+    } else {
+      $registro = 'ignorada ' . nowIso();                          // a categoria já foi mudada por alguém: não sobrescreve
+    }
+    $db->prepare('INSERT IGNORE INTO migracoes (nome, aplicada_em) VALUES (?, ?)')->execute([$marcador, $registro]);
+  } catch (Throwable $e) {
+    // sem alarde: tenta de novo na próxima chamada
+  }
+}
+
 /** Revisões de posts que já estão no ar (lista em api/seeds/revisoes.php). Cada revisão aplica UMA vez o conteúdo de uma semente por cima do post
  *  de mesmo endereço, mas só se o post nunca foi editado no painel (atualizado_em = criado_em): o que alguém editou nunca é sobrescrito (a revisão
  *  fica registrada como "ignorada"). Se o post ainda não existe, tenta de novo na próxima chamada. Depois de aplicar, criado_em passa a valer o
@@ -206,6 +231,7 @@ function aplicarRevisoesDePosts(PDO $db): void {
     foreach ($lista as $rev) {
       $marcador = (string)($rev['marcador'] ?? '');
       if ($marcador === '' || in_array($marcador, $feitos, true)) continue;
+      if (isset($rev['categoria_para'])) { aplicarRevisaoDeCategoria($db, $rev, $marcador); continue; } // só troca a categoria (o texto do post não é tocado)
       $arq = __DIR__ . '/seeds/' . basename((string)($rev['seed'] ?? '')) . '.php';
       if (!is_file($arq)) continue;
       $trava = false;
