@@ -713,6 +713,127 @@ if ($path === '/api/diagnosticos') {
   jsonResponse(array_map('diagnosticoToJson', $rows));
 }
 
+// ---------- CM Diagnóstico: progresso ANÔNIMO (quem começou e não terminou, e onde parou) ----------
+// O navegador avisa a cada tela do percurso; guardamos só: um identificador aleatório da visita, o caminho escolhido (rápida,
+// intermediária, completa), o segmento, a última tela vista, quantas perguntas foram respondidas e o tipo de aparelho. NUNCA nome,
+// e-mail, telefone nem o valor das respostas. O IP não é guardado: só um hash que muda todo dia, usado para limitar abusos.
+// "Concluiu" = chegou ao relatório. "Não terminou" = não chegou ao relatório e está parado há mais de DIAG_PROG_PARADO_MIN minutos.
+const DIAG_PROG_NOVAS_POR_IP_HORA = 30;      // visitas novas por pessoa (IP) em 1 hora
+const DIAG_PROG_NOVAS_NO_SITE_HORA = 600;    // visitas novas no site todo em 1 hora (proteção contra despejo em massa)
+const DIAG_PROG_MAX_EVENTOS = 400;           // avisos por visita (uma visita normal tem algumas dezenas)
+const DIAG_PROG_PARADO_MIN = 30;             // minutos sem atividade para considerar que a pessoa parou
+const DIAG_PROG_GUARDAR_DIAS = 180;          // registros mais antigos que isso são apagados
+
+function garantirTabelaProgressoDiagnostico(PDO $db): void {
+  static $feito = false;
+  if ($feito) return;
+  $db->exec('CREATE TABLE IF NOT EXISTS diagnostico_progresso (
+    sid VARCHAR(32) NOT NULL PRIMARY KEY,
+    caminho VARCHAR(16) NOT NULL DEFAULT \'rapido\',
+    segmento VARCHAR(40) NOT NULL DEFAULT \'\',
+    passo VARCHAR(48) NOT NULL DEFAULT \'\',
+    etapa TINYINT NOT NULL DEFAULT 1,
+    respondidas SMALLINT NOT NULL DEFAULT 0,
+    total SMALLINT NOT NULL DEFAULT 0,
+    disp CHAR(1) NOT NULL DEFAULT \'\',
+    eventos SMALLINT NOT NULL DEFAULT 0,
+    concluido TINYINT(1) NOT NULL DEFAULT 0,
+    concluido_em VARCHAR(40) NULL,
+    ip_hash CHAR(16) NOT NULL DEFAULT \'\',
+    criado_em VARCHAR(40) NOT NULL,
+    atualizado_em VARCHAR(40) NOT NULL,
+    INDEX idx_dp_criado (criado_em),
+    INDEX idx_dp_atual (atualizado_em),
+    INDEX idx_dp_ip (ip_hash, criado_em)
+  ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4');
+  $feito = true;
+}
+
+if ($path === '/api/diagnostico/progresso') {
+  if ($method !== 'POST') jsonResponse(['message' => 'Método não suportado'], 405);
+  $d = bodyJson();
+  $sid = (string)($d['sid'] ?? '');
+  $caminho = (string)($d['caminho'] ?? '');
+  $vista = (string)($d['vista'] ?? '');
+  $q = (string)($d['q'] ?? '');
+  $segmento = (string)($d['segmento'] ?? '');
+  if (!preg_match('/^[a-f0-9]{16,32}$/', $sid)) jsonResponse(['message' => 'Identificador inválido'], 400);
+  if (!in_array($caminho, ['rapido', 'intermediario', 'preciso'], true)) jsonResponse(['message' => 'Caminho inválido'], 400);
+  if (!in_array($vista, ['q', 'perfil', 'importar', 'importado', 'contato', 'relatorio'], true)) jsonResponse(['message' => 'Tela inválida'], 400);
+  if ($vista === 'q' && !preg_match('/^[a-z0-9_]{1,40}$/', $q)) jsonResponse(['message' => 'Pergunta inválida'], 400);
+  if (!in_array($segmento, ['', 'alimentacao', 'saude', 'estetica', 'comercio', 'servicos', 'outro'], true)) $segmento = 'outro';
+  $passo = $vista === 'q' ? 'q:' . $q : $vista;
+  $etapa = max(1, min(6, (int)($d['etapa'] ?? 1)));
+  $respondidas = max(0, min(300, (int)($d['respondidas'] ?? 0)));
+  $total = max(0, min(300, (int)($d['total'] ?? 0)));
+  $disp = ($d['disp'] ?? '') === 'm' ? 'm' : (($d['disp'] ?? '') === 'd' ? 'd' : '');
+  $concluido = $vista === 'relatorio' ? 1 : 0;
+
+  garantirTabelaProgressoDiagnostico($db);
+  $agora = nowIso();
+  $stmt = $db->prepare('SELECT eventos, concluido FROM diagnostico_progresso WHERE sid = ?');
+  $stmt->execute([$sid]);
+  $lin = $stmt->fetch();
+  if ($lin) {
+    if ((int)$lin['eventos'] >= DIAG_PROG_MAX_EVENTOS) jsonResponse(['ok' => true]);
+    // concluido_em vem antes de concluido: o MySQL avalia o SET da esquerda para a direita
+    $db->prepare('UPDATE diagnostico_progresso SET caminho = ?, segmento = ?, passo = ?, etapa = ?, respondidas = ?, total = ?, disp = ?, eventos = eventos + 1,
+        concluido_em = IF(concluido = 0 AND ? = 1, ?, concluido_em), concluido = GREATEST(concluido, ?), atualizado_em = ? WHERE sid = ?')
+       ->execute([$caminho, $segmento, $passo, $etapa, $respondidas, $total, $disp, $concluido, $agora, $concluido, $agora, $sid]);
+  } else {
+    $ip = trim(explode(',', (string)($_SERVER['HTTP_X_FORWARDED_FOR'] ?? $_SERVER['REMOTE_ADDR'] ?? ''))[0]);
+    $ipHash = substr(hash('sha256', $ip . '|cm-funil|' . gmdate('Y-m-d')), 0, 16); // muda todo dia: não serve para acompanhar a pessoa
+    $desde = gmdate('Y-m-d\TH:i:s', time() - 3600);
+    $stmt = $db->prepare('SELECT COUNT(*) FROM diagnostico_progresso WHERE ip_hash = ? AND criado_em >= ?');
+    $stmt->execute([$ipHash, $desde]);
+    if ((int)$stmt->fetchColumn() >= DIAG_PROG_NOVAS_POR_IP_HORA) jsonResponse(['ok' => true]); // descarta em silêncio: quem manda isto é o navegador, sem tela de erro
+    $stmt = $db->prepare('SELECT COUNT(*) FROM diagnostico_progresso WHERE criado_em >= ?');
+    $stmt->execute([$desde]);
+    if ((int)$stmt->fetchColumn() >= DIAG_PROG_NOVAS_NO_SITE_HORA) jsonResponse(['ok' => true]);
+    $db->prepare('INSERT IGNORE INTO diagnostico_progresso (sid, caminho, segmento, passo, etapa, respondidas, total, disp, eventos, concluido, concluido_em, ip_hash, criado_em, atualizado_em)
+        VALUES (?,?,?,?,?,?,?,?,1,?,?,?,?,?)')
+       ->execute([$sid, $caminho, $segmento, $passo, $etapa, $respondidas, $total, $disp, $concluido, $concluido ? $agora : null, $ipHash, $agora, $agora]);
+  }
+  jsonResponse(['ok' => true]);
+}
+
+if ($path === '/api/diagnostico/funil') {
+  if ($method !== 'GET') jsonResponse(['message' => 'Método não suportado'], 405);
+  $sessao = autenticarSessao();
+  if (!$sessao || $sessao['papel'] !== 'admin') jsonResponse(['message' => 'Acesso negado'], 403);
+  garantirTabelaProgressoDiagnostico($db);
+  $dias = (int)($_GET['dias'] ?? 30);
+  if (!in_array($dias, [7, 30, 90], true)) $dias = 30;
+  $desde = gmdate('Y-m-d\TH:i:s', time() - $dias * 86400);
+  $limite = gmdate('Y-m-d\TH:i:s', time() - DIAG_PROG_PARADO_MIN * 60);
+  $db->prepare('DELETE FROM diagnostico_progresso WHERE atualizado_em < ?')->execute([gmdate('Y-m-d\TH:i:s', time() - DIAG_PROG_GUARDAR_DIAS * 86400)]);
+
+  // "parou" = não chegou ao relatório e está sem atividade há mais de DIAG_PROG_PARADO_MIN minutos; "em andamento" = ainda ativo agora
+  $somas = 'COUNT(*) iniciaram, COALESCE(SUM(concluido = 1), 0) concluiram, COALESCE(SUM(concluido = 0 AND atualizado_em < ?), 0) pararam, COALESCE(SUM(concluido = 0 AND atualizado_em >= ?), 0) andamento';
+  $agrupar = function (string $campo) use ($db, $somas, $desde, $limite): array {
+    $stmt = $db->prepare("SELECT $campo AS chave, $somas FROM diagnostico_progresso WHERE criado_em >= ? GROUP BY $campo ORDER BY iniciaram DESC");
+    $stmt->execute([$limite, $limite, $desde]);
+    return array_map(fn($r) => ['chave' => (string)$r['chave'], 'iniciaram' => (int)$r['iniciaram'], 'concluiram' => (int)$r['concluiram'], 'pararam' => (int)$r['pararam'], 'andamento' => (int)$r['andamento']], $stmt->fetchAll());
+  };
+  $stmt = $db->prepare("SELECT $somas FROM diagnostico_progresso WHERE criado_em >= ?");
+  $stmt->execute([$limite, $limite, $desde]);
+  $r = $stmt->fetch();
+  $resumo = ['iniciaram' => (int)$r['iniciaram'], 'concluiram' => (int)$r['concluiram'], 'pararam' => (int)$r['pararam'], 'andamento' => (int)$r['andamento']];
+
+  $stmt = $db->prepare('SELECT passo, MIN(etapa) etapa, COUNT(*) n FROM diagnostico_progresso WHERE criado_em >= ? AND concluido = 0 AND atualizado_em < ? GROUP BY passo ORDER BY n DESC, passo');
+  $stmt->execute([$desde, $limite]);
+  $passos = array_map(fn($p) => ['passo' => (string)$p['passo'], 'etapa' => (int)$p['etapa'], 'n' => (int)$p['n']], $stmt->fetchAll());
+
+  $stmt = $db->prepare('SELECT sid, caminho, segmento, passo, etapa, respondidas, total, disp, eventos, criado_em, atualizado_em FROM diagnostico_progresso
+      WHERE criado_em >= ? AND concluido = 0 AND atualizado_em < ? ORDER BY atualizado_em DESC LIMIT 40');
+  $stmt->execute([$desde, $limite]);
+  $recentes = array_map(fn($p) => ['ref' => substr((string)$p['sid'], -6), 'caminho' => $p['caminho'], 'segmento' => $p['segmento'], 'passo' => $p['passo'], 'etapa' => (int)$p['etapa'],
+    'respondidas' => (int)$p['respondidas'], 'total' => (int)$p['total'], 'disp' => $p['disp'], 'telas' => (int)$p['eventos'], 'criadoEm' => $p['criado_em'], 'atualizadoEm' => $p['atualizado_em']], $stmt->fetchAll());
+
+  jsonResponse(['dias' => $dias, 'paradoMin' => DIAG_PROG_PARADO_MIN, 'resumo' => $resumo, 'caminhos' => $agrupar('caminho'), 'segmentos' => array_values(array_filter($agrupar('segmento'), fn($x) => $x['chave'] !== '')),
+    'aparelhos' => array_values(array_filter($agrupar('disp'), fn($x) => $x['chave'] !== '')), 'passos' => $passos, 'recentes' => $recentes]);
+}
+
 /** Aviso por e-mail à CM a cada diagnóstico recebido (melhor esforço: se o envio falhar, o registro já está no painel).
  *  Só texto simples; nada que veio do navegador entra no assunto nem nos cabeçalhos. */
 function avisarNovoDiagnostico(PDO $db, array $d, array $res, string $segmento): void {

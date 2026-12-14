@@ -15,7 +15,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../assets/css/style.css?v=2">
 <link rel="stylesheet" href="admin.css?v=6">
-<link rel="stylesheet" href="painel.css?v=5">
+<link rel="stylesheet" href="painel.css?v=6">
 <link rel="stylesheet" href="../assets/css/diagnostico.css?v=4">
 </head>
 <body class="admin-body admin-app">
@@ -279,12 +279,17 @@
         <header class="pagina-topo">
           <div>
             <h2 class="pagina-titulo" id="titulo-diagnosticos">Diagnósticos</h2>
-            <p class="pagina-sub">Respostas do CM Diagnóstico, com o relatório completo. A cada envio a CM recebe um e-mail de aviso.</p>
+            <p class="pagina-sub">Respostas do CM Diagnóstico, com o relatório completo, e o acompanhamento de quem começou e não terminou. A cada envio a CM recebe um e-mail de aviso.</p>
           </div>
           <div class="pagina-acoes">
             <button type="button" class="ib" id="btnRecarregarDiagnosticos" aria-label="Recarregar" title="Recarregar"><svg class="ico" aria-hidden="true"><use href="#i-refresh"/></svg></button>
           </div>
         </header>
+        <div class="chips chips-visao" role="group" aria-label="O que ver" id="visaoDiagnosticos">
+          <button type="button" class="chip ativo" data-valor="respostas">Respostas recebidas</button>
+          <button type="button" class="chip" data-valor="funil">Quem não terminou</button>
+        </div>
+        <div id="diagRespostas">
         <div class="filtros">
           <label class="busca"><svg class="ico" aria-hidden="true"><use href="#i-search"/></svg><input type="search" id="buscaDiagnosticos" placeholder="Buscar por nome, empresa ou e-mail" aria-label="Buscar diagnósticos" autocomplete="off"></label>
           <div class="chips" role="group" aria-label="Filtrar diagnósticos" id="chipsDiagnosticos">
@@ -293,6 +298,8 @@
           </div>
         </div>
         <div class="lista" id="listaDiagnosticos"></div>
+        </div>
+        <div id="funilDiagnosticos" hidden></div>
       </section>
 
       <!-- CLIENTES -->
@@ -601,8 +608,9 @@
 <script src="../assets/js/diagnostico-motor.js?v=3"></script>
 <script src="../assets/js/diagnostico-relatorio.js?v=4"></script>
 <script src="../portal/abrir-relatorio.js?v=1"></script>
-<script src="admin.js?v=15"></script>
+<script src="admin.js?v=16"></script>
 <script src="consultorio.js?v=2"></script>
 <script src="chamados.js?v=1"></script>
+<script src="funil.js?v=1"></script>
 </body>
 </html>

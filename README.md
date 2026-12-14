@@ -59,7 +59,7 @@ infoprodutos **sem editar código**.
   clientes) e o selo de "novos" aparece no menu e no título da aba do navegador. Listas têm busca e filtros (Novos, situação, tipo), cada linha é clicável e as ações
   secundárias ficam no menu "⋯". Avisos de sucesso/erro aparecem como mensagens no canto (no topo, no celular); exclusões pedem confirmação em janela própria; no
   celular as janelas viram "folhas" que sobem do rodapé; **Infoprodutos** mostra uma barra "Alterações não salvas" (Salvar / Descartar) e avisa antes de perder o que foi
-  digitado. A seção **Chamados** (`admin/chamados.js`) é onde a CM responde aos chamados abertos pelos profissionais no Portal CLINCM (selo no menu = aguardando a CM). As chamadas à API do painel não mudaram. `admin.css` é compartilhado com o editor de publicações, o construtor e o portal do cliente (só tem o login e ajustes de
+  digitado. Em **Diagnósticos**, a visão **Quem não terminou** (`admin/funil.js`) mostra o funil anônimo de quem começou e não terminou o CM Diagnóstico, e onde parou. A seção **Chamados** (`admin/chamados.js`) é onde a CM responde aos chamados abertos pelos profissionais no Portal CLINCM (selo no menu = aguardando a CM). As chamadas à API do painel não mudaram. `admin.css` é compartilhado com o editor de publicações, o construtor e o portal do cliente (só tem o login e ajustes de
   telas pequenas); o visual do painel fica em `painel.css`, escopado em `body.admin-app`. Ao mudar CSS/JS, suba o `?v=` em `admin/index.html`.
 - Login: **usuário e senha**, só isso — verificados por um servidor próprio
   (Cloudflare Worker, gratuito, sem token de GitHub nem de nada) — veja
@@ -257,6 +257,21 @@ está em `valorEm(r, etapa)` (`assets/js/diagnostico-dados.js`). O relatório do
 repetir o que já respondeu. O link `/diagnostico/?caminho=rapida|intermediaria|completa` destaca ("Sugerido para você") o caminho
 na tela inicial, útil em mensagens de prospecção; a pessoa ainda escolhe e clica. O e-mail de aviso e a aba Diagnósticos do painel
 mostram o caminho (Rápido, Intermediário ou Completo).
+
+**Quem começou e não terminou (funil anônimo).** O diagnóstico só pede nome e contato no fim, então quem desiste no meio é anônimo. Para saber **quantos
+são e onde pararam**, a cada tela do percurso o navegador avisa `POST /api/diagnostico/progresso` (`registrarProgresso` em `assets/js/diagnostico.js`,
+via `sendBeacon`; falha silenciosa, nunca atrapalha o percurso): código aleatório da visita (guardado junto com o rascunho local, então "Continuar de onde
+parei" segue a mesma visita), caminho, segmento, tela (`q:<id da pergunta>`, `perfil`, `importar`, `importado`, `contato` ou `relatorio`), etapa, quantas
+perguntas foram respondidas, total do percurso e aparelho (celular/computador). **Nunca** vão nome, e-mail, telefone, valores nem o conteúdo das respostas; o
+exemplo (simulação) não registra nada. A tabela `diagnostico_progresso` é criada sozinha (`garantirTabelaProgressoDiagnostico` em `api/index.php`); o IP vira um
+hash que **muda todo dia** e só limita abuso (30 visitas novas por IP por hora, 600 no site, 400 avisos por visita; o excesso é descartado em silêncio);
+registros com mais de 180 dias são apagados. "Concluiu" = chegou ao relatório (continua concluída se depois "aprofundar"); "não terminou" = não chegou ao
+relatório e está parada há mais de 30 minutos (se a pessoa voltar pelo mesmo aparelho, deixa de contar como parada). Para ver: **painel → Diagnósticos →
+"Quem não terminou"** (`admin/funil.js`, `GET /api/diagnostico/funil?dias=7|30|90`, só admin): cartões (começaram, chegaram ao relatório, não
+terminaram, respondendo agora), **onde as pessoas pararam** (a pergunta ou tela, com etapa; "Formulário de contato" destacado: responderam tudo e
+desistiram na hora de informar os dados), quebra por caminho, segmento e aparelho e as últimas visitas paradas (anônimas, com uma referência curta).
+Os nomes das perguntas vêm do próprio percurso (`CMDiag.pergunta`); pergunta removida do percurso aparece com o código e um aviso. A política de privacidade
+(`privacidade/index.php`) descreve esse registro. **Mudou o percurso (telas ou perguntas)?** O funil acompanha sozinho, pois usa os mesmos códigos.
 Opcionalmente a pessoa **importa o extrato** (OFX, CSV ou Excel .xlsx; PDF não é aceito): o sistema identifica faturamento,
 custos, despesas, impostos, retirada, dívidas, canais de venda e saldo, pede que ela confirme as maiores origens, mostra
 "o que encontramos e o que vamos perguntar" (só pergunta o que o extrato não deu) e o painel passa a incluir entradas e

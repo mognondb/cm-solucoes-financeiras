@@ -332,3 +332,44 @@ a.item-corpo:hover .item-titulo-texto, button.item-corpo:hover .item-titulo-text
 .admin-app .conv-msg p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font-size: .93rem; color: var(--p-texto); }
 .chip .chip-n { margin-left: 6px; opacity: .75; font-weight: 500; }
 
+
+/* ------------------------------------------------------------------ Diagnósticos: quem não terminou (admin/funil.js) */
+.chips-visao { margin: 0 0 14px; }
+.funil-topo { display: flex; justify-content: flex-end; align-items: center; gap: 10px; margin: 0 0 12px; }
+.funil-periodo-rotulo { font-size: .82rem; color: var(--p-suave); }
+.funil-resumo { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 859px) { .funil-resumo { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.fn-card { display: flex; flex-direction: column; gap: 3px; cursor: default; }
+.fn-card:hover { transform: none; border-color: var(--p-borda); }
+.fn-card.destaque:hover { border-color: #e2c897; }
+.funil-sec { margin-bottom: 14px; }
+.funil-vazio { margin: 6px 0 0; color: var(--p-suave); }
+.fn-passos { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
+.fn-linha { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.fn-nome { font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
+.fn-n { font-weight: 600; color: var(--p-oliva-esc); white-space: nowrap; }
+.fn-n small { font-weight: 500; color: var(--p-suave); margin-left: 4px; }
+.fn-barra { height: 8px; border-radius: 99px; background: #eee9dd; margin: 6px 0 4px; overflow: hidden; }
+.fn-barra i { display: block; height: 100%; border-radius: 99px; background: var(--p-oliva); }
+.fn-contato .fn-barra i { background: var(--p-ouro); }
+.fn-contato .fn-nome { color: var(--p-ouro-esc); }
+.fn-meta { font-size: .8rem; color: var(--p-suave); }
+.fn-tabela { display: grid; gap: 2px; }
+.fn-th, .fn-tr { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr); gap: 10px; align-items: baseline; padding: 9px 2px; border-bottom: 1px solid var(--p-borda); }
+.fn-th { font-size: .78rem; color: var(--p-suave); text-transform: uppercase; letter-spacing: .04em; }
+.fn-tr:last-child { border-bottom: 0; }
+.fn-tr small { color: var(--p-suave); margin-left: 3px; }
+.fn-resto { margin: 10px 0 0; font-size: .86rem; color: var(--p-suave); }
+.fn-recentes { list-style: none; margin: 0; padding: 0; }
+.fn-recentes li { padding: 11px 0; border-bottom: 1px solid var(--p-borda); }
+.fn-recentes li:last-child { border-bottom: 0; padding-bottom: 0; }
+.fn-r-topo { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-bottom: 3px; }
+.fn-r-corpo { font-size: .9rem; color: var(--p-suave); }
+.fn-r-corpo strong { color: var(--p-texto); }
+.funil-nota { font-size: .82rem; color: var(--p-suave); margin: 4px 2px 20px; line-height: 1.55; }
+@media (max-width: 560px) {
+  .fn-th, .fn-tr { grid-template-columns: minmax(0, 1.25fr) minmax(0, .95fr) minmax(0, 1fr) minmax(0, 1fr); gap: 6px; font-size: .85rem; }
+  .fn-th { font-size: .7rem; letter-spacing: 0; text-transform: none; }
+  .fn-tr small { display: block; margin-left: 0; }
+  .funil-topo { justify-content: space-between; }
+}

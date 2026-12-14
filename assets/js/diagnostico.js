@@ -39,7 +39,7 @@
     if (estado.sim) return;
     try {
       if (estado.vista === 'intro' || estado.vista === 'relatorio') return;
-      localStorage.setItem(CHAVE, JSON.stringify({ r: estado.r, vista: estado.vista, q: estado.q, ts: Date.now() }));
+      localStorage.setItem(CHAVE, JSON.stringify({ r: estado.r, vista: estado.vista, q: estado.q, sid: estado.sid, ts: Date.now() }));
     } catch (e) { /* sem armazenamento: segue sem retomada */ }
   }
   function lerSalvo() {
@@ -51,6 +51,31 @@
   }
   function limparSalvo() { try { localStorage.removeItem(CHAVE); } catch (e) { /* ok */ } }
 
+  /* ------------------------------------------------------------------ progresso anônimo (quem começou e não terminou, e onde parou)
+     A cada tela do percurso o navegador avisa a CM (POST /api/diagnostico/progresso): um código aleatório da visita, o caminho, o segmento,
+     a tela, quantas perguntas foram respondidas e se o aparelho é celular. Nunca vão nome, e-mail, telefone nem o valor das respostas.
+     Não vale para o exemplo (simulação) nem pode quebrar nada: qualquer falha é ignorada. */
+  function novoSid() {
+    var h = '';
+    try { var b = new Uint8Array(12); (window.crypto || window.msCrypto).getRandomValues(b); for (var i = 0; i < b.length; i++) h += ('0' + b[i].toString(16)).slice(-2); }
+    catch (e) { for (var j = 0; j < 24; j++) h += Math.floor(Math.random() * 16).toString(16); }
+    return h;
+  }
+  function registrarProgresso() {
+    if (estado.sim || !estado.sid || estado.vista === 'intro') return;
+    try {
+      var s = seq(), feitas = 0, i;
+      for (i = 0; i < s.length; i++) if (D.respondida(s[i], estado.r)) feitas++;
+      var corpo = JSON.stringify({
+        sid: estado.sid, caminho: estado.r.modo || 'rapido', segmento: estado.r.segmento || '', vista: estado.vista, q: estado.q || '',
+        etapa: etapaAtual(), respondidas: feitas, total: s.length, disp: window.matchMedia && window.matchMedia('(max-width: 720px)').matches ? 'm' : 'd'
+      });
+      var url = '/api/diagnostico/progresso';
+      if (navigator.sendBeacon && navigator.sendBeacon(url, new Blob([corpo], { type: 'text/plain;charset=UTF-8' }))) return;
+      fetch(url, { method: 'POST', body: corpo, keepalive: true, headers: { 'Content-Type': 'text/plain;charset=UTF-8' } }).catch(function () { /* ok */ });
+    } catch (e) { /* medir nunca pode atrapalhar o percurso */ }
+  }
+
   /* ------------------------------------------------------------------ navegação */
   function seq() { return D.sequencia(estado.r); }
   function qAtual() { return D.pergunta(estado.q); }
@@ -60,6 +85,7 @@
     estado.vista = vista; estado.q = qid || null;
     desenhar();
     guardar();
+    registrarProgresso();
     if (empurrar !== false) { try { history.pushState({ dg: 1 }, ''); } catch (e) { /* ok */ } }
   }
   function aposUltima() { if (estado.sim) mostrarRelatorio(); else ir('contato'); }
@@ -94,7 +120,7 @@
     ir(alvo[0], alvo[1], false);
   }
 
-  function comecar(modo) { var m = modoValido(modo); if (window.cmTrack) window.cmTrack('diagnostico_iniciado', { caminho: m }); estado = { r: { modo: m }, vista: 'q', q: 'segmento', sim: false, resultado: null, enviado: false, falhaEnvio: false, imp: null, pularRespondidas: false }; limparSalvo(); ir('q', 'segmento'); }
+  function comecar(modo) { var m = modoValido(modo); if (window.cmTrack) window.cmTrack('diagnostico_iniciado', { caminho: m }); estado = { sid: novoSid(), r: { modo: m }, vista: 'q', q: 'segmento', sim: false, resultado: null, enviado: false, falhaEnvio: false, imp: null, pularRespondidas: false }; limparSalvo(); ir('q', 'segmento'); }
   function iniciarSimulacao(modo) {
     estado = { r: JSON.parse(JSON.stringify(modo === 'preciso' ? D.EXEMPLO_PRECISO : D.EXEMPLO)), vista: 'perfil', q: null, sim: true, resultado: null, enviado: false, falhaEnvio: false };
     ir('perfil');
@@ -107,7 +133,7 @@
   }
   function retomar() {
     var s = lerSalvo(); if (!s) return comecar();
-    estado = { r: s.r, vista: s.vista, q: s.q, sim: false, resultado: null, enviado: false, falhaEnvio: false };
+    estado = { sid: s.sid || novoSid(), r: s.r, vista: s.vista, q: s.q, sim: false, resultado: null, enviado: false, falhaEnvio: false };
     var q = estado.vista === 'q' ? D.pergunta(estado.q) : null;
     if (estado.vista === 'q' && (!q || seq().indexOf(q) === -1)) {
       var primeira = seq().filter(function (x) { return !D.respondida(x, estado.r); })[0];

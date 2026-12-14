@@ -490,7 +490,7 @@
     infoprodutos: { titulo: 'Infoprodutos', recarregar: () => recarregarInfoprodutos() },
     conteudos: { titulo: 'Conteúdos', recarregar: () => carregarConteudos() },
     contatos: { titulo: 'Contatos', recarregar: () => carregarContatos() },
-    diagnosticos: { titulo: 'Diagnósticos', recarregar: () => carregarDiagnosticos() },
+    diagnosticos: { titulo: 'Diagnósticos', recarregar: () => { carregarDiagnosticos(); document.dispatchEvent(new CustomEvent('cm:recarregar', { detail: 'diagnosticos' })); } },
     clientes: { titulo: 'Clientes', recarregar: () => carregarClientes() },
     usuarios: { titulo: 'Usuários', recarregar: () => carregarUsuarios() },
     consultorio: { titulo: 'Portal CLINCM', recarregar: () => document.dispatchEvent(new CustomEvent('cm:recarregar', { detail: 'consultorio' })) },

@@ -16,7 +16,7 @@ cmAbrir([
 <article class="art">
   <header class="art-topo container">
     <h1>Política de Privacidade</h1>
-    <p class="art-resumo">Como a CM Soluções Financeiras cuida dos seus dados quando você usa este site. Última atualização: 7 de dezembro de 2026.</p>
+    <p class="art-resumo">Como a CM Soluções Financeiras cuida dos seus dados quando você usa este site. Última atualização: 14 de dezembro de 2026.</p>
   </header>
 
   <div class="art-body">
@@ -29,9 +29,10 @@ cmAbrir([
 
     <h3>CM Diagnóstico</h3>
     <p>No CM Diagnóstico, guardamos as suas respostas, o resultado calculado e os dados de contato que você informar (nome, e-mail, WhatsApp e empresa). Usamos para montar o seu relatório, enviá-lo por e-mail em PDF e entrar em contato, se você concordou com isso. Se você importar um extrato bancário no modo preciso, o arquivo é lido apenas no seu navegador: ele não é enviado para os nossos servidores, só os totais usados na análise.</p>
+    <p>Enquanto você responde, o site também registra, de forma anônima, até que tela do percurso você chegou (por exemplo, a pergunta em que parou), o caminho escolhido (rápido, intermediário ou completo), o segmento, quantas perguntas foram respondidas e se o aparelho é celular ou computador, junto com um código aleatório da visita. Isso nos ajuda a entender onde as pessoas encontram dificuldade e a melhorar o diagnóstico. <strong>Não</strong> são registrados nome, e-mail, telefone, valores nem o conteúdo das respostas, e esse código não é associado ao seu nome nem ao seu contato. Esses registros são apagados depois de 180 dias.</p>
 
     <h3>Segurança do formulário</h3>
-    <p>Para evitar abusos (envios automáticos em massa), guardamos apenas um resumo irreversível do seu endereço de IP, usado para limitar a quantidade de envios por hora. Não guardamos o IP em si.</p>
+    <p>Para evitar abusos (envios automáticos em massa), guardamos apenas um resumo irreversível do seu endereço de IP, usado para limitar a quantidade de envios por hora. Não guardamos o IP em si. No registro anônimo de andamento do CM Diagnóstico, esse resumo muda todos os dias e serve só para limitar abusos.</p>
 
     <h3>Cookies e medição de anúncios</h3>
     <p>Quando você aceita o aviso de cookies, o site passa a usar ferramentas de medição de terceiros: <strong>Google Analytics</strong> e <strong>Google Ads</strong> (Google) e o <strong>Meta Pixel</strong> (Meta, dona do Instagram e do Facebook). Elas ajudam a entender como o site é usado, medir o resultado dos anúncios e mostrar anúncios da CM a quem já visitou o site. Se você recusar, essas ferramentas não são carregadas e o site funciona do mesmo jeito. Você pode mudar de ideia a qualquer momento pelo link <em>Preferências de cookies</em>, no rodapé. Também guardamos, no seu navegador e só durante a visita, a identificação da campanha de origem, para associá-la a um eventual contato.</p>
