@@ -7,4 +7,5 @@
  */
 return [
   ['marcador' => 'revisao:post-como-sair-do-vermelho-r2', 'seed' => 'post-como-sair-do-vermelho'],
+  ['marcador' => 'revisao:post-contas-a-pagar-e-a-receber-publicar', 'seed' => 'post-contas-a-pagar-e-a-receber'], // rascunho aprovado: publica
 ];

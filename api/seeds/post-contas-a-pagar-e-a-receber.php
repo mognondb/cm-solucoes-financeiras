@@ -1,7 +1,9 @@
 <?php
 /**
  * Semente (uma única vez): cria o post "Contas a pagar e contas a receber: como organizar para o caixa não apertar".
- * Entra como RASCUNHO: não aparece no site até alguém clicar em Publicar (ou agendar) em /admin → Conteúdos.
+ * Entrou primeiro como RASCUNHO para revisão; depois foi aprovado e api/seeds/revisoes.php manda publicá-lo (uma vez, e só se ninguém tiver
+ * editado o rascunho no painel; se alguém editou, ele fica como está e a publicação é feita no painel: /admin → Conteúdos → Publicar).
+ * Em instalações novas ele já nasce publicado, com a data abaixo.
  * Tom igual ao dos outros posts da CM: educativo, sem promessa de resultado e sem "fórmula mágica"; os exemplos são fictícios.
  * O Portal CLINCM não é citado de propósito (ainda não é público). Contas conferidas:
  *   saldo semanal: 8.000 + 5.000 − 11.000 = 2.000; + 4.000 − 3.500 = 2.500; + 3.000 − 7.000 = −1.500; + 14.000 − 4.000 = 8.500
@@ -22,7 +24,8 @@ return [
  "categoria": "Gestão",
  "tags": "contas a pagar, contas a receber, fluxo de caixa, capital de giro, inadimplência, cobrança, prazo de recebimento, conciliação bancária, gestão financeira, pequenas empresas",
  "autor": "CM Soluções Financeiras",
- "status": "rascunho",
+ "status": "publicado",
+ "publicadoEm": "2026-12-14T12:46:09-03:00",
  "blocos": [
   {
    "t": "texto",
