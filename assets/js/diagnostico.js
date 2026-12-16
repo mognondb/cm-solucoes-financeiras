@@ -39,7 +39,7 @@
     if (estado.sim) return;
     try {
       if (estado.vista === 'intro' || estado.vista === 'relatorio') return;
-      localStorage.setItem(CHAVE, JSON.stringify({ r: estado.r, vista: estado.vista, q: estado.q, sid: estado.sid, ts: Date.now() }));
+      localStorage.setItem(CHAVE, JSON.stringify({ r: estado.r, vista: estado.vista, q: estado.q, sid: estado.sid, empresa: estado.empresa || '', aceite: !!estado.aceiteEmpresa, ts: Date.now() }));
     } catch (e) { /* sem armazenamento: segue sem retomada */ }
   }
   function lerSalvo() {
@@ -53,7 +53,7 @@
 
   /* ------------------------------------------------------------------ progresso anônimo (quem começou e não terminou, e onde parou)
      A cada tela do percurso o navegador avisa a CM (POST /api/diagnostico/progresso): um código aleatório da visita, o caminho, o segmento,
-     a tela, quantas perguntas foram respondidas e se o aparelho é celular. Nunca vão nome, e-mail, telefone nem o valor das respostas.
+     a tela, quantas perguntas foram respondidas e se o aparelho é celular. O nome da empresa vai junto SÓ se a pessoa deu o aceite na tela inicial; nunca vão e-mail, telefone nem o valor das respostas.
      Não vale para o exemplo (simulação) nem pode quebrar nada: qualquer falha é ignorada. */
   function novoSid() {
     var h = '';
@@ -66,10 +66,12 @@
     try {
       var s = seq(), feitas = 0, i;
       for (i = 0; i < s.length; i++) if (D.respondida(s[i], estado.r)) feitas++;
-      var corpo = JSON.stringify({
+      var dados = {
         sid: estado.sid, caminho: estado.r.modo || 'rapido', segmento: estado.r.segmento || '', vista: estado.vista, q: estado.q || '',
         etapa: etapaAtual(), respondidas: feitas, total: s.length, disp: window.matchMedia && window.matchMedia('(max-width: 720px)').matches ? 'm' : 'd'
-      });
+      };
+      if (estado.empresa && estado.aceiteEmpresa) { dados.empresa = estado.empresa; dados.aceite = 1; }   // o nome da empresa só vai com o aceite da pessoa
+      var corpo = JSON.stringify(dados);
       var url = '/api/diagnostico/progresso';
       if (navigator.sendBeacon && navigator.sendBeacon(url, new Blob([corpo], { type: 'text/plain;charset=UTF-8' }))) return;
       fetch(url, { method: 'POST', body: corpo, keepalive: true, headers: { 'Content-Type': 'text/plain;charset=UTF-8' } }).catch(function () { /* ok */ });
@@ -108,10 +110,11 @@
     var s = seq(), v = estado.vista, alvo;
     if (v === 'q') {
       var atual = qAtual(), i = indice(atual);
-      if (i <= 0) alvo = ['intro'];
+      if (i <= 0) alvo = [estado.sim ? 'intro' : 'empresa'];
       else if (s[i - 1].etapa === 1 && atual.etapa > 1) alvo = ['perfil']; // da primeira pergunta da etapa 2 volta ao resumo do perfil
       else alvo = ['q', s[i - 1].id];
     }
+    else if (v === 'empresa') alvo = ['intro'];
     else if (v === 'importar') alvo = ['perfil'];
     else if (v === 'importado') alvo = ['importar'];
     else if (v === 'perfil') alvo = ['q', s.filter(function (q) { return q.etapa === 1; }).pop().id];
@@ -120,7 +123,7 @@
     ir(alvo[0], alvo[1], false);
   }
 
-  function comecar(modo) { var m = modoValido(modo); if (window.cmTrack) window.cmTrack('diagnostico_iniciado', { caminho: m }); estado = { sid: novoSid(), r: { modo: m }, vista: 'q', q: 'segmento', sim: false, resultado: null, enviado: false, falhaEnvio: false, imp: null, pularRespondidas: false }; limparSalvo(); ir('q', 'segmento'); }
+  function comecar(modo) { var m = modoValido(modo); if (window.cmTrack) window.cmTrack('diagnostico_iniciado', { caminho: m }); estado = { sid: novoSid(), empresa: '', aceiteEmpresa: false, r: { modo: m }, vista: 'empresa', q: null, sim: false, resultado: null, enviado: false, falhaEnvio: false, imp: null, pularRespondidas: false }; limparSalvo(); ir('empresa'); }
   function iniciarSimulacao(modo) {
     estado = { r: JSON.parse(JSON.stringify(modo === 'preciso' ? D.EXEMPLO_PRECISO : D.EXEMPLO)), vista: 'perfil', q: null, sim: true, resultado: null, enviado: false, falhaEnvio: false };
     ir('perfil');
@@ -133,12 +136,13 @@
   }
   function retomar() {
     var s = lerSalvo(); if (!s) return comecar();
-    estado = { sid: s.sid || novoSid(), r: s.r, vista: s.vista, q: s.q, sim: false, resultado: null, enviado: false, falhaEnvio: false };
+    estado = { sid: s.sid || novoSid(), empresa: s.empresa || '', aceiteEmpresa: !!s.aceite, r: s.r, vista: s.vista, q: s.q, sim: false, resultado: null, enviado: false, falhaEnvio: false };
     var q = estado.vista === 'q' ? D.pergunta(estado.q) : null;
     if (estado.vista === 'q' && (!q || seq().indexOf(q) === -1)) {
       var primeira = seq().filter(function (x) { return !D.respondida(x, estado.r); })[0];
       estado.q = primeira ? primeira.id : 'segmento';
     }
+    if (!estado.empresa) { estado.apos = { vista: estado.vista, q: estado.q }; return ir('empresa'); }   // rascunho de antes da tela da empresa: pede o nome e volta ao ponto em que parou
     ir(estado.vista, estado.q);
   }
   function mostrarRelatorio() {
@@ -148,6 +152,7 @@
 
   /* ------------------------------------------------------------------ peças de HTML */
   function etapaAtual() {
+    if (estado.vista === 'empresa') return 1;
     if (estado.vista === 'contato' || estado.vista === 'relatorio') return 6;
     if (estado.vista === 'perfil' || estado.vista === 'importar' || estado.vista === 'importado') return 2;
     var q = qAtual(); return q ? q.etapa : 1;
@@ -264,6 +269,32 @@
       + '<div class="dg-acoes"><button type="button" class="btn btn-ghost" data-acao="voltar">Voltar</button><button type="button" class="btn btn-primary" data-acao="continuar-perfil">Continuar</button></div></section>';
   }
 
+  /* tela inicial do percurso: nome da empresa (obrigatório) e aceite para a CM guardar o nome e o andamento mesmo sem concluir */
+  function telaEmpresa() {
+    return topo(1)
+      + '<section class="dg-contato"><p class="dg-eyebrow">Antes de começar</p><h2 id="dg-foco" tabindex="-1">Conte qual é o seu negócio</h2>'
+      + '<p class="dg-ajuda">O nome da empresa personaliza o seu relatório. O CM Diagnóstico é para empresas e profissionais <strong>maiores de 18 anos</strong>.</p>'
+      + '<form id="dg-form-empresa" novalidate>'
+      + '<div class="dg-campo"><label for="dg-empresa-nome">Nome da empresa *</label><input id="dg-empresa-nome" name="empresa" type="text" autocomplete="organization" required maxlength="120" placeholder="Ex.: Studio Maria Pilates" value="' + esc(estado.empresa) + '">'
+      + '<p class="dg-ajuda" style="margin:6px 0 0;font-size:.9rem">Se você é autônomo(a), escreva o seu nome ou a sua atividade.</p></div>'
+      + '<label class="dg-consent"><input type="checkbox" name="aceite"' + (estado.aceiteEmpresa ? ' checked' : '') + ' required><span>Concordo que a CM Soluções Financeiras guarde o nome da empresa e o andamento do meu diagnóstico, mesmo que eu não chegue ao fim. <a href="/privacidade/" target="_blank" rel="noopener">Política de privacidade</a>.</span></label>'
+      + '<p class="dg-erro" id="dg-erro" role="alert" hidden></p>'
+      + '<div class="dg-acoes"><button type="button" class="btn btn-ghost" data-acao="voltar">Voltar</button>'
+      + '<button type="submit" class="btn btn-primary">Continuar</button></div>'
+      + '</form></section>';
+  }
+  function enviarEmpresa(form) {
+    var nome = String(new FormData(form).get('empresa') || '').replace(/\s+/g, ' ').trim();
+    var erro = document.getElementById('dg-erro'); erro.hidden = true;
+    function falha(m, campo) { erro.textContent = m; erro.hidden = false; var el = form.querySelector('[name="' + campo + '"]'); if (el) el.focus(); }
+    if (nome.length < 2) return falha('Informe o nome da sua empresa.', 'empresa');
+    if (!form.querySelector('[name="aceite"]').checked) return falha('Para continuar, é preciso concordar com o registro do nome da empresa e do andamento.', 'aceite');
+    estado.empresa = nome.slice(0, 120); estado.aceiteEmpresa = true;
+    estado.contato = estado.contato || {}; if (!estado.contato.empresa) estado.contato.empresa = estado.empresa;   // já vem preenchido no formulário final
+    var destino = estado.apos || { vista: 'q', q: 'segmento' }; estado.apos = null;
+    ir(destino.vista, destino.q);
+  }
+
   function telaContato() {
     var c = estado.contato || {};
     return topo(6)
@@ -273,7 +304,7 @@
       + '<div class="dg-campo"><label for="dg-nome">Nome *</label><input id="dg-nome" name="nome" type="text" autocomplete="name" required maxlength="120" value="' + esc(c.nome) + '"></div>'
       + '<div class="dg-campo"><label for="dg-email">E-mail *</label><input id="dg-email" name="email" type="email" autocomplete="email" required maxlength="160" value="' + esc(c.email) + '"></div>'
       + '<div class="dg-campo"><label for="dg-tel">WhatsApp *</label><input id="dg-tel" name="telefone" type="tel" autocomplete="tel" inputmode="tel" required maxlength="40" placeholder="(00) 00000-0000" value="' + esc(c.telefone) + '"></div>'
-      + '<div class="dg-campo"><label for="dg-empresa">Empresa</label><input id="dg-empresa" name="empresa" type="text" autocomplete="organization" maxlength="120" value="' + esc(c.empresa) + '"></div>'
+      + '<div class="dg-campo"><label for="dg-empresa">Empresa</label><input id="dg-empresa" name="empresa" type="text" autocomplete="organization" maxlength="120" value="' + esc(c.empresa || estado.empresa) + '"></div>'
       + '<div class="dg-armadilha" aria-hidden="true"><label>Não preencha<input name="website" type="text" tabindex="-1" autocomplete="off"></label></div>'
       + '<label class="dg-consent"><input type="checkbox" name="consentimento" required><span>Concordo em ser contatado(a) pela CM Soluções Financeiras e autorizo o uso dos meus dados e das minhas respostas para essa finalidade.</span></label>'
       + '<p class="dg-erro" id="dg-erro" role="alert" hidden></p>'
@@ -516,6 +547,7 @@
     var v = estado.vista, h;
     raiz.setAttribute('data-vista', v);
     if (v === 'intro') h = telaIntro();
+    else if (v === 'empresa') h = telaEmpresa();
     else if (v === 'perfil') h = telaPerfil();
     else if (v === 'importar') h = telaImportar();
     else if (v === 'importado') h = telaImportado();
@@ -670,7 +702,10 @@
   raiz.addEventListener('dragover', function (e) { var z = e.target.closest && e.target.closest('.dg-drop'); if (z) { e.preventDefault(); z.classList.add('dg-drop-sobre'); } });
   raiz.addEventListener('dragleave', function (e) { var z = e.target.closest && e.target.closest('.dg-drop'); if (z) z.classList.remove('dg-drop-sobre'); });
   raiz.addEventListener('drop', function (e) { var z = e.target.closest && e.target.closest('.dg-drop'); if (z) { e.preventDefault(); z.classList.remove('dg-drop-sobre'); lerArquivos(e.dataTransfer && e.dataTransfer.files); } });
-  raiz.addEventListener('submit', function (e) { if (e.target.id === 'dg-form') { e.preventDefault(); submeter(e.target); } });
+  raiz.addEventListener('submit', function (e) {
+    if (e.target.id === 'dg-form') { e.preventDefault(); submeter(e.target); }
+    else if (e.target.id === 'dg-form-empresa') { e.preventDefault(); enviarEmpresa(e.target); }
+  });
   raiz.addEventListener('click', function (e) {
     var b = e.target.closest('[data-acao]');
     if (b) return acao(b.getAttribute('data-acao'), b.getAttribute('data-modo'));

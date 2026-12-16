@@ -741,8 +741,9 @@ if ($path === '/api/diagnosticos') {
 
 // ---------- CM Diagnóstico: progresso ANÔNIMO (quem começou e não terminou, e onde parou) ----------
 // O navegador avisa a cada tela do percurso; guardamos só: um identificador aleatório da visita, o caminho escolhido (rápida,
-// intermediária, completa), o segmento, a última tela vista, quantas perguntas foram respondidas e o tipo de aparelho. NUNCA nome,
-// e-mail, telefone nem o valor das respostas. O IP não é guardado: só um hash que muda todo dia, usado para limitar abusos.
+// intermediária, completa), o segmento, a última tela vista, quantas perguntas foram respondidas e o tipo de aparelho.
+// O NOME DA EMPRESA (tela inicial do diagnóstico) só é guardado se a pessoa deu o aceite ("aceite": 1); sem o aceite ele é descartado.
+// NUNCA e-mail, telefone nem o valor das respostas. O IP não é guardado: só um hash que muda todo dia, usado para limitar abusos.
 // "Concluiu" = chegou ao relatório. "Não terminou" = não chegou ao relatório e está parado há mais de DIAG_PROG_PARADO_MIN minutos.
 const DIAG_PROG_NOVAS_POR_IP_HORA = 30;      // visitas novas por pessoa (IP) em 1 hora
 const DIAG_PROG_NOVAS_NO_SITE_HORA = 600;    // visitas novas no site todo em 1 hora (proteção contra despejo em massa)
@@ -765,6 +766,8 @@ function garantirTabelaProgressoDiagnostico(PDO $db): void {
     eventos SMALLINT NOT NULL DEFAULT 0,
     concluido TINYINT(1) NOT NULL DEFAULT 0,
     concluido_em VARCHAR(40) NULL,
+    empresa VARCHAR(120) NOT NULL DEFAULT \'\',
+    empresa_aceite TINYINT(1) NOT NULL DEFAULT 0,
     ip_hash CHAR(16) NOT NULL DEFAULT \'\',
     criado_em VARCHAR(40) NOT NULL,
     atualizado_em VARCHAR(40) NOT NULL,
@@ -772,6 +775,10 @@ function garantirTabelaProgressoDiagnostico(PDO $db): void {
     INDEX idx_dp_atual (atualizado_em),
     INDEX idx_dp_ip (ip_hash, criado_em)
   ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4');
+  // tabela criada antes do campo "nome da empresa": acrescenta as colunas
+  $tem = array_map('strtolower', $db->query("SELECT COLUMN_NAME FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'diagnostico_progresso'")->fetchAll(PDO::FETCH_COLUMN));
+  if (!in_array('empresa', $tem, true)) $db->exec("ALTER TABLE diagnostico_progresso ADD COLUMN empresa VARCHAR(120) NOT NULL DEFAULT '' AFTER concluido_em");
+  if (!in_array('empresa_aceite', $tem, true)) $db->exec("ALTER TABLE diagnostico_progresso ADD COLUMN empresa_aceite TINYINT(1) NOT NULL DEFAULT 0 AFTER empresa");
   $feito = true;
 }
 
@@ -785,7 +792,7 @@ if ($path === '/api/diagnostico/progresso') {
   $segmento = (string)($d['segmento'] ?? '');
   if (!preg_match('/^[a-f0-9]{16,32}$/', $sid)) jsonResponse(['message' => 'Identificador inválido'], 400);
   if (!in_array($caminho, ['rapido', 'intermediario', 'preciso'], true)) jsonResponse(['message' => 'Caminho inválido'], 400);
-  if (!in_array($vista, ['q', 'perfil', 'importar', 'importado', 'contato', 'relatorio'], true)) jsonResponse(['message' => 'Tela inválida'], 400);
+  if (!in_array($vista, ['empresa', 'q', 'perfil', 'importar', 'importado', 'contato', 'relatorio'], true)) jsonResponse(['message' => 'Tela inválida'], 400);
   if ($vista === 'q' && !preg_match('/^[a-z0-9_]{1,40}$/', $q)) jsonResponse(['message' => 'Pergunta inválida'], 400);
   if (!in_array($segmento, ['', 'alimentacao', 'saude', 'estetica', 'comercio', 'servicos', 'outro'], true)) $segmento = 'outro';
   $passo = $vista === 'q' ? 'q:' . $q : $vista;
@@ -794,6 +801,10 @@ if ($path === '/api/diagnostico/progresso') {
   $total = max(0, min(300, (int)($d['total'] ?? 0)));
   $disp = ($d['disp'] ?? '') === 'm' ? 'm' : (($d['disp'] ?? '') === 'd' ? 'd' : '');
   $concluido = $vista === 'relatorio' ? 1 : 0;
+  // nome da empresa: só com o aceite da pessoa; sem aceite (ou vazio) é descartado. Sem caracteres de controle, espaços repetidos e no máximo 120 letras.
+  $aceite = !empty($d['aceite']) ? 1 : 0;
+  $empresa = $aceite ? mb_substr(trim((string)preg_replace('/\s+/u', ' ', preg_replace('/[\x00-\x1F\x7F]+/u', ' ', (string)($d['empresa'] ?? '')))), 0, 120) : '';
+  if ($empresa === '') $aceite = 0;
 
   garantirTabelaProgressoDiagnostico($db);
   $agora = nowIso();
@@ -803,9 +814,11 @@ if ($path === '/api/diagnostico/progresso') {
   if ($lin) {
     if ((int)$lin['eventos'] >= DIAG_PROG_MAX_EVENTOS) jsonResponse(['ok' => true]);
     // concluido_em vem antes de concluido: o MySQL avalia o SET da esquerda para a direita
+    // o nome só é trocado quando vem um novo com aceite; um aviso sem nome (ou sem aceite) nunca apaga o que já foi guardado com aceite
     $db->prepare('UPDATE diagnostico_progresso SET caminho = ?, segmento = ?, passo = ?, etapa = ?, respondidas = ?, total = ?, disp = ?, eventos = eventos + 1,
+        empresa = IF(? = 1, ?, empresa), empresa_aceite = GREATEST(empresa_aceite, ?),
         concluido_em = IF(concluido = 0 AND ? = 1, ?, concluido_em), concluido = GREATEST(concluido, ?), atualizado_em = ? WHERE sid = ?')
-       ->execute([$caminho, $segmento, $passo, $etapa, $respondidas, $total, $disp, $concluido, $agora, $concluido, $agora, $sid]);
+       ->execute([$caminho, $segmento, $passo, $etapa, $respondidas, $total, $disp, $aceite, $empresa, $aceite, $concluido, $agora, $concluido, $agora, $sid]);
   } else {
     $ip = trim(explode(',', (string)($_SERVER['HTTP_X_FORWARDED_FOR'] ?? $_SERVER['REMOTE_ADDR'] ?? ''))[0]);
     $ipHash = substr(hash('sha256', $ip . '|cm-funil|' . gmdate('Y-m-d')), 0, 16); // muda todo dia: não serve para acompanhar a pessoa
@@ -816,9 +829,9 @@ if ($path === '/api/diagnostico/progresso') {
     $stmt = $db->prepare('SELECT COUNT(*) FROM diagnostico_progresso WHERE criado_em >= ?');
     $stmt->execute([$desde]);
     if ((int)$stmt->fetchColumn() >= DIAG_PROG_NOVAS_NO_SITE_HORA) jsonResponse(['ok' => true]);
-    $db->prepare('INSERT IGNORE INTO diagnostico_progresso (sid, caminho, segmento, passo, etapa, respondidas, total, disp, eventos, concluido, concluido_em, ip_hash, criado_em, atualizado_em)
-        VALUES (?,?,?,?,?,?,?,?,1,?,?,?,?,?)')
-       ->execute([$sid, $caminho, $segmento, $passo, $etapa, $respondidas, $total, $disp, $concluido, $concluido ? $agora : null, $ipHash, $agora, $agora]);
+    $db->prepare('INSERT IGNORE INTO diagnostico_progresso (sid, caminho, segmento, passo, etapa, respondidas, total, disp, eventos, concluido, concluido_em, empresa, empresa_aceite, ip_hash, criado_em, atualizado_em)
+        VALUES (?,?,?,?,?,?,?,?,1,?,?,?,?,?,?,?)')
+       ->execute([$sid, $caminho, $segmento, $passo, $etapa, $respondidas, $total, $disp, $concluido, $concluido ? $agora : null, $empresa, $aceite, $ipHash, $agora, $agora]);
   }
   jsonResponse(['ok' => true]);
 }
@@ -850,11 +863,11 @@ if ($path === '/api/diagnostico/funil') {
   $stmt->execute([$desde, $limite]);
   $passos = array_map(fn($p) => ['passo' => (string)$p['passo'], 'etapa' => (int)$p['etapa'], 'n' => (int)$p['n']], $stmt->fetchAll());
 
-  $stmt = $db->prepare('SELECT sid, caminho, segmento, passo, etapa, respondidas, total, disp, eventos, criado_em, atualizado_em FROM diagnostico_progresso
+  $stmt = $db->prepare('SELECT sid, caminho, segmento, passo, etapa, respondidas, total, disp, eventos, empresa, criado_em, atualizado_em FROM diagnostico_progresso
       WHERE criado_em >= ? AND concluido = 0 AND atualizado_em < ? ORDER BY atualizado_em DESC LIMIT 40');
   $stmt->execute([$desde, $limite]);
   $recentes = array_map(fn($p) => ['ref' => substr((string)$p['sid'], -6), 'caminho' => $p['caminho'], 'segmento' => $p['segmento'], 'passo' => $p['passo'], 'etapa' => (int)$p['etapa'],
-    'respondidas' => (int)$p['respondidas'], 'total' => (int)$p['total'], 'disp' => $p['disp'], 'telas' => (int)$p['eventos'], 'criadoEm' => $p['criado_em'], 'atualizadoEm' => $p['atualizado_em']], $stmt->fetchAll());
+    'respondidas' => (int)$p['respondidas'], 'total' => (int)$p['total'], 'disp' => $p['disp'], 'telas' => (int)$p['eventos'], 'empresa' => (string)$p['empresa'], 'criadoEm' => $p['criado_em'], 'atualizadoEm' => $p['atualizado_em']], $stmt->fetchAll());
 
   jsonResponse(['dias' => $dias, 'paradoMin' => DIAG_PROG_PARADO_MIN, 'resumo' => $resumo, 'caminhos' => $agrupar('caminho'), 'segmentos' => array_values(array_filter($agrupar('segmento'), fn($x) => $x['chave'] !== '')),
     'aparelhos' => array_values(array_filter($agrupar('disp'), fn($x) => $x['chave'] !== '')), 'passos' => $passos, 'recentes' => $recentes]);

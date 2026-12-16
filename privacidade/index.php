@@ -16,7 +16,7 @@ cmAbrir([
 <article class="art">
   <header class="art-topo container">
     <h1>Política de Privacidade</h1>
-    <p class="art-resumo">Como a CM Soluções Financeiras cuida dos seus dados quando você usa este site. Última atualização: 14 de dezembro de 2026.</p>
+    <p class="art-resumo">Como a CM Soluções Financeiras cuida dos seus dados quando você usa este site. Última atualização: 16 de dezembro de 2026.</p>
   </header>
 
   <div class="art-body">
@@ -29,7 +29,7 @@ cmAbrir([
 
     <h3>CM Diagnóstico</h3>
     <p>No CM Diagnóstico, guardamos as suas respostas, o resultado calculado e os dados de contato que você informar (nome, e-mail, WhatsApp e empresa). Usamos para montar o seu relatório, enviá-lo por e-mail em PDF e entrar em contato, se você concordou com isso. Se você importar um extrato bancário no modo preciso, o arquivo é lido apenas no seu navegador: ele não é enviado para os nossos servidores, só os totais usados na análise.</p>
-    <p>Enquanto você responde, o site também registra, de forma anônima, até que tela do percurso você chegou (por exemplo, a pergunta em que parou), o caminho escolhido (rápido, intermediário ou completo), o segmento, quantas perguntas foram respondidas e se o aparelho é celular ou computador, junto com um código aleatório da visita. Isso nos ajuda a entender onde as pessoas encontram dificuldade e a melhorar o diagnóstico. <strong>Não</strong> são registrados nome, e-mail, telefone, valores nem o conteúdo das respostas, e esse código não é associado ao seu nome nem ao seu contato. Esses registros são apagados depois de 180 dias.</p>
+    <p>Enquanto você responde, o site também registra, de forma anônima, até que tela do percurso você chegou (por exemplo, a pergunta em que parou), o caminho escolhido (rápido, intermediário ou completo), o segmento, quantas perguntas foram respondidas e se o aparelho é celular ou computador, junto com um código aleatório da visita. Isso nos ajuda a entender onde as pessoas encontram dificuldade e a melhorar o diagnóstico. Na primeira tela, pedimos o <strong>nome da empresa</strong>. Se você concordar (há uma caixa para marcar), guardamos esse nome junto com o andamento do diagnóstico, <strong>mesmo que você não chegue ao fim</strong>, para entendermos quem teve dificuldade e melhorar o atendimento. <strong>Não</strong> são registrados e-mail, telefone, valores nem o conteúdo das respostas antes de você concluir e enviar os seus dados. Quem não concordar não consegue iniciar o diagnóstico, porque o nome da empresa é necessário para personalizar o relatório. O diagnóstico é destinado a empresas e profissionais maiores de 18 anos. Esses registros são apagados depois de 180 dias.</p>
 
     <h3>Segurança do formulário</h3>
     <p>Para evitar abusos (envios automáticos em massa), guardamos apenas um resumo irreversível do seu endereço de IP, usado para limitar a quantidade de envios por hora. Não guardamos o IP em si. No registro anônimo de andamento do CM Diagnóstico, esse resumo muda todos os dias e serve só para limitar abusos.</p>

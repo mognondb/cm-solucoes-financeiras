@@ -12,6 +12,7 @@
 
   var CAMINHOS = { rapido: 'Rápida', intermediario: 'Intermediária', preciso: 'Completa' };
   var TELAS = {
+    empresa: 'Nome da empresa (primeira tela)',
     perfil: 'Resumo do perfil (fim da etapa 1)',
     importar: 'Importar extrato ou planilha',
     importado: 'Conferir os dados importados',
@@ -105,18 +106,18 @@
     html += '</section>';
 
     // quem parou, do mais recente ao mais antigo
-    html += '<section class="cartao funil-sec" aria-labelledby="fnRecentes"><div class="cartao-topo"><h3 id="fnRecentes">Últimas pessoas que pararam</h3><span class="cartao-nota">anônimo</span></div>';
+    html += '<section class="cartao funil-sec" aria-labelledby="fnRecentes"><div class="cartao-topo"><h3 id="fnRecentes">Últimas pessoas que pararam</h3><span class="cartao-nota">empresa só se informada e autorizada</span></div>';
     if (!d.recentes.length) html += '<p class="funil-vazio">Nenhuma ainda.</p>';
     else html += '<ul class="fn-recentes">' + d.recentes.map(function (p) {
-      return '<li><div class="fn-r-topo"><strong>' + esc(P.quando(p.atualizadoEm)) + '</strong><span class="etq">' + esc(CAMINHOS[p.caminho] || p.caminho) + '</span>'
+      return '<li>' + (p.empresa ? '<div class="fn-r-emp">' + esc(p.empresa) + '</div>' : '') + '<div class="fn-r-topo"><strong>' + esc(P.quando(p.atualizadoEm)) + '</strong><span class="etq">' + esc(CAMINHOS[p.caminho] || p.caminho) + '</span>'
         + (p.segmento ? '<span class="etq">' + esc(rotuloSegmento(p.segmento)) + '</span>' : '') + (p.disp ? '<span class="etq">' + (p.disp === 'm' ? 'Celular' : 'Computador') + '</span>' : '') + '</div>'
         + '<div class="fn-r-corpo">Parou em <strong>' + esc(rotuloPasso(p.passo)) + '</strong>' + (p.total ? ' · respondeu ' + p.respondidas + ' de ' + p.total + ' perguntas' : '') + '</div></li>';
     }).join('') + '</ul>';
     html += '</section>';
 
     html += '<p class="funil-nota">Como ler: “começou” é quem clicou em “Começar”; “chegou ao relatório” é quem viu o resultado; “não terminou” é quem ficou mais de ' + d.paradoMin
-      + ' minutos parado sem ver o relatório (se voltar depois pelo mesmo aparelho, deixa de contar como parada). O diagnóstico só pede nome e contato no final, por isso estas pessoas são anônimas: o painel mostra onde pararam, não quem são. '
-      + 'Nada é registrado do que foi respondido nem de quem respondeu.</p>';
+      + ' minutos parado sem ver o relatório (se voltar depois pelo mesmo aparelho, deixa de contar como parada). O nome da empresa aparece só de quem o informou na primeira tela e concordou em ter o nome e o andamento guardados; '
+      + 'quem não informou fica anônimo. E-mail e WhatsApp só existem de quem concluiu o diagnóstico. Nada é registrado do que foi respondido.</p>';
     bloco.innerHTML = html;
   }
 

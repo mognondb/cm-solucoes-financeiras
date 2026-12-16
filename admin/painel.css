@@ -373,3 +373,5 @@ a.item-corpo:hover .item-titulo-texto, button.item-corpo:hover .item-titulo-text
   .fn-tr small { display: block; margin-left: 0; }
   .funil-topo { justify-content: space-between; }
 }
+
+.fn-r-emp { font-weight: 600; color: var(--p-oliva-esc); margin-bottom: 3px; overflow-wrap: anywhere; }
