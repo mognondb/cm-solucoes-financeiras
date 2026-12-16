@@ -44,10 +44,11 @@ document.querySelectorAll('[data-interesse]:not(.card)').forEach((el) => {
 ativarInteresseCards();
 
 // Escapa texto vindo dos arquivos de dados antes de inserir via innerHTML
+// (também troca as aspas: vários usos são dentro de atributos, como alt="..." e href="...")
 function escapeHtml(str) {
   const div = document.createElement('div');
   div.textContent = str ?? '';
-  return div.innerHTML;
+  return div.innerHTML.replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
 
 // API própria do site (PHP + MySQL na Hostinger, mesma origem). O site busca
@@ -120,6 +121,49 @@ async function carregarUltimoConteudo() {
 }
 
 carregarUltimoConteudo();
+
+// Instagram: capas das últimas publicações (cadastradas na aba "Instagram" do painel). Sem capas, a seção fica escondida.
+// Só mostra imagens do próprio site e links para o Instagram: nenhum script de terceiros é carregado aqui.
+const ICONE_INSTAGRAM = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r=".9" fill="currentColor" stroke="none"/></svg>';
+
+async function carregarInstagram() {
+  const secao = document.getElementById('instagram');
+  const grade = document.getElementById('igGrade');
+  if (!secao || !grade) return;
+  try {
+    const res = await fetch(`${ADMIN_API_URL}/api/instagram?limite=4`, { cache: 'no-store' });
+    if (!res.ok) return;
+    const dados = await res.json();
+    const itens = Array.isArray(dados.itens) ? dados.itens : [];
+    if (!itens.length) return;
+    const perfil = /^https:\/\/(www\.)?instagram\.com\//i.test(dados.perfil || '') ? dados.perfil : 'https://www.instagram.com/cm.financeiro';
+    // montado pela API do DOM (sem HTML em texto): o que vem do servidor nunca é interpretado como código
+    const fragmento = document.createDocumentFragment();
+    itens.forEach((it) => {
+      const link = /^https:\/\/(www\.)?instagram\.com\//i.test(it.link || '') ? it.link : perfil; // sem link próprio, abre o perfil
+      const a = document.createElement('a');
+      a.className = 'ig-item'; a.href = link; a.target = '_blank'; a.rel = 'noopener';
+      a.setAttribute('aria-label', 'Ver publicação no Instagram'); a.dataset.ig = 'publicacao';
+      const img = document.createElement('img');
+      img.src = it.imagem; img.alt = it.alt || 'Publicação da CM no Instagram'; img.width = 720; img.height = 900; img.loading = 'lazy'; img.decoding = 'async';
+      const selo = document.createElement('span');
+      selo.className = 'ig-i'; selo.innerHTML = ICONE_INSTAGRAM; // constante do próprio site
+      a.append(img, selo); fragmento.append(a);
+    });
+    grade.replaceChildren(fragmento);
+    secao.hidden = false;
+  } catch {
+    // sem resposta da API: o site segue sem o mural
+  }
+}
+
+carregarInstagram();
+
+// Medição (só depois do aceite de cookies, via analytics.js): cliques que levam ao Instagram.
+document.addEventListener('click', (e) => {
+  const a = e.target.closest && e.target.closest('a[data-ig]');
+  if (a && window.cmTrack) window.cmTrack('instagram_click', { local: a.dataset.ig });
+});
 
 // Infoprodutos: os cadastrados direto no painel (lista simples) e, logo depois,
 // as páginas de venda criadas no editor de Conteúdos com o tipo "Infoproduto".

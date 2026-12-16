@@ -8,7 +8,7 @@
  * - A escolha fica guardada neste navegador (localStorage "cm_cookies"). Qualquer link com [data-cookies-preferencias]
  *   (no rodapé) reabre o aviso para mudar de ideia.
  * - Eventos (window.cmTrack): 'lead' (formulário de contato enviado), 'whatsapp' (clique em wa.me),
- *   'diagnostico_iniciado' e 'diagnostico_concluido' (CM Diagnóstico).
+ *   'diagnostico_iniciado' e 'diagnostico_concluido' (CM Diagnóstico) e 'instagram_click' (clique que leva ao Instagram; vem de main.js, com o local do clique).
  * - Para conferir sem os códigos: abra qualquer página com ?cm_debug=1 e olhe o console do navegador.
  */
 (function () {

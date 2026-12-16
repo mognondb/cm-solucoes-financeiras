@@ -489,6 +489,7 @@
     visao: { titulo: 'Visão geral', recarregar: () => carregarTudo(true) },
     infoprodutos: { titulo: 'Infoprodutos', recarregar: () => recarregarInfoprodutos() },
     conteudos: { titulo: 'Conteúdos', recarregar: () => carregarConteudos() },
+    instagram: { titulo: 'Instagram', recarregar: () => document.dispatchEvent(new CustomEvent('cm:recarregar', { detail: 'instagram' })) },
     contatos: { titulo: 'Contatos', recarregar: () => carregarContatos() },
     diagnosticos: { titulo: 'Diagnósticos', recarregar: () => { carregarDiagnosticos(); document.dispatchEvent(new CustomEvent('cm:recarregar', { detail: 'diagnosticos' })); } },
     clientes: { titulo: 'Clientes', recarregar: () => carregarClientes() },

@@ -59,7 +59,7 @@ infoprodutos **sem editar código**.
   clientes) e o selo de "novos" aparece no menu e no título da aba do navegador. Listas têm busca e filtros (Novos, situação, tipo), cada linha é clicável e as ações
   secundárias ficam no menu "⋯". Avisos de sucesso/erro aparecem como mensagens no canto (no topo, no celular); exclusões pedem confirmação em janela própria; no
   celular as janelas viram "folhas" que sobem do rodapé; **Infoprodutos** mostra uma barra "Alterações não salvas" (Salvar / Descartar) e avisa antes de perder o que foi
-  digitado. Em **Diagnósticos**, a visão **Quem não terminou** (`admin/funil.js`) mostra o funil anônimo de quem começou e não terminou o CM Diagnóstico, e onde parou. A seção **Chamados** (`admin/chamados.js`) é onde a CM responde aos chamados abertos pelos profissionais no Portal CLINCM (selo no menu = aguardando a CM). As chamadas à API do painel não mudaram. `admin.css` é compartilhado com o editor de publicações, o construtor e o portal do cliente (só tem o login e ajustes de
+  digitado. Em **Diagnósticos**, a visão **Quem não terminou** (`admin/funil.js`) mostra o funil anônimo de quem começou e não terminou o CM Diagnóstico, e onde parou. A aba **Instagram** (`admin/instagram.js`) cadastra as capas do mural da página inicial. A seção **Chamados** (`admin/chamados.js`) é onde a CM responde aos chamados abertos pelos profissionais no Portal CLINCM (selo no menu = aguardando a CM). As chamadas à API do painel não mudaram. `admin.css` é compartilhado com o editor de publicações, o construtor e o portal do cliente (só tem o login e ajustes de
   telas pequenas); o visual do painel fica em `painel.css`, escopado em `body.admin-app`. Ao mudar CSS/JS, suba o `?v=` em `admin/index.html`.
 - Login: **usuário e senha**, só isso — verificados por um servidor próprio
   (Cloudflare Worker, gratuito, sem token de GitHub nem de nada) — veja
@@ -162,6 +162,23 @@ Detalhes técnicos: tabela `posts` (criada sozinha na primeira chamada, sem pass
 `conteudos/` e `infoprodutos/` (PHP, com `.htaccess` para os endereços bonitos); fotos e arquivos
 enviados ficam em `uploads/midia/` no servidor (não vão para o Git). Qualquer pessoa com o endereço
 consegue baixar um arquivo enviado: para produtos pagos, entregue o arquivo pela plataforma de venda.
+
+### Instagram na página inicial (aba "Instagram" do painel)
+
+A página inicial tem uma seção **Instagram** (entre "Conteúdos" e "Painel") com o perfil `@cm.financeiro`, o botão "Seguir" e as **capas das 4 publicações mais
+recentes**. Cada capa é uma imagem guardada no próprio site e abre a publicação no Instagram. **O site não carrega nenhum script do Instagram nem de
+terceiros** (sem cookie novo, sem chave de API, sem mudar a política de privacidade): por isso o mural é cadastrado à mão, em um minuto por post.
+
+- **Cadastrar:** painel → **Instagram** → **Nova publicação**. Envie a capa (o primeiro card do carrossel, proporção 4:5; o navegador reduz para 720 x 900 antes de
+  subir), cole o link da publicação (no Instagram: três pontinhos → "Copiar link") e, se quiser, uma descrição da imagem. Sem link, a capa abre o perfil.
+  Dá para editar e remover. A seção mostra as 4 mais recentes (a lista guarda até 24) e **some sozinha se não houver nenhuma**.
+- **Como funciona:** `api/instagram_routes.php` (tabela `instagram_posts`, criada sozinha; na criação entram as capas de "Como sair do vermelho", "Ponto de equilíbrio" e
+  "Planejamento 2027", em `assets/img/instagram/`, sem link próprio) responde `GET /api/instagram?limite=4` (público) e `GET/PUT/DELETE /api/admin/instagram` (só
+  administrador; o envio da imagem usa `POST /api/admin/upload`). A imagem só pode ser um arquivo do próprio site (`/uploads/midia/...` ou `/assets/img/instagram/...`) e o link só
+  pode ser `https://(www.)instagram.com/...`. A página monta os cartões pela API do DOM (nada do servidor vira HTML). Código: `assets/js/main.js` (`carregarInstagram`),
+  `assets/css/style.css` (`.ig-*`), `admin/instagram.js`.
+- **Medição:** cliques que levam ao Instagram disparam o evento `instagram_click` (com o local: `publicacao`, `perfil`, `todas`, `contato` ou `rodape`), só depois do aceite de cookies.
+- Também ganharam o link/ícone do Instagram a linha "Instagram" da seção de contato (antes era texto sem link) e o rodapé.
 
 ### Aparecer no Google (SEO)
 

@@ -16,7 +16,7 @@ RewriteRule ^(.*)$ index.php [QSA,L]
 </Files>
 
 # Bibliotecas internas do blog e arquivos de semente: só o roteador (index.php) deve carregá-los.
-<FilesMatch "^(blog_(lib|routes)|seed_[a-z_]+)\.php$">
+<FilesMatch "^(blog_(lib|routes)|instagram_routes|seed_[a-z_]+)\.php$">
   Require all denied
 </FilesMatch>
 

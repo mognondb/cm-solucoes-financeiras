@@ -1422,6 +1422,12 @@ if (preg_match('~^/api/(posts?|admin/(posts?|post-preview|upload))$~', $path)) {
   blogRotas($path, $method, $db);
 }
 
+// ---------- mural "Instagram" da página inicial (arquivo próprio, também só carregado quando o endereço é dele) ----------
+if (preg_match('~^/api/(instagram|admin/instagram)$~', $path)) {
+  require_once __DIR__ . '/instagram_routes.php';
+  instagramRotas($path, $method, $db);
+}
+
 jsonResponse(['message' => 'Não encontrado'], 404);
 
 // ---------- helpers de formatação ----------
