@@ -25,3 +25,6 @@ jobs:
             **/.github/**
             **/legacy-jekyll-boilerplate/**
             **/tools/**
+            **/*.md
+            admin/worker.js
+            db/**

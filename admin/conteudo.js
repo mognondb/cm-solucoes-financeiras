@@ -717,6 +717,7 @@
     try {
       const res = await fetch(`${API}/api/login`, { headers: { Authorization: tentativa } });
       if (res.status === 401) throw new Error('Usuário ou senha inválidos.');
+      if (res.status === 429) { const lim = await res.json().catch(() => ({})); throw new Error(lim.message || 'Muitas tentativas. Aguarde alguns minutos e tente de novo.'); }
       if (!res.ok) throw new Error(`Não foi possível falar com o servidor (HTTP ${res.status}).`);
       const dados = await res.json().catch(() => ({}));
       if (dados.papel && dados.papel !== 'admin') throw new Error('Este acesso não tem permissão para editar publicações.');

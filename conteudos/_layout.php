@@ -6,6 +6,8 @@
 declare(strict_types=1);
 require_once __DIR__ . '/../api/db.php';
 require_once __DIR__ . '/../api/blog_lib.php';
+require_once __DIR__ . '/../api/seguranca_http.php';
+cmCabecalhosSeguranca();   // cabeçalhos de segurança de todas as páginas PHP do site (início, blog, diagnóstico, BPO, clínicas, infoprodutos...)
 
 const CM_SITE_NOME = 'CM Soluções Financeiras';
 const CM_WHATS = '554888766576';

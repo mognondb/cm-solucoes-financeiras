@@ -1,0 +1,18 @@
+# Portal do cliente (portal/): relatórios personalizados.
+# Cabeçalhos de segurança das páginas desta pasta. As páginas em PHP recebem os mesmos pelo próprio PHP (api/seguranca_http.php).
+# "append" na CSP: soma-se à regra do servidor (upgrade-insecure-requests) em vez de trocá-la. Sem CSP completa de propósito:
+# o painel e os relatórios usam scripts de terceiros e uma regra rígida precisaria de testes página a página.
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always append Content-Security-Policy "frame-ancestors 'self'; base-uri 'self'; object-src 'none'"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+  Header always set Strict-Transport-Security "max-age=31536000"
+  Header always unset X-Powered-By
+</IfModule>
+
+# Documentação e código interno nunca são servidos.
+<FilesMatch "(\.(md|sql|log)$)|(^worker\.js$)">
+  Require all denied
+</FilesMatch>

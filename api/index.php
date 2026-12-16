@@ -9,8 +9,11 @@
 declare(strict_types=1);
 require __DIR__ . '/db.php';
 require __DIR__ . '/mailer.php';
+require __DIR__ . '/seguranca_http.php';
 
 header('Content-Type: application/json; charset=utf-8');
+cmCabecalhosSeguranca();
+if (!empty($_SERVER['HTTP_AUTHORIZATION']) || !empty($_SERVER['REDIRECT_HTTP_AUTHORIZATION'])) header('Cache-Control: no-store');   // resposta de quem está logado: não vai para cache
 
 function jsonResponse($body, int $status = 200): void {
   http_response_code($status);
@@ -67,16 +70,66 @@ function decodificarBasicAuth(): ?array {
   return ['usuario' => substr($decoded, 0, $idx), 'senha' => substr($decoded, $idx + 1)];
 }
 
-/** Confere usuário/senha contra a tabela "usuarios" e devolve a sessão (papel + escopo) ou null. */
+/* ---------- limite de tentativas de login ----------
+ * Toda requisição com usuário/senha (login e rotas do painel) passa por autenticarSessao(). Cada FALHA é anotada por três chaves (só hashes, nada em texto):
+ * IP + usuário, IP, e usuário (de qualquer IP). Passou do teto na janela de 15 minutos, a resposta é 429, sem nem calcular a senha. Requisições sem credencial
+ * não contam. A chave do usuário protege também contra ataque vindo de muitos IPs; o teto dela é bem maior para o dono não ficar trancado à toa.
+ * Se a tabela falhar, o login segue funcionando (nunca trancar o painel por erro do limitador). */
+const LOGIN_JANELA_SEG = 900;
+const LOGIN_MAX_PAR = 20;        // falhas por IP + usuário
+const LOGIN_MAX_IP = 60;         // falhas por IP, qualquer usuário
+const LOGIN_MAX_USUARIO = 100;   // falhas por usuário, qualquer IP
+
+function chavesDeLogin(string $usuario): array {
+  $ip = cmIpDoCliente(); $u = strtolower(trim($usuario));
+  return ['par' => 'p' . substr(hash('sha256', $ip . '|' . $u . '|cm-login'), 0, 15), 'ip' => 'i' . substr(hash('sha256', $ip . '|cm-login-ip'), 0, 15), 'usuario' => 'u' . substr(hash('sha256', $u . '|cm-login-u'), 0, 15)];
+}
+function garantirTabelaTentativasLogin(PDO $db): void {
+  static $feito = false; if ($feito) return;
+  $db->exec('CREATE TABLE IF NOT EXISTS tentativas_login (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    chave CHAR(16) NOT NULL,
+    criado_em INT UNSIGNED NOT NULL,
+    INDEX idx_tl_chave (chave, criado_em)
+  ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4');
+  $feito = true;
+}
+/** Falhas recentes por chave: ['par' => n, 'ip' => n, 'usuario' => n]. */
+function falhasRecentesDeLogin(PDO $db, array $k): array {
+  $stmt = $db->prepare('SELECT chave, COUNT(*) FROM tentativas_login WHERE chave IN (?,?,?) AND criado_em >= ? GROUP BY chave');
+  $stmt->execute([$k['par'], $k['ip'], $k['usuario'], time() - LOGIN_JANELA_SEG]);
+  $por = $stmt->fetchAll(PDO::FETCH_KEY_PAIR);
+  return ['par' => (int)($por[$k['par']] ?? 0), 'ip' => (int)($por[$k['ip']] ?? 0), 'usuario' => (int)($por[$k['usuario']] ?? 0)];
+}
+function registrarFalhaDeLogin(PDO $db, array $k): void {
+  $t = time();
+  $db->prepare('INSERT INTO tentativas_login (chave, criado_em) VALUES (?,?),(?,?),(?,?)')->execute([$k['par'], $t, $k['ip'], $t, $k['usuario'], $t]);
+  if (random_int(1, 50) === 1) $db->prepare('DELETE FROM tentativas_login WHERE criado_em < ?')->execute([$t - 86400]);   // limpeza ocasional (guarda 1 dia)
+}
+
+/** Confere usuário/senha contra a tabela "usuarios" e devolve a sessão (papel + escopo) ou null. Com tentativas demais, responde 429. */
 function autenticarSessao(): ?array {
   $cred = decodificarBasicAuth();
   if (!$cred) return null;
   $db = cmDb();
+  $k = null; $falhas = null;
+  try {
+    garantirTabelaTentativasLogin($db);
+    $k = chavesDeLogin($cred['usuario']); $falhas = falhasRecentesDeLogin($db, $k);
+    if ($falhas['par'] >= LOGIN_MAX_PAR || $falhas['ip'] >= LOGIN_MAX_IP || $falhas['usuario'] >= LOGIN_MAX_USUARIO) {
+      header('Retry-After: ' . LOGIN_JANELA_SEG);
+      jsonResponse(['message' => 'Muitas tentativas de acesso. Aguarde alguns minutos e tente de novo.'], 429);
+    }
+  } catch (PDOException $e) { $k = null; /* sem limitador: o login continua funcionando */ }
   $stmt = $db->prepare('SELECT * FROM usuarios WHERE username = ? LIMIT 1');
   $stmt->execute([$cred['usuario']]);
   $row = $stmt->fetch();
-  if (!$row || !$row['ativo']) return null;
-  if (hashSenha($cred['senha'], $row['salt_hex']) !== $row['hash_hex']) return null;
+  $ok = $row && $row['ativo'] && hashSenha($cred['senha'], $row['salt_hex']) === $row['hash_hex'];
+  if (!$ok) {
+    if ($k) { try { registrarFalhaDeLogin($db, $k); } catch (PDOException $e) { /* ok */ } }
+    return null;
+  }
+  if ($k && $falhas && $falhas['par'] > 0) { try { $db->prepare('DELETE FROM tentativas_login WHERE chave = ?')->execute([$k['par']]); } catch (PDOException $e) { /* ok */ } }   // acertou: zera as falhas deste IP + usuário
   return [
     'username' => $row['username'],
     'nome' => $row['nome'],
@@ -463,7 +516,7 @@ if ($path === '/api/redefinir-senha') {
   $token = (string)($dados['token'] ?? '');
   $novaSenha = (string)($dados['novaSenha'] ?? '');
   if ($username === '' || $token === '') jsonResponse(['message' => 'Link de redefinição inválido.'], 400);
-  if (strlen($novaSenha) < 6) jsonResponse(['message' => 'A nova senha precisa ter pelo menos 6 caracteres.'], 400);
+  if (mb_strlen($novaSenha) < 10) jsonResponse(['message' => 'A nova senha precisa ter pelo menos 10 caracteres.'], 400);
 
   $stmt = $db->prepare('SELECT * FROM reset_senha WHERE username = ? AND token_hash = ? AND usado_em IS NULL ORDER BY criado_em DESC LIMIT 1');
   $stmt->execute([$username, hash('sha256', $token)]);
@@ -1118,6 +1171,7 @@ if (in_array($path, $rotasProtegidas, true)) {
       if (!$username) jsonResponse(['message' => 'Informe o nome de usuário'], 400);
       $email = trim($dados['email'] ?? '');
       if ($email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL)) jsonResponse(['message' => 'E-mail inválido'], 400);
+      if (!empty($dados['senha']) && mb_strlen((string)$dados['senha']) < 10) jsonResponse(['message' => 'A senha precisa ter pelo menos 10 caracteres.'], 400);
       $papeisValidos = ['admin', 'cliente', 'dashboard'];
       if (!in_array($dados['papel'] ?? null, $papeisValidos, true)) jsonResponse(['message' => 'Papel inválido'], 400);
       if ($dados['papel'] === 'cliente' && empty($dados['clienteId'])) jsonResponse(['message' => 'Informe o cliente para o papel "cliente"'], 400);

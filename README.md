@@ -347,6 +347,30 @@ erro com "tentar enviar de novo"). No exemplo (simulação) só há o download, 
 - **Testar localmente**: `php -S` com um `api/config.php` de teste e, no `php.ini`/linha de comando, `sendmail_path` apontando
   para um script que grave a mensagem em arquivo (a saída de `mail()` fica em um `.eml` com o PDF anexo).
 
+## Segurança (resumo do que está em vigor)
+
+- **Limite de tentativas de login (painel `/admin/` e API `/api/*`)**: depois de 20 erros do mesmo IP com o mesmo
+  usuário, 60 erros do mesmo IP (qualquer usuário) ou 100 erros contra o mesmo usuário (qualquer IP) em 15 minutos,
+  a API responde `429` com `Retry-After: 900`, **sem nem conferir a senha** (então senha certa também é recusada
+  durante o bloqueio). Acertar a senha limpa as falhas daquele IP + usuário. Requisições sem credencial nunca contam.
+  A tabela `tentativas_login` (criada sozinha) guarda só hashes truncados, sem usuário, senha nem IP em texto, e é
+  limpa de tempos em tempos. Se o banco falhar, o limite deixa passar (falha aberta) para não derrubar o painel.
+  O IP considerado é o **último** de `X-Forwarded-For` (o primeiro pode ser forjado por quem ataca). Código em
+  `api/index.php` (`autenticarSessao`) e `api/seguranca_http.php` (`cmIpDoCliente`).
+- **Senhas**: mínimo de **10 caracteres** para usuários do painel e na redefinição por e-mail
+  (o Portal CLINCM continua exigindo 8, com bcrypt e limite próprio).
+- **Cabeçalhos HTTP**: `nosniff`, `X-Frame-Options`, `Content-Security-Policy` (só `frame-ancestors`, `base-uri` e
+  `object-src`, para não quebrar scripts de terceiros), `Referrer-Policy`, `Permissions-Policy` e `HSTS` (1 ano,
+  sem subdomínios); `X-Powered-By` removido. São enviados por `cmCabecalhosSeguranca()` (`api/seguranca_http.php`)
+  na API e nas páginas PHP do blog/infoprodutos/diagnóstico, e por `.htaccess` (`mod_headers`) em `admin/`, `portal/`
+  e `consultorio/`. **Páginas estáticas na raiz (`index.html` etc.) só recebem esses cabeçalhos se o `.htaccess` da
+  raiz do servidor (que não fica no repositório) os definir.**
+- **Arquivos internos não publicados**: o deploy (`.github/workflows/deploy-hostinger.yml`) não envia `*.md`,
+  `admin/worker.js` nem `db/**` ao servidor, e os `.htaccess` de `admin/` e `portal/` negam acesso a `.md`, `.sql`,
+  `.log` e `worker.js` caso apareçam por lá. O repositório no GitHub é público, então estes arquivos continuam
+  legíveis lá; para evitar isso, torne o repositório privado.
+- **Segredos**: `api/config.php` nunca vai para o Git (está no `.gitignore`) e fica só no servidor.
+
 ## Configurações pendentes (precisam dos seus dados reais)
 
 ### Raio-X financeiro para clínicas (`/clinicas/`)

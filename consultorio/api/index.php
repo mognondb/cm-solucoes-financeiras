@@ -34,6 +34,9 @@ header('Cache-Control: no-store');
 header('X-Content-Type-Options: nosniff');
 header('Referrer-Policy: no-referrer');
 header('X-Frame-Options: DENY');
+header('Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()');
+header('Strict-Transport-Security: max-age=31536000');   // só vale em HTTPS; sem includeSubDomains
+header_remove('X-Powered-By');
 
 set_exception_handler(function (Throwable $e) {
   error_log('[consultorio] ' . get_class($e) . ': ' . $e->getMessage() . ' em ' . basename($e->getFile()) . ':' . $e->getLine());
