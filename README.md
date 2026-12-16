@@ -355,8 +355,9 @@ erro com "tentar enviar de novo"). No exemplo (simulação) só há o download, 
   durante o bloqueio). Acertar a senha limpa as falhas daquele IP + usuário. Requisições sem credencial nunca contam.
   A tabela `tentativas_login` (criada sozinha) guarda só hashes truncados, sem usuário, senha nem IP em texto, e é
   limpa de tempos em tempos. Se o banco falhar, o limite deixa passar (falha aberta) para não derrubar o painel.
-  O IP considerado é o **último** de `X-Forwarded-For` (o primeiro pode ser forjado por quem ataca). Código em
-  `api/index.php` (`autenticarSessao`) e `api/seguranca_http.php` (`cmIpDoCliente`).
+  O IP considerado é o **último** de `X-Forwarded-For` (o primeiro pode ser forjado por quem ataca; conferido em produção:
+  o CDN da Hostinger acrescenta o IP real da conexão no fim). Vale também para os limites do formulário de contato e do
+  funil do diagnóstico. Código em `api/index.php` (`autenticarSessao`) e `api/seguranca_http.php` (`cmIpDoCliente`).
 - **Senhas**: mínimo de **10 caracteres** para usuários do painel e na redefinição por e-mail
   (o Portal CLINCM continua exigindo 8, com bcrypt e limite próprio).
 - **Cabeçalhos HTTP**: `nosniff`, `X-Frame-Options`, `Content-Security-Policy` (só `frame-ancestors`, `base-uri` e

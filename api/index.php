@@ -873,7 +873,7 @@ if ($path === '/api/diagnostico/progresso') {
         concluido_em = IF(concluido = 0 AND ? = 1, ?, concluido_em), concluido = GREATEST(concluido, ?), atualizado_em = ? WHERE sid = ?')
        ->execute([$caminho, $segmento, $passo, $etapa, $respondidas, $total, $disp, $aceite, $empresa, $aceite, $concluido, $agora, $concluido, $agora, $sid]);
   } else {
-    $ip = trim(explode(',', (string)($_SERVER['HTTP_X_FORWARDED_FOR'] ?? $_SERVER['REMOTE_ADDR'] ?? ''))[0]);
+    $ip = cmIpDoCliente(); // última entrada de X-Forwarded-For: a primeira pode ser inventada por quem visita
     $ipHash = substr(hash('sha256', $ip . '|cm-funil|' . gmdate('Y-m-d')), 0, 16); // muda todo dia: não serve para acompanhar a pessoa
     $desde = gmdate('Y-m-d\TH:i:s', time() - 3600);
     $stmt = $db->prepare('SELECT COUNT(*) FROM diagnostico_progresso WHERE ip_hash = ? AND criado_em >= ?');
@@ -1074,8 +1074,7 @@ if ($path === '/api/contato') {
     if (strlen($campJson) > 600) $campJson = '';
 
     garantirTabelaContatos($db);
-    $ip = (string)($_SERVER['HTTP_X_FORWARDED_FOR'] ?? $_SERVER['REMOTE_ADDR'] ?? '');
-    $ip = trim(explode(',', $ip)[0]);
+    $ip = cmIpDoCliente(); // idem: a primeira entrada de X-Forwarded-For é forjável
     $ipHash = substr(hash('sha256', $ip . '|cm-contato'), 0, 16);
     $desde = gmdate('Y-m-d\TH:i:s', time() - 3600);
     $stmt = $db->prepare('SELECT COUNT(*) FROM contatos WHERE ip_hash = ? AND criado_em >= ?');
