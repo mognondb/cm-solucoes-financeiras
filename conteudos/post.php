@@ -158,6 +158,15 @@ $igOk = !$venda && cmInstagramDisponivel(); // botão "Instagram" (imagem do art
     </div>
     <a class="btn btn-primary" href="/#contato">Solicitar diagnóstico gratuito</a>
   </aside>
+
+  <aside class="art-siga container" aria-label="Instagram da CM">
+    <span class="art-siga-icone" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r=".9" fill="currentColor" stroke="none"/></svg></span>
+    <div class="art-siga-txt">
+      <h2>Acompanhe a CM no Instagram</h2>
+      <p>Conteúdos curtos sobre finanças para pequenos negócios em <a href="<?= CM_INSTAGRAM_URL ?>" target="_blank" rel="noopener noreferrer"><?= CM_INSTAGRAM_USER ?></a>.</p>
+    </div>
+    <a class="btn btn-outline" href="<?= CM_INSTAGRAM_URL ?>" target="_blank" rel="noopener noreferrer">Seguir no Instagram</a>
+  </aside>
 </article>
 
 <?php if ($outros): ?>

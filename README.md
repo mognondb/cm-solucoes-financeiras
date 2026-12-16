@@ -137,6 +137,12 @@ capa 1200x630 desenhada pelo servidor com a marca, a categoria e o título (`con
 `assets/fonts/`, infoprodutos mostram também o preço). Se o servidor não conseguir desenhar, usa a
 imagem fixa `assets/img/capa-padrao.png`, que também é a imagem da página inicial e da lista de conteúdos.
 
+**Seguir a CM no Instagram:** todo artigo do blog termina com o cartão **"Acompanhe a CM no Instagram"** (`<aside class="art-siga">` em
+`conteudos/post.php`, logo abaixo do convite para o diagnóstico e antes de "Leia também"), com o `@cm.financeiro` e o botão "Seguir no Instagram", que abre o
+perfil em outra aba. É automático: vale para os artigos atuais e futuros, não depende do editor e **não aparece nas páginas de venda de infoprodutos**. O endereço
+do perfil e o `@` ficam nas constantes `CM_INSTAGRAM_URL` e `CM_INSTAGRAM_USER` de `conteudos/_layout.php` (usadas também no rodapé do site): para trocar de perfil, mude só ali.
+O estilo está em `assets/css/conteudos.css` (suba `CM_V_CSS` ao mexer nele).
+
 **Compartilhar no Instagram:** todo artigo do blog tem, no rodapé, ao lado de WhatsApp e LinkedIn, o botão
 "Instagram". O Instagram não tem endereço de compartilhamento para o navegador e não aceita link pronto numa
 publicação, então o botão abre uma janela com a imagem do artigo (marca, categoria e título, no mesmo desenho

@@ -121,6 +121,19 @@
 .art-convite h2 { font-size: 1.35rem; margin-bottom: 6px; }
 .art-convite p { margin: 0; color: var(--color-text-light); max-width: 460px; }
 
+/* cartão "Acompanhe a CM no Instagram" (fim do artigo, logo abaixo do convite para o diagnóstico) */
+.art-convite + .art-siga { margin-top: -44px; }
+.art-siga {
+  max-width: var(--c-corpo); width: calc(100% - 48px); margin-bottom: 72px; display: flex; align-items: center; gap: 20px; flex-wrap: wrap;
+  background: #fff; border: 1px solid var(--h-line, #ebe6dc); border-radius: var(--h-radius); padding: 22px 28px;
+}
+.art-siga-icone { flex: none; width: 50px; height: 50px; border-radius: 15px; display: grid; place-items: center; background: var(--h-sage); border: 1px solid var(--h-sage-line); color: var(--color-olive-dark, #4c5a40); }
+.art-siga-txt { flex: 1 1 260px; min-width: 0; }
+.art-siga h2 { font-size: 1.15rem; margin: 0 0 3px; }
+.art-siga p { margin: 0; font-size: .95rem; color: var(--color-text-light); }
+.art-siga p a { color: var(--h-gold-text, #8f6d38); text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
+.art-siga .btn { flex: none; }
+
 /* ---------------------------------------------------------------- blocos do editor */
 .b-texto { font-size: 1.08rem; line-height: 1.82; color: #3b3b36; }
 .b-texto > *:first-child { margin-top: 0; }
@@ -371,6 +384,8 @@ dialog.ig::backdrop { background: rgba(28, 34, 25, .72); }
   .b-cta, .art-convite { padding: 26px 24px; }
   .b-cta-acao { width: 100%; justify-content: space-between; }
   .art-convite .btn { width: 100%; text-align: center; }
+  .art-siga { padding: 20px 22px; }
+  .art-siga .btn { width: 100%; text-align: center; }
   .venda-hero { padding: 44px 0 36px; }
   .venda-compra { gap: 14px; }
   .buybar-nome { display: none; }

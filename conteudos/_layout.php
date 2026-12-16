@@ -9,7 +9,9 @@ require_once __DIR__ . '/../api/blog_lib.php';
 
 const CM_SITE_NOME = 'CM Soluções Financeiras';
 const CM_WHATS = '554888766576';
-const CM_V_CSS = 7;
+const CM_V_CSS = 8;
+const CM_INSTAGRAM_URL = 'https://www.instagram.com/cm.financeiro';   // perfil da CM: rodapé e cartão "Siga a CM" dos artigos
+const CM_INSTAGRAM_USER = '@cm.financeiro';
 const CM_V_JS = 1;
 
 function cmOrigem(): string {
@@ -155,7 +157,7 @@ function cmFechar(array $o = []): void {
     <div class="footer-col">
       <h5>Fale com a gente</h5>
       <a href="https://wa.me/<?= CM_WHATS ?>" target="_blank" rel="noopener">WhatsApp</a>
-      <a href="https://www.instagram.com/cm.financeiro" target="_blank" rel="noopener">@cm.financeiro</a>
+      <a href="<?= CM_INSTAGRAM_URL ?>" target="_blank" rel="noopener"><?= CM_INSTAGRAM_USER ?></a>
       <a href="mailto:contato@cmsolucoesfinanceiras.com.br">contato@cmsolucoesfinanceiras.com.br</a>
     </div>
   </div>
