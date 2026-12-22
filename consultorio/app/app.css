@@ -15,7 +15,6 @@ p { margin: 0 0 1em; } a { color: var(--oliva-esc); }
 button, input, select, textarea { font: inherit; color: inherit; }
 .ico { flex: none; vertical-align: middle; }
 [hidden] { display: none !important; }
-.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .suave { color: var(--suave); } .peq { font-size: .85rem; } .dir { text-align: right; } .centro { text-align: center; } .forte { font-weight: 600; } .num { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .bom { color: var(--ok); } .ruim { color: var(--perigo); } .aten { color: var(--atencao); }
 
@@ -305,3 +304,8 @@ button.tit-btn { display: block; max-width: 100%; background: none; border: 0; p
 .qr-caixa { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; margin: 12px 0; } .qr { width: 188px; height: 188px; background: #fff; padding: 6px; border: 1px solid var(--borda-in); border-radius: 10px; flex: none; } .qr svg { width: 100%; height: 100%; display: block; }
 .chave-2fa { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 1.05rem; letter-spacing: .08em; margin: 0 0 6px; word-break: break-all; font-weight: 600; }
 .codigos-2fa { list-style: none; margin: 12px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; } .codigos-2fa li { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 1.05rem; font-weight: 600; letter-spacing: .06em; padding: 8px 12px; background: var(--salvia); border-radius: 8px; text-align: center; }
+
+/* Fechamento do mês */
+.fecha-item { gap: 12px; } .fecha-marca { flex: none; width: 28px; height: 28px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; background: var(--salvia); color: var(--oliva-esc); }
+.fecha-item.pendente .fecha-marca { background: #f3dcc4; color: #7a3d00; } .fecha-item.feito .tit { color: var(--oliva-esc); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

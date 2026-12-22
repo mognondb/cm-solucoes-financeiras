@@ -18,8 +18,26 @@
 
   var PLANOS = { teste: 'Teste grátis', ativo: 'Ativa', expirado: 'Teste encerrado', suspenso: 'Suspensa' };
   var PLANO_ETQ = { teste: 'etq-info', ativo: 'etq-ok', expirado: 'etq-aten', suspenso: 'etq-ruim' };
+  // adoção: o que a CM deve fazer com cada conta (a API só manda números de uso, nunca conteúdo de pacientes)
+  function situacao(c) {
+    var t = c.dias_trial, d = c.dias_sem_acesso;
+    var mapa = {
+      trial_acabando_usando: ['etq-ok', 'Teste acaba em ' + t + (t === 1 ? ' dia' : ' dias') + ' e está usando: bom momento para propor a assinatura'],
+      trial_acabando_parada: ['etq-ruim', 'Teste acaba em ' + t + (t === 1 ? ' dia' : ' dias') + ' e quase não usou: vale entrar em contato'],
+      nao_comecou: ['etq-aten', 'Ainda não começou a usar (sem pacientes cadastrados)'],
+      parada: ['etq-aten', 'Sem acesso há ' + d + ' dias']
+    };
+    return mapa[c.situacao] || null;
+  }
+  function uso(c) {
+    var ult = c.dias_sem_acesso == null ? 'nunca acessou' : (c.dias_sem_acesso === 0 ? 'acessou hoje' : 'último acesso há ' + c.dias_sem_acesso + (c.dias_sem_acesso === 1 ? ' dia' : ' dias'));
+    return ult + ' · ' + plural(c.sessoes_30d || 0, 'sessão realizada', 'sessões realizadas') + ' e ' + plural(c.pagamentos_30d || 0, 'pagamento registrado', 'pagamentos registrados') + ' em 30 dias' + (c.chamados_abertos > 0 ? ' · ' + plural(c.chamados_abertos, 'chamado aberto', 'chamados abertos') : '');
+  }
 
   function desenhar(resumo, contas) {
+    // contas que pedem uma ação da CM vêm primeiro
+    var atencao = contas.filter(function (x) { return x.situacao && x.situacao !== 'ativa'; });
+    contas = atencao.concat(contas.filter(function (x) { return !(x.situacao && x.situacao !== 'ativa'); }));
     var aberto = resumo.acesso === 'aberto';
     var c = resumo.contas; var a = resumo.acessos || { incluidos: 2, precoExtraCentavos: null };
     corpo.innerHTML =
@@ -50,12 +68,14 @@
         '<p class="item-sub" style="margin:6px 0 0">O valor aparece para o cliente quando ele atinge o limite de acessos. A cobrança é feita por você; depois de combinar, libere os extras na conta abaixo.</p>' +
       '</div>' +
       '<h3 class="secao-titulo">Contas</h3>' +
+      (atencao.length ? '<div class="cartao"><h3>Precisam de atenção <span class="etq etq-aten">' + atencao.length + '</span></h3><p class="item-sub" style="margin:0">Contas que acabaram de entrar, que estão perto do fim do teste ou que pararam de usar. Ficam no topo da lista abaixo.</p></div>' : '') +
       (contas.length ? '<div class="lista">' + contas.map(function (c) {
         var inicial = (String(c.nome || '?').trim().charAt(0) || '?').toUpperCase();
         return '<article class="item">' +
           '<span class="item-avatar tom-1">' + esc(inicial) + '</span>' +
           '<div class="item-corpo"><div class="item-titulo"><span class="item-titulo-texto">' + esc(c.nome) + ' <small>— ' + esc(c.email || 'sem e-mail') + '</small></span></div>' +
           '<div class="item-sub">' + plural(c.pacientes, 'paciente', 'pacientes') + ' · ' + plural(c.agendamentos, 'agendamento', 'agendamentos') + ' · acessos: ' + esc(c.usuarios_ativos) + ' de ' + (a.incluidos + Number(c.acessos_extras || 0)) + '</div>' +
+          '<div class="item-sub">' + esc(uso(c)) + '</div>' + (situacao(c) ? '<div class="item-meta"><span class="etq ' + situacao(c)[0] + '">' + esc(situacao(c)[1]) + '</span></div>' : '') +
           '<div class="item-meta"><span class="etq ' + (PLANO_ETQ[c.plano] || '') + '">' + esc(PLANOS[c.plano] || c.plano) + (c.plano === 'teste' && c.trial_ate ? ' até ' + dataBR(c.trial_ate) : '') + '</span>' +
           '<span>criada em ' + dataBR(String(c.criado_em).slice(0, 10)) + '</span></div></div>' +
           '<div class="item-acoes"><label class="peq-rotulo" for="ex' + esc(c.id) + '">Acessos extras</label><input type="number" id="ex' + esc(c.id) + '" data-extras="' + esc(c.id) + '" min="0" max="50" value="' + esc(c.acessos_extras || 0) + '" inputmode="numeric" style="width:72px">' +

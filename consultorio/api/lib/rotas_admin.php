@@ -63,9 +63,25 @@ function psi_registrar_rotas_admin(PsiRoteador $r): void {
     $s = psi_db()->query("SELECT c.id, c.nome, c.plano, c.trial_ate, c.criado_em, u.email, u.ultimo_acesso,
         c.acessos_extras, (SELECT COUNT(*) FROM psi_usuarios x WHERE x.conta_id = c.id AND x.ativo = 1) AS usuarios_ativos,
         (SELECT COUNT(*) FROM psi_pacientes p WHERE p.conta_id = c.id AND p.status <> 'arquivado') AS pacientes,
-        (SELECT COUNT(*) FROM psi_agendamentos a WHERE a.conta_id = c.id) AS agendamentos
+        (SELECT COUNT(*) FROM psi_agendamentos a WHERE a.conta_id = c.id) AS agendamentos,
+        (SELECT MAX(x.ultimo_acesso) FROM psi_usuarios x WHERE x.conta_id = c.id) AS ultimo_acesso_equipe,
+        (SELECT COUNT(*) FROM psi_agendamentos a WHERE a.conta_id = c.id AND a.tipo = 'sessao' AND a.status = 'realizada' AND a.inicio >= DATE_SUB(NOW(), INTERVAL 30 DAY)) AS sessoes_30d,
+        (SELECT COUNT(*) FROM psi_baixas b WHERE b.conta_id = c.id AND b.data >= DATE_SUB(CURDATE(), INTERVAL 30 DAY)) AS pagamentos_30d,
+        (SELECT COUNT(*) FROM psi_chamados h WHERE h.conta_id = c.id AND h.status IN ('aberto','em_analise','em_andamento')) AS chamados_abertos
       FROM psi_contas c LEFT JOIN psi_usuarios u ON u.conta_id = c.id AND u.papel = 'dono' ORDER BY c.criado_em DESC LIMIT 200");
-    return ['itens' => $s->fetchAll()];
+    // adoção: quanto a conta usa o sistema (só números, nunca conteúdo). "situacao" resume o que a CM deve fazer.
+    $hoje = gmdate('Y-m-d'); $itens = [];
+    foreach ($s->fetchAll() as $c) {
+      $ult = $c['ultimo_acesso_equipe']; $diasSem = $ult ? (int)floor((time() - strtotime($ult . ' UTC')) / 86400) : null;
+      $diasTrial = $c['plano'] === 'teste' && $c['trial_ate'] ? (int)round((strtotime($c['trial_ate']) - strtotime($hoje)) / 86400) : null;
+      $usa = (int)$c['sessoes_30d'] > 0 || (int)$c['pagamentos_30d'] > 0;
+      $sit = 'ativa';
+      if ($c['plano'] === 'teste' && $diasTrial !== null && $diasTrial >= 0 && $diasTrial <= 7) $sit = $usa ? 'trial_acabando_usando' : 'trial_acabando_parada';
+      elseif ($diasSem === null || ((int)$c['pacientes'] === 0 && $diasSem >= 3)) $sit = 'nao_comecou';
+      elseif ($diasSem >= 14) $sit = 'parada';
+      $itens[] = $c + ['dias_sem_acesso' => $diasSem, 'dias_trial' => $diasTrial, 'situacao' => $sit];
+    }
+    return ['itens' => $itens];
   }, 'admin');
 
   $r->add('POST', 'admin/contas/{id}', function ($p) {

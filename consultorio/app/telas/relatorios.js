@@ -23,7 +23,10 @@ function baixarCsv(nome, cabecalho, linhas) {
   const corpo = [cabecalho, ...linhas].map((l) => l.map(esc).join(';')).join('\r\n');
   const url = URL.createObjectURL(new Blob(['﻿' + corpo], { type: 'text/csv;charset=utf-8' })); const a = document.createElement('a'); a.href = url; a.download = nome; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 2000);
 }
-const reais = (c) => (c / 100).toFixed(2).replace('.', ',');
+export const reais = (c) => (c / 100).toFixed(2).replace('.', ',');
+/* linhas dos CSV (também usadas no pacote do contador, em Fechamento do mês) */
+export const csvResultado = (d) => ({ cab: ['Tipo', 'Categoria', 'Grupo', 'Valor (R$)'], linhas: [...d.receitas.map((x) => ['Receita', x.nome, '', reais(x.valor)]), ...d.despesas.map((x) => ['Despesa', x.nome, x.grupo === 'fixa' ? 'fixa' : 'variável', reais(x.valor)]), ['Resultado', '', '', reais(d.totais.resultado)], ...(d.social && d.social.sessoes ? [['Preço social: sessões', '', '', d.social.sessoes], ['Preço social: desconto concedido', '', '', reais(d.social.descontoConcedido)]] : [])] });
+export const csvCarne = (d) => ({ cab: ['Tipo', 'Pagador / categoria', 'CPF', 'Pagamentos', 'Valor (R$)'], linhas: [...d.rendimentosPF.map((x) => ['Rendimento PF', x.pagador, x.cpf ? fmtCPF(x.cpf) : '', x.pagamentos, reais(x.valor)]), ...(d.totais.semPaciente ? [['Rendimento sem paciente', '', '', '', reais(d.totais.semPaciente)]] : []), ...d.deducoes.map((x) => ['Livro-caixa', x.nome, '', '', reais(x.valor)]), ['Base estimada', '', '', '', reais(d.totais.baseEstimada)]] });
 const variacao = (atual, ant) => (ant ? `${atual >= ant ? '▲' : '▼'} ${Math.abs(Math.round(((atual - ant) / Math.abs(ant)) * 100))}% sobre o mês anterior` : 'Sem mês anterior para comparar');
 
 function barras(itens, total, cor) {
@@ -109,10 +112,10 @@ async function clique(e) {
   if (t.closest('[data-imprimir]')) return window.print();
   if (t.closest('[data-csv-resultado]')) {
     const d = await api.get(`relatorios/resultado?mes=${est.mes}`);
-    baixarCsv(`resultado-${est.mes}.csv`, ['Tipo', 'Categoria', 'Grupo', 'Valor (R$)'], [...d.receitas.map((x) => ['Receita', x.nome, '', reais(x.valor)]), ...d.despesas.map((x) => ['Despesa', x.nome, x.grupo === 'fixa' ? 'fixa' : 'variável', reais(x.valor)]), ['Resultado', '', '', reais(d.totais.resultado)], ...(d.social && d.social.sessoes ? [['Preço social: sessões', '', '', d.social.sessoes], ['Preço social: desconto concedido', '', '', reais(d.social.descontoConcedido)]] : [])]);
+    const x = csvResultado(d); baixarCsv(`resultado-${est.mes}.csv`, x.cab, x.linhas);
   }
   if (t.closest('[data-csv-carne]')) {
     const d = await api.get(`relatorios/carne-leao?mes=${est.mes}`);
-    baixarCsv(`carne-leao-${est.mes}.csv`, ['Tipo', 'Pagador / categoria', 'CPF', 'Pagamentos', 'Valor (R$)'], [...d.rendimentosPF.map((x) => ['Rendimento PF', x.pagador, x.cpf ? fmtCPF(x.cpf) : '', x.pagamentos, reais(x.valor)]), ...(d.totais.semPaciente ? [['Rendimento sem paciente', '', '', '', reais(d.totais.semPaciente)]] : []), ...d.deducoes.map((x) => ['Livro-caixa', x.nome, '', '', reais(x.valor)]), ['Base estimada', '', '', '', reais(d.totais.baseEstimada)]]);
+    const x = csvCarne(d); baixarCsv(`carne-leao-${est.mes}.csv`, x.cab, x.linhas);
   }
 }

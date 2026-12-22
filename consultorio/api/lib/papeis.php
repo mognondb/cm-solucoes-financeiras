@@ -113,6 +113,8 @@ function psi_caps_da_rota(string $metodo, string $caminho, array $params): ?arra
       return ['receber'];
     case 'receber': case 'baixas':
       return ['receber', 'financeiro'];
+    case 'fechamento':
+      return ['financeiro'];
     case 'pagar': case 'recorrentes': case 'caixa': case 'transferencias': case 'movimentacoes': case 'extratos': case 'extrato-itens': case 'fornecedores':
       return ['financeiro'];
     case 'relatorios':

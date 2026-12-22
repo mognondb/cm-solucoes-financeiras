@@ -2,10 +2,13 @@
 # (assim, cada publicação chega aos usuários sem esperar cache antigo).
 <IfModule mod_headers.c>
   Header set X-Robots-Tag "noindex, nofollow, noarchive"
-  <FilesMatch "\.(html|js|css|json)$">
+  <FilesMatch "\.(html|js|css|json|webmanifest)$">
     Header set Cache-Control "no-cache, must-revalidate"
   </FilesMatch>
 </IfModule>
+
+# Manifesto do aplicativo instalável (PWA)
+AddType application/manifest+json .webmanifest
 
 # Documentação interna: não é servida.
 <FilesMatch "\.(md|sql|log)$">
