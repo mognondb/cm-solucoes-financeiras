@@ -69,7 +69,7 @@ function agenda(alvo) {
 
 /* ---------------------------------------------------------------- profissionais */
 async function profissionais(alvo) {
-  const { itens } = await api.get('profissionais');
+  const { itens, logins = [] } = await api.get('profissionais');
   montar(alvo, html`<div class="cartao"><div class="cartao-t"><h2>Quem atende neste consultório</h2><button class="btn btn-sec btn-peq" data-novo>Adicionar profissional</button></div>
     <p class="suave peq">Se mais de uma pessoa atende (por exemplo, duas psicólogas dividindo a sala), cada uma tem a própria agenda e os próprios pacientes.</p>
     <ul class="lista">${itens.map((p) => html`<li class="linha"><span class="avatar" style="background:${p.cor};color:#fff">${p.nome.slice(0, 1)}</span><div class="corpo"><span class="tit">${p.nome}</span><span class="sub">${p.crp ? 'CRP ' + p.crp : 'CRP não informado'}</span></div>${p.ativo ? '' : selo('Inativo')}<button class="btn btn-ghost btn-peq" data-edit="${p.id}">Editar</button></li>`)}</ul></div>`);
@@ -77,12 +77,15 @@ async function profissionais(alvo) {
     const m = abrirModal({ titulo: p ? 'Editar profissional' : 'Novo profissional', corpo: html`<form novalidate><p class="erro-form" role="alert" hidden></p>
       ${campo({ id: 'nome', rotulo: 'Nome', valor: p?.nome || '', obrig: true })}${campo({ id: 'crp', rotulo: 'CRP', valor: p?.crp || '' })}
       <div class="campo"><label for="cor">Cor na agenda</label><input id="cor" name="cor" type="color" value="${p?.cor || '#c29a3d'}" style="height:44px;padding:4px"></div>
+      ${logins.length > 1 ? html`<div class="campo"><label for="usuarioId">Login desta pessoa</label><select id="usuarioId" name="usuarioId"><option value="">Nenhum</option>${logins.map((l) => html`<option value="${l.id}" ${p && p.usuarioId === l.id ? raw('selected') : ''}>${l.nome} (${l.papelRotulo})</option>`)}</select>
+        <small class="ajuda">Quem tem este login vê as anotações dos pacientes deste profissional, mesmo que outra pessoa as tenha escrito.</small></div>` : ''}
       ${p ? html`<label class="marca"><input type="checkbox" name="ativo" ${p.ativo ? raw('checked') : ''}><span>Ativo</span></label>` : ''}</form>`,
       acoes: [{ id: 'cancelar', rotulo: 'Cancelar' }, { id: 'salvar', rotulo: 'Salvar', classe: 'btn-pri' }] });
     m.el.addEventListener('click', async (e) => {
       const b = e.target.closest('[data-acao]'); if (!b) return; if (b.dataset.acao === 'cancelar') return m.fechar();
       if (b.dataset.acao === 'salvar') { const f = $('form', m.el); const d = dadosForm(f);
-        try { if (p) await api.put('profissionais/' + p.id, { ...d, ativo: d.ativo !== false }); else await api.post('profissionais', d); defineEu(await api.get('conta')); m.fechar(); aviso('Salvo.'); await profissionais(alvo); } catch (er) { erroEm(f, er.message); } }
+        const corpo = { ...d, usuarioId: logins.length > 1 ? (d.usuarioId ? Number(d.usuarioId) : null) : undefined };
+        try { if (p) await api.put('profissionais/' + p.id, { ...corpo, ativo: d.ativo !== false }); else await api.post('profissionais', corpo); defineEu(await api.get('conta')); m.fechar(); aviso('Salvo.'); await profissionais(alvo); } catch (er) { erroEm(f, er.message); } }
     });
   };
   alvo.querySelector('[data-novo]').addEventListener('click', () => abrirForm(null));

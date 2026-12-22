@@ -119,7 +119,10 @@ function psi_registrar_rotas_pacientes(PsiRoteador $r): void {
     if (!$pac) psi_erro('Paciente não encontrado.', 404);
     $agora = psi_agora_local();
     $q = function (string $extra, array $par) use ($db, $c, $id): array {
-      $s = $db->prepare("SELECT id, inicio, fim, status, modalidade, valor, cobrar, serie_id, EXISTS(SELECT 1 FROM psi_notas n WHERE n.conta_id = psi_agendamentos.conta_id AND n.agendamento_id = psi_agendamentos.id) AS tem_nota FROM psi_agendamentos WHERE conta_id = ? AND paciente_id = ? $extra"); $s->execute(array_merge([$c, $id], $par));
+      // o ícone de anotação só aparece para quem pode ler aquela anotação (sigilo entre profissionais; secretaria e financeiro nunca veem)
+      [$condNota, $parNota] = psi_nota_cond('n'); $verNotas = psi_pode('anotacoes');
+      $s = $db->prepare("SELECT id, inicio, fim, status, modalidade, valor, cobrar, serie_id, " . ($verNotas ? "EXISTS(SELECT 1 FROM psi_notas n WHERE n.conta_id = psi_agendamentos.conta_id AND n.agendamento_id = psi_agendamentos.id AND $condNota)" : '0') . " AS tem_nota FROM psi_agendamentos WHERE conta_id = ? AND paciente_id = ? $extra");
+      $s->execute(array_merge($verNotas ? $parNota : [], [$c, $id], $par));
       return array_map(fn($a) => ['id' => (int)$a['id'], 'inicio' => $a['inicio'], 'fim' => $a['fim'], 'status' => $a['status'], 'modalidade' => $a['modalidade'], 'valor' => (int)$a['valor'], 'cobrar' => (bool)$a['cobrar'], 'serieId' => $a['serie_id'] === null ? null : (int)$a['serie_id'], 'temAnotacao' => (bool)$a['tem_nota']], $s->fetchAll());
     };
     $proximas = $q("AND status IN ('agendada','confirmada') AND inicio >= ? ORDER BY inicio ASC LIMIT 6", [$agora]);

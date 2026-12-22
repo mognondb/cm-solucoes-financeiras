@@ -240,6 +240,17 @@ function psi_migracoes(): array {
       fn(PDO $db) => psi_add_coluna($db, 'psi_usuarios', 'convidado_por', 'BIGINT UNSIGNED NULL'),
       fn(PDO $db) => psi_add_coluna($db, 'psi_usuarios', 'convite_em', 'DATETIME NULL'),
     ],
+    /* v12 (sigilo das anotações): cada anotação tem AUTOR (quem a escreveu) e pode ser COMPARTILHADA com a equipe clínica. Quem não é o autor só lê se ela foi compartilhada
+       ou se for o profissional responsável (a pessoa ligada ao profissional da sessão ou do paciente: psi_profissionais.usuario_id). Anotações antigas ficam do último a editá-las. */
+    12 => [
+      fn(PDO $db) => psi_add_coluna($db, 'psi_notas', 'autor_id', 'BIGINT UNSIGNED NULL'),
+      fn(PDO $db) => psi_add_coluna($db, 'psi_notas', 'compartilhada', 'TINYINT(1) NOT NULL DEFAULT 0'),
+      "UPDATE psi_notas SET autor_id = usuario_id WHERE autor_id IS NULL AND usuario_id IS NOT NULL",
+      fn(PDO $db) => psi_add_coluna($db, 'psi_profissionais', 'usuario_id', 'BIGINT UNSIGNED NULL'),
+      // a primeira profissional de cada conta (criada no cadastro) é a própria dona
+      "UPDATE psi_profissionais p JOIN (SELECT conta_id, MIN(id) AS pid FROM psi_profissionais GROUP BY conta_id) m ON m.pid = p.id
+         JOIN psi_usuarios u ON u.conta_id = p.conta_id AND u.papel = 'dono' SET p.usuario_id = u.id WHERE p.usuario_id IS NULL",
+    ],
   ];
 }
 

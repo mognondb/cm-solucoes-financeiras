@@ -349,7 +349,16 @@ Uma conta pode ter várias pessoas, cada uma com login e **perfil**. Perfis (`ap
 - **Limite:** o plano inclui 2 acessos (ajuste `acessos_incluidos`, o dono conta como um) + `psi_contas.acessos_extras`, que a CM libera na aba Áxis do painel depois de combinar a taxa. O valor do acesso extra (ajuste `acesso_extra_centavos`) é só informativo: aparece na tela Equipe e acessos. Não há cobrança automática.
 - **Cortesia de 3 acessos:** na aba Áxis do painel, em "Acessos extras" da conta, coloque 1.
 - **Auditoria:** convidar, aceitar, alterar, desativar e reativar entram na trilha (`psi_auditoria`).
-- Testes: `psitest/acessos_api.mjs` (140 verificações: matriz de permissões, convite, limite, isolamento) e `psitest/acessos_ui.mjs` (64: aceite do convite, menu por perfil, tela de equipe, axe).
+- **Link do convite:** `POST usuarios` e `POST usuarios/{id}/convite` devolvem `conviteLink` a quem convida (só convite pendente, nunca link de nova senha). A tela mostra "Copiar link" e "Enviar pelo WhatsApp" se o e-mail não sair. Cada reenvio invalida o link anterior.
+- Testes (agora em `tests/`, rodam no GitHub antes de cada deploy): `api/acessos_api.mjs` (140), `ui/acessos_ui.mjs` (69).
+
+### Sigilo das anotações entre profissionais (v12) e histórico de atividades
+- **Quem lê cada anotação:** o **autor** (`psi_notas.autor_id`), o **profissional responsável** (quem tem o login ligado, em Configurações → Profissionais, ao profissional da sessão ou do paciente: `psi_profissionais.usuario_id`) e, se o autor marcar **"Compartilhar com a equipe clínica"** (`compartilhada`), todos os perfis que têm anotações. **Dono e administrador não leem as anotações dos outros** só por serem dono/administrador. Anotação sem autor (muito antiga) continua visível a quem tem acesso às anotações.
+- **Quem altera/apaga/compartilha:** só o autor. A sessão tem uma única anotação: se outra pessoa já escreveu e não compartilhou, a agenda avisa e a ficha do paciente permite a própria anotação avulsa.
+- A ficha informa **quantas anotações de outros profissionais estão ocultas** (sem dizer o que são). A exportação da conta traz só as anotações que o dono pode ler, mais a contagem das demais (`anotacoes_de_outros_profissionais_nao_incluidas`).
+- A dona é ligada, no cadastro, à primeira profissional. Para a sócia ver o que a dona escreve sobre os pacientes dela, crie o profissional da sócia, ligue ao login dela e atribua os pacientes a ele.
+- **Histórico de atividades** (`GET atividades`, tela `#/atividades`, só dono e administrador): lê `psi_auditoria` com frases em português, nome do paciente/pessoa, filtro por pessoa e "só sensíveis" (apagar, exportar, anotações, acessos), 40 por página. **Nunca mostra o texto das anotações.** O login (`entrar`) também é registrado.
+- Testes: `tests/api/sigilo_api.mjs` (58) e `tests/ui/sigilo_ui.mjs` (26).
 
 ## Testar localmente
 

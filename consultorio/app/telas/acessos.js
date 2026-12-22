@@ -36,7 +36,7 @@ function desenhar() {
       ${cheio ? html`<p style="margin:10px 0 0"><strong>Todos os acessos estão em uso.</strong> Para convidar mais gente, peça à CM: <a href="#/chamados?novo=1&de=acessos">Pedir mais acessos</a>.</p>` : ''}</div>
     <div class="cartao" style="padding:6px 14px"><ul class="lista">${dados.itens.map(linha)}</ul></div>
     <div class="cartao"><h2>O que cada perfil vê</h2><dl class="detalhes">${dados.perfis.map((p) => html`<dt>${p.rotulo}</dt><dd>${p.descricao}</dd>`)}</dl>
-      <p class="suave peq" style="margin:10px 0 0">As anotações das sessões são dados de saúde: só aparecem para os perfis que atendem (dono, administrador e profissional). A mudança de perfil vale na hora.</p></div>`);
+      <p class="suave peq" style="margin:10px 0 0">As anotações das sessões são dados de saúde: só os perfis que atendem (dono, administrador e profissional) têm anotações, e cada anotação só é lida por quem a escreveu, pelo profissional responsável ou por quem o autor compartilhar. Ser dono ou administrador não abre as anotações dos outros. A mudança de perfil vale na hora.</p></div>`);
 }
 
 function linha(u) {

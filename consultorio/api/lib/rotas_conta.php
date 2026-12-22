@@ -10,6 +10,15 @@ function psi_ler_valor_social(array $d, int $valor): ?int {
   return $v === 0 ? null : $v;
 }
 
+/** "usuarioId" do corpo de um profissional: [veio no pedido?, id validado ou null]. Só aceita alguém ativo desta conta. */
+function psi_ler_vinculo_login(array $d): array {
+  if (!array_key_exists('usuarioId', $d)) return [false, null];
+  if ($d['usuarioId'] === null || $d['usuarioId'] === '') return [true, null];
+  $v = psi_db()->prepare('SELECT id FROM psi_usuarios WHERE id = ? AND conta_id = ? AND ativo = 1'); $v->execute([(int)$d['usuarioId'], psi_conta_id()]);
+  if (!$v->fetchColumn()) psi_erro('Essa pessoa não faz parte da equipe.', 422);
+  return [true, (int)$d['usuarioId']];
+}
+
 function psi_registrar_rotas_conta(PsiRoteador $r): void {
   $r->add('GET', 'conta', fn() => psi_eu());
 
@@ -58,6 +67,7 @@ function psi_registrar_rotas_conta(PsiRoteador $r): void {
     foreach ($tabelas as $nome => $tab) { $s = $db->prepare("SELECT * FROM $tab WHERE conta_id = ?"); $s->execute([$c]); $linhas = $s->fetchAll(); foreach ($linhas as &$l) unset($l['conta_id']); unset($l); $saida[$nome] = $linhas; }
     $eq = $db->prepare('SELECT nome, email, papel, ativo, ultimo_acesso, criado_em FROM psi_usuarios WHERE conta_id = ? ORDER BY id'); $eq->execute([$c]); $saida['equipe'] = $eq->fetchAll();
     $saida['anotacoes_das_sessoes'] = psi_notas_para_exportar();
+    $oc = psi_notas_ocultas(); if ($oc > 0) $saida['anotacoes_de_outros_profissionais_nao_incluidas'] = $oc;   // só o autor lê (sigilo entre a equipe)
     psi_auditar('exportar', 'conta', $c);
     header('Content-Disposition: attachment; filename="axis-dados-' . gmdate('Y-m-d') . '.json"');
     return $saida;
@@ -84,18 +94,24 @@ function psi_registrar_rotas_conta(PsiRoteador $r): void {
 
   /* ---- profissionais (uma ou duas pessoas atendendo no mesmo consultório) ---- */
   $r->add('GET', 'profissionais', function () {
-    $s = psi_db()->prepare('SELECT id, nome, crp, cor, ativo FROM psi_profissionais WHERE conta_id = ? ORDER BY id'); $s->execute([psi_conta_id()]);
-    return ['itens' => array_map(fn($p) => ['id' => (int)$p['id'], 'nome' => $p['nome'], 'crp' => $p['crp'], 'cor' => $p['cor'], 'ativo' => (bool)$p['ativo']], $s->fetchAll())];
+    $s = psi_db()->prepare('SELECT id, nome, crp, cor, ativo, usuario_id FROM psi_profissionais WHERE conta_id = ? ORDER BY id'); $s->execute([psi_conta_id()]);
+    // pessoas da equipe que podem ser ligadas a um profissional (quem atende: vê e escreve anotações)
+    $u = psi_db()->prepare("SELECT id, nome, papel FROM psi_usuarios WHERE conta_id = ? AND ativo = 1 ORDER BY nome"); $u->execute([psi_conta_id()]);
+    $logins = array_values(array_map(fn($x) => ['id' => (int)$x['id'], 'nome' => $x['nome'], 'papelRotulo' => psi_papel_rotulo((string)$x['papel'])], array_filter($u->fetchAll(), fn($x) => psi_pode_papel((string)$x['papel'], 'anotacoes'))));
+    return ['itens' => array_map(fn($p) => ['id' => (int)$p['id'], 'nome' => $p['nome'], 'crp' => $p['crp'], 'cor' => $p['cor'], 'ativo' => (bool)$p['ativo'], 'usuarioId' => $p['usuario_id'] === null ? null : (int)$p['usuario_id']], $s->fetchAll()), 'logins' => $logins];
   });
   $r->add('POST', 'profissionais', function () {
     $d = psi_corpo(); $cor = psi_txt($d['cor'] ?? null, 7); if ($cor !== null && !preg_match('/^#[0-9a-fA-F]{6}$/', $cor)) psi_erro('Cor inválida.', 422);
-    psi_db()->prepare('INSERT INTO psi_profissionais (conta_id, nome, crp, cor, criado_em) VALUES (?,?,?,?,?)')->execute([psi_conta_id(), psi_txt($d['nome'] ?? null, 120, true, 'nome'), psi_txt($d['crp'] ?? null, 30), $cor ?? '#b18a52', psi_agora()]);
+    [, $usuarioId] = psi_ler_vinculo_login($d);
+    psi_db()->prepare('INSERT INTO psi_profissionais (conta_id, nome, crp, cor, usuario_id, criado_em) VALUES (?,?,?,?,?,?)')->execute([psi_conta_id(), psi_txt($d['nome'] ?? null, 120, true, 'nome'), psi_txt($d['crp'] ?? null, 30), $cor ?? '#b18a52', $usuarioId, psi_agora()]);
     return ['id' => (int)psi_db()->lastInsertId()];
   });
   $r->add('PUT', 'profissionais/{id}', function ($p) {
     $d = psi_corpo(); $cor = psi_txt($d['cor'] ?? null, 7); if ($cor !== null && !preg_match('/^#[0-9a-fA-F]{6}$/', $cor)) psi_erro('Cor inválida.', 422);
-    $s = psi_db()->prepare('UPDATE psi_profissionais SET nome = ?, crp = ?, cor = COALESCE(?, cor), ativo = ? WHERE id = ? AND conta_id = ?');
-    $s->execute([psi_txt($d['nome'] ?? null, 120, true, 'nome'), psi_txt($d['crp'] ?? null, 30), $cor, psi_bool($d['ativo'] ?? true), (int)$p['id'], psi_conta_id()]);
+    [$mexeVinculo, $usuarioId] = psi_ler_vinculo_login($d);
+    $s = psi_db()->prepare('UPDATE psi_profissionais SET nome = ?, crp = ?, cor = COALESCE(?, cor), ativo = ?' . ($mexeVinculo ? ', usuario_id = ?' : '') . ' WHERE id = ? AND conta_id = ?');
+    $s->execute(array_merge([psi_txt($d['nome'] ?? null, 120, true, 'nome'), psi_txt($d['crp'] ?? null, 30), $cor, psi_bool($d['ativo'] ?? true)], $mexeVinculo ? [$usuarioId] : [], [(int)$p['id'], psi_conta_id()]));
+    if ($mexeVinculo) psi_auditar('vincular_login', 'profissional', (int)$p['id'], ['usuarioId' => $usuarioId]);
     return ['ok' => true];
   });
 

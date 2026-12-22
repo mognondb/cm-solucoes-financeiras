@@ -9,7 +9,7 @@
  * Capacidades:
  *   agenda / ler_agenda        ver e alterar a agenda  /  só ver
  *   pacientes / ler_pacientes  cadastro de pacientes   /  só ver
- *   anotacoes                  anotações das sessões (dado de saúde: só quem atende)
+ *   anotacoes                  anotações das sessões (dado de saúde: só quem atende, e cada anotação só o autor lê, salvo compartilhada; ver anotacoes.php)
  *   receber                    cobranças, recebimentos, pacotes e recibos
  *   financeiro                 contas a pagar, caixa, extrato, fornecedores, relatórios, importações
  *   config                     dados do consultório, profissionais, serviços, preferências
@@ -29,12 +29,12 @@ const PSI_PAPEIS = [
   ],
   'administrador' => [
     'rotulo' => 'Administrador(a)', 'ordem' => 1,
-    'descricao' => 'Acesso a tudo, inclusive às anotações das sessões e à equipe. Só não exporta nem exclui a conta. Indicado para uma sócia.',
+    'descricao' => 'Acesso a tudo, inclusive à equipe, ao histórico de atividades e às anotações que ela mesma escreve. Não lê as anotações de outros profissionais, a não ser as compartilhadas. Só não exporta nem exclui a conta. Indicado para uma sócia.',
     'caps' => ['agenda', 'pacientes', 'anotacoes', 'receber', 'financeiro', 'config', 'acessos'],
   ],
   'profissional' => [
     'rotulo' => 'Profissional', 'ordem' => 2,
-    'descricao' => 'Agenda, pacientes, anotações das sessões e cobranças. Não vê contas a pagar, extrato nem configurações.',
+    'descricao' => 'Agenda, pacientes, as próprias anotações das sessões e cobranças. Não vê contas a pagar, extrato nem configurações.',
     'caps' => ['agenda', 'pacientes', 'anotacoes', 'receber'],
   ],
   'secretaria' => [
@@ -65,6 +65,12 @@ function psi_pode(string ...$caps): bool {
   if (!$u) return false;
   $minhas = psi_caps_do_papel((string)$u['papel']);
   foreach ($caps as $c) if (in_array($c, $minhas, true)) return true;
+  return false;
+}
+/** O papel informado tem alguma destas capacidades? (para listas, sem depender de quem está logado) */
+function psi_pode_papel(string $papel, string ...$caps): bool {
+  $tem = psi_caps_do_papel($papel);
+  foreach ($caps as $c) if (in_array($c, $tem, true)) return true;
   return false;
 }
 function psi_exigir_pode(string ...$caps): void {
@@ -134,7 +140,7 @@ function psi_caps_da_rota(string $metodo, string $caminho, array $params): ?arra
       } elseif ($metodo === 'POST') { $d = psi_corpo(); $tipo = ($d['tipo'] ?? 'receber') === 'pagar' ? 'pagar' : 'receber'; }
       return $tipo === 'pagar' ? ['financeiro'] : ['receber', 'financeiro'];
     }
-    case 'usuarios':
+    case 'usuarios': case 'atividades':
       return ['acessos'];
     default:
       return ['conta'];

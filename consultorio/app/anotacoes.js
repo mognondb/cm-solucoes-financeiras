@@ -24,21 +24,27 @@ export const previa = (texto, max = 220) => { const t = String(texto || '').repl
 export async function abrirAnotacao({ sessaoId = null, pacienteId = null, nota, titulo = 'Anotação', sub = '', depois }) {
   let atual = nota;
   if (sessaoId && atual === undefined) {
-    try { atual = (await api.get(`agenda/${sessaoId}/anotacao`)).anotacao; } catch (e) { aviso(e.message, 'erro'); return; }
+    try {
+      const r = await api.get(`agenda/${sessaoId}/anotacao`); atual = r.anotacao;
+      if (r.bloqueada) { aviso('Esta sessão já tem uma anotação de outra pessoa da equipe, que não foi compartilhada com você. Para registrar a sua, use “Nova anotação” na ficha do paciente.', 'aviso', 8000); return; }
+    } catch (e) { aviso(e.message, 'erro'); return; }
   }
   atual = atual || null;
-  const avulsa = !sessaoId; const edita = !!(atual && atual.id); const leitura = somenteLeitura();
+  // anotação de outra pessoa (compartilhada, ou lida por ser o profissional responsável): só leitura
+  const dePeloOutro = !!(atual && atual.id && atual.minha === false);
+  const avulsa = !sessaoId; const edita = !!(atual && atual.id); const leitura = somenteLeitura() || dePeloOutro;
   if (atual && atual.ilegivel) { aviso('Esta anotação não pôde ser aberta neste momento. Avise a CM; não a apague.', 'erro', 7000); return; }
   const original = atual ? atual.texto || '' : '';
   const m = abrirModal({
-    titulo, largo: true, guarda: () => !leitura && $('#nota-texto', m.el).value.trim() !== original.trim(),
+    titulo, largo: true, guarda: () => !leitura && ($('#nota-texto', m.el).value.trim() !== original.trim() || (!!$('#nota-comp', m.el)?.checked) !== !!(atual && atual.compartilhada)),
     corpo: html`<div id="nota-form"><p class="erro-form" role="alert" hidden></p>
       ${sub ? html`<p class="suave" style="margin:0 0 12px">${sub}</p>` : ''}
       ${avulsa ? html`<div class="campo" style="max-width:220px"><label for="nota-data">Data a que se refere</label><input id="nota-data" type="date" value="${atual ? atual.data : App.hoje}" max="${App.hoje}" ${leitura ? raw('disabled') : ''}></div>` : ''}
       <div class="campo"><label for="nota-texto">Anotação</label>
         <textarea id="nota-texto" rows="12" maxlength="${NOTA_MAX}" placeholder="${DICA}" ${leitura ? raw('readonly') : ''} style="min-height:240px">${original}</textarea>
         <small class="ajuda"><span id="nota-cont">0</span> / ${NOTA_MAX.toLocaleString('pt-BR')} caracteres</small></div>
-      <p class="aviso-clinico" style="margin-bottom:0">Só você vê esta anotação. Ela fica guardada criptografada. É um espaço de apoio às suas observações: <strong>não substitui o prontuário</strong> nem o registro documental exigido pelo seu conselho profissional.</p></div>`,
+      ${dePeloOutro ? html`<p class="suave peq" style="margin:0 0 10px">Escrita por <strong>${atual.autorNome || 'outra pessoa da equipe'}</strong>${atual.compartilhada ? ' e compartilhada com a equipe clínica' : ''}. Só ela(e) pode alterar ou apagar.</p>` : html`<label class="check" style="display:flex;gap:8px;align-items:flex-start;margin:0 0 12px"><input type="checkbox" id="nota-comp" ${atual && atual.compartilhada ? raw('checked') : ''} ${leitura ? raw('disabled') : ''}><span>Compartilhar esta anotação com a equipe clínica<small class="ajuda" style="display:block">Sem marcar, só você vê (e o profissional responsável pelo paciente).</small></span></label>`}
+      <p class="aviso-clinico" style="margin-bottom:0">${dePeloOutro ? 'Esta anotação' : 'Por padrão, só você vê esta anotação. Ela'} fica guardada criptografada. É um espaço de apoio às suas observações: <strong>não substitui o prontuário</strong> nem o registro documental exigido pelo seu conselho profissional.</p></div>`,
     acoes: leitura ? [{ id: 'cancelar', rotulo: 'Fechar' }]
       : [{ id: 'cancelar', rotulo: 'Cancelar' }, ...(edita ? [{ id: 'apagar', rotulo: 'Apagar anotação', classe: 'btn-perigo' }] : []), { id: 'salvar', rotulo: 'Salvar', classe: 'btn-pri' }],
   });
@@ -55,9 +61,10 @@ export async function abrirAnotacao({ sessaoId = null, pacienteId = null, nota, 
     const btn = $('[data-acao="salvar"]', m.el); btn.disabled = true; $('.erro-form', form).hidden = true;
     try {
       let r;
-      if (sessaoId) r = await api.put(`agenda/${sessaoId}/anotacao`, { texto });
-      else if (edita) r = await api.put(`anotacoes/${atual.id}`, { texto, data: $('#nota-data', m.el).value });
-      else r = await api.post(`pacientes/${pacienteId}/anotacoes`, { texto, data: $('#nota-data', m.el).value });
+      const comp = $('#nota-comp', m.el) ? $('#nota-comp', m.el).checked : undefined;
+      if (sessaoId) r = await api.put(`agenda/${sessaoId}/anotacao`, { texto, compartilhada: comp });
+      else if (edita) r = await api.put(`anotacoes/${atual.id}`, { texto, data: $('#nota-data', m.el).value, compartilhada: comp });
+      else r = await api.post(`pacientes/${pacienteId}/anotacoes`, { texto, data: $('#nota-data', m.el).value, compartilhada: comp });
       m.fechar(); aviso(texto ? 'Anotação salva.' : 'Anotação removida.'); depois && depois(r.anotacao || null);
     } catch (er) { erro(er.message); } finally { btn.disabled = false; }
   };
@@ -74,11 +81,12 @@ export async function abrirAnotacao({ sessaoId = null, pacienteId = null, nota, 
 
 /** Bloco "Anotações da sessão" da janela da sessão na agenda: mostra a anotação (ou o convite para escrever) dentro de `alvo`. */
 export async function blocoAnotacaoDaSessao(alvo, a) {
-  const pode = !somenteLeitura(); let n = null;
-  try { n = (await api.get(`agenda/${a.id}/anotacao`)).anotacao; } catch (e) { montar(alvo, html`<p class="suave peq" style="margin:0">Não foi possível carregar a anotação. ${e.message}</p>`); return; }
+  const pode = !somenteLeitura(); let n = null; let bloqueada = false;
+  try { const r = await api.get(`agenda/${a.id}/anotacao`); n = r.anotacao; bloqueada = !!r.bloqueada; } catch (e) { montar(alvo, html`<p class="suave peq" style="margin:0">Não foi possível carregar a anotação. ${e.message}</p>`); return; }
   const titulo = a.pac ? (a.pac.apelido || a.pac.nome) : 'Sessão'; const sub = `${dataLonga(a.inicio.slice(0, 10))}, ${hhmm(a.inicio)}`;
   const abrir = () => abrirAnotacao({ sessaoId: a.id, nota: n, titulo: `Anotação · ${titulo}`, sub, depois: () => blocoAnotacaoDaSessao(alvo, a) });
-  if (!n) montar(alvo, html`<p class="suave peq" style="margin:0 0 8px">Nenhuma anotação ainda.</p>${pode ? html`<button type="button" class="btn btn-sec btn-peq" data-anotar>Anotar esta sessão</button>` : ''}`);
+  if (bloqueada) montar(alvo, html`<p class="suave peq" style="margin:0">Esta sessão tem uma anotação de outra pessoa da equipe que não foi compartilhada com você.</p>`);
+  else if (!n) montar(alvo, html`<p class="suave peq" style="margin:0 0 8px">Nenhuma anotação ainda.</p>${pode ? html`<button type="button" class="btn btn-sec btn-peq" data-anotar>Anotar esta sessão</button>` : ''}`);
   else if (n.ilegivel) montar(alvo, html`<p class="ruim peq" style="margin:0">Esta anotação não pôde ser aberta. Avise a CM e não a apague.</p>`);
   else montar(alvo, html`<p class="nota-previa">${previa(n.texto, 360)}</p><button type="button" class="btn btn-sec btn-peq" data-anotar>${pode ? 'Abrir / editar anotação' : 'Ler anotação completa'}</button>`);
   const b = $('[data-anotar]', alvo); if (b) b.onclick = abrir;

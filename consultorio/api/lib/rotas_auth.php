@@ -58,7 +58,8 @@ function psi_registrar_rotas_auth(PsiRoteador $r): void {
       $db->prepare('INSERT INTO psi_usuarios (conta_id, nome, email, senha_hash, papel, termos_aceitos_em, termos_versao, ultimo_acesso, criado_em) VALUES (?,?,?,?,?,?,?,?,?)')
         ->execute([$contaId, $nome, $email, password_hash($senha, PASSWORD_DEFAULT), 'dono', $agora, PSI_VERSAO_TERMOS, $agora, $agora]);
       $usuarioId = (int)$db->lastInsertId();
-      psi_semear_conta($db, $contaId, $nome, $hoje);
+      $profId = psi_semear_conta($db, $contaId, $nome, $hoje);
+      $db->prepare('UPDATE psi_profissionais SET usuario_id = ? WHERE id = ?')->execute([$usuarioId, $profId]);   // a dona é a primeira profissional
       $db->commit();
     } catch (Throwable $e) { if ($db->inTransaction()) $db->rollBack(); throw $e; }
 
@@ -89,6 +90,7 @@ function psi_registrar_rotas_auth(PsiRoteador $r): void {
     PsiSessao::$conta = $c->fetch();
     PsiSessao::$usuario = ['id' => (int)$u['id'], 'nome' => $u['nome'], 'email' => $u['email'], 'papel' => $u['papel'], 'verificado' => $u['email_verificado_em'] !== null];
     psi_sessao_criar((int)$u['id'], (int)$u['conta_id']);
+    psi_auditar('entrar', 'sessao');
     return psi_eu();
   }, 'publica');
 

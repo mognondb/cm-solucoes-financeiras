@@ -48,11 +48,79 @@ function psi_enviar_convite(array $u, string $nomeQuem): array {
   return ['enviado' => psi_enviar_email((string)$u['email'], 'Você foi convidado(a) para o Áxis', $texto, 'Criar minha senha', $link), 'link' => $link];
 }
 
+/* ------------------------------------------------------------------ histórico de atividades */
+/** Frase de cada evento da trilha de auditoria. [verbo no passado, objeto, sensível?]. O que não está aqui aparece com o nome técnico. */
+const PSI_EVENTOS = [
+  'conta_criada|conta' => ['criou a conta', '', false], 'exportar|conta' => ['exportou todos os dados da conta', '', true], 'entrar|sessao' => ['entrou no sistema', '', false],
+  'criar|paciente' => ['cadastrou o paciente', 'paciente', false], 'alterar|paciente' => ['alterou o cadastro de', 'paciente', false], 'apagar|paciente' => ['apagou o paciente', 'paciente', true], 'situacao|paciente' => ['mudou a situação de', 'paciente', false],
+  'criar|anotacao' => ['escreveu uma anotação sobre', 'paciente', true], 'alterar|anotacao' => ['alterou uma anotação sobre', 'paciente', true], 'apagar|anotacao' => ['apagou uma anotação sobre', 'paciente', true],
+  'compartilhar|anotacao' => ['compartilhou com a equipe uma anotação sobre', 'paciente', true], 'descompartilhar|anotacao' => ['deixou de compartilhar uma anotação sobre', 'paciente', true],
+  'criar|sessao' => ['marcou uma sessão', '', false], 'alterar|sessao' => ['alterou uma sessão', '', false], 'apagar|sessao' => ['apagou uma sessão', '', false], 'situacao|sessao' => ['mudou a situação de uma sessão', '', false], 'declaracao|sessao' => ['emitiu uma declaração de comparecimento', '', false],
+  'criar|serie' => ['criou sessões fixas', '', false], 'alterar|serie' => ['alterou sessões fixas', '', false],
+  'criar|lancamento' => ['criou um lançamento financeiro', '', false], 'alterar|lancamento' => ['alterou um lançamento financeiro', '', false], 'cancelar|lancamento' => ['cancelou um lançamento financeiro', '', true],
+  'baixa|lancamento' => ['registrou um pagamento', '', false], 'estorno|lancamento' => ['estornou um pagamento', '', true], 'reabrir|lancamento' => ['reabriu um lançamento', '', false],
+  'emitir|recibo' => ['emitiu um recibo', '', false], 'cancelar|recibo' => ['cancelou um recibo', '', true],
+  'criar|pacote' => ['criou um pacote de sessões', '', false], 'alterar|pacote' => ['alterou um pacote de sessões', '', false], 'apagar|pacote' => ['apagou um pacote de sessões', '', true], 'encerrar|pacote' => ['encerrou um pacote de sessões', '', false], 'reabrir|pacote' => ['reabriu um pacote de sessões', '', false],
+  'criar|recorrente' => ['criou uma despesa fixa', '', false], 'alterar|recorrente' => ['alterou uma despesa fixa', '', false], 'apagar|recorrente' => ['apagou uma despesa fixa', '', true],
+  'criar|fornecedor' => ['cadastrou um fornecedor', '', false], 'alterar|fornecedor' => ['alterou um fornecedor', '', false], 'apagar|fornecedor' => ['apagou um fornecedor', '', true],
+  'criar|conta_fin' => ['criou uma conta bancária ou cartão', '', false], 'alterar|conta_fin' => ['alterou uma conta bancária ou cartão', '', false],
+  'criar|transferencia' => ['registrou uma transferência', '', false], 'apagar|transferencia' => ['apagou uma transferência', '', true],
+  'importar|extrato' => ['importou um extrato', '', false], 'apagar|extrato' => ['apagou um extrato importado', '', true], 'conciliar|extrato_item' => ['conciliou um item do extrato', '', false], 'lancar|extrato_item' => ['lançou um item do extrato', '', false],
+  'importar|pacientes' => ['importou pacientes de uma planilha', '', true], 'importar|lancamentos' => ['importou lançamentos de uma planilha', '', false],
+  'convidar|usuario' => ['convidou', 'usuario', true], 'reenviar_convite|usuario' => ['reenviou o convite de', 'usuario', false], 'convite_aceito|usuario' => ['aceitou o convite e criou o acesso', '', true],
+  'alterar|usuario' => ['alterou o acesso de', 'usuario', true], 'desativar|usuario' => ['desativou o acesso de', 'usuario', true], 'reativar|usuario' => ['reativou o acesso de', 'usuario', true],
+  'link_senha|usuario' => ['enviou um link de nova senha para', 'usuario', true], 'senha_alterada|usuario' => ['trocou a própria senha', '', true],
+  'vincular_login|profissional' => ['ligou um profissional a um login', '', true],
+  'criar|chamado' => ['abriu um chamado para a CM', '', false], 'responder|chamado' => ['respondeu um chamado', '', false],
+];
+
+function psi_atividade_item(array $a, array $pacientes, array $pessoas): array {
+  $chave = $a['acao'] . '|' . $a['entidade']; $ev = PSI_EVENTOS[$chave] ?? null;
+  $det = $a['detalhe_json'] ? (json_decode((string)$a['detalhe_json'], true) ?: []) : [];
+  $texto = $ev ? $ev[0] : str_replace('_', ' ', (string)$a['acao']) . ' · ' . str_replace('_', ' ', (string)$a['entidade']);
+  $alvo = '';
+  if ($ev && $ev[1] === 'paciente') { $pid = $a['entidade'] === 'paciente' ? (int)$a['entidade_id'] : (int)($det['pacienteId'] ?? 0); $alvo = $pid ? ($pacientes[$pid] ?? 'um paciente (cadastro apagado)') : ''; }
+  if ($ev && $ev[1] === 'usuario') { $alvo = $pessoas[(int)$a['entidade_id']] ?? 'uma pessoa'; }
+  if ($a['entidade'] === 'usuario' && isset($det['papel']) && in_array($a['acao'], ['convidar', 'alterar'], true)) $alvo .= ' (perfil: ' . psi_papel_rotulo((string)$det['papel']) . ')';
+  return ['id' => (int)$a['id'], 'quando' => str_replace(' ', 'T', (string)$a['criado_em']) . 'Z', 'usuarioId' => $a['usuario_id'] === null ? null : (int)$a['usuario_id'], 'quem' => $a['usuario_nome'] ?: 'Sistema',
+    'texto' => $texto, 'alvo' => trim($alvo), 'sensivel' => $ev ? $ev[2] : false, 'acao' => $a['acao'], 'entidade' => $a['entidade']];
+}
+
 function psi_registrar_rotas_usuarios(PsiRoteador $r): void {
   /** Equipe, uso do limite e papéis que a pessoa logada pode atribuir. */
   $r->add('GET', 'usuarios', function () {
     $perfis = []; foreach (PSI_PAPEIS as $k => $pp) $perfis[] = ['chave' => $k, 'rotulo' => $pp['rotulo'], 'descricao' => $pp['descricao']];
     return ['itens' => psi_usuarios_da_conta(), 'acessos' => psi_acessos_info(), 'papeis' => psi_papeis_atribuiveis(), 'perfis' => $perfis];
+  });
+
+  /** Histórico de atividades da conta (trilha de auditoria): quem fez o quê e quando. Só dono e administrador. Nunca mostra o conteúdo de anotações. */
+  $r->add('GET', 'atividades', function () {
+    $db = psi_db(); $c = psi_conta_id();
+    $limite = 40; $antes = psi_int($_GET['antes'] ?? null, 1, null, 'antes'); $pessoa = psi_int($_GET['pessoa'] ?? null, 1, null, 'pessoa'); $so = ($_GET['sensiveis'] ?? '') === '1';
+    $onde = ['a.conta_id = ?']; $par = [$c];
+    if ($antes !== null) { $onde[] = 'a.id < ?'; $par[] = $antes; }
+    if ($pessoa !== null) { $onde[] = 'a.usuario_id = ?'; $par[] = $pessoa; }
+    if ($so) {
+      $chaves = array_keys(array_filter(PSI_EVENTOS, fn($e) => $e[2]));
+      $onde[] = '(' . implode(' OR ', array_fill(0, count($chaves), '(a.acao = ? AND a.entidade = ?)')) . ')';
+      foreach ($chaves as $k) { [$ac, $en] = explode('|', $k); $par[] = $ac; $par[] = $en; }
+    }
+    $s = $db->prepare('SELECT a.id, a.usuario_id, a.acao, a.entidade, a.entidade_id, a.detalhe_json, a.criado_em, u.nome AS usuario_nome FROM psi_auditoria a LEFT JOIN psi_usuarios u ON u.id = a.usuario_id WHERE '
+      . implode(' AND ', $onde) . ' ORDER BY a.id DESC LIMIT ' . ($limite + 1));
+    $s->execute($par); $linhas = $s->fetchAll(); $tem = count($linhas) > $limite; $linhas = array_slice($linhas, 0, $limite);
+    // nomes de pacientes e pessoas citados nesta página (uma consulta cada)
+    $pids = []; $uids = [];
+    foreach ($linhas as $a) {
+      $det = $a['detalhe_json'] ? (json_decode((string)$a['detalhe_json'], true) ?: []) : [];
+      if ($a['entidade'] === 'paciente' && ctype_digit((string)$a['entidade_id'])) $pids[] = (int)$a['entidade_id'];
+      if (isset($det['pacienteId'])) $pids[] = (int)$det['pacienteId'];
+      if ($a['entidade'] === 'usuario' && ctype_digit((string)$a['entidade_id'])) $uids[] = (int)$a['entidade_id'];
+    }
+    $pacientes = []; $pessoas = [];
+    if ($pids = array_values(array_unique($pids))) { $q = $db->prepare('SELECT id, nome FROM psi_pacientes WHERE conta_id = ? AND id IN (' . implode(',', array_fill(0, count($pids), '?')) . ')'); $q->execute(array_merge([$c], $pids)); foreach ($q->fetchAll() as $x) $pacientes[(int)$x['id']] = $x['nome']; }
+    if ($uids = array_values(array_unique($uids))) { $q = $db->prepare('SELECT id, nome FROM psi_usuarios WHERE conta_id = ? AND id IN (' . implode(',', array_fill(0, count($uids), '?')) . ')'); $q->execute(array_merge([$c], $uids)); foreach ($q->fetchAll() as $x) $pessoas[(int)$x['id']] = $x['nome']; }
+    $itens = array_map(fn($a) => psi_atividade_item($a, $pacientes, $pessoas), $linhas);
+    return ['itens' => $itens, 'mais' => $tem, 'proximo' => $tem ? (int)end($itens)['id'] : null, 'pessoas' => array_map(fn($u) => ['id' => $u['id'], 'nome' => $u['nome']], psi_usuarios_da_conta())];
   });
 
   /** Convida uma pessoa: cria o acesso (sem senha) e manda o link para ela criar a própria senha. */
