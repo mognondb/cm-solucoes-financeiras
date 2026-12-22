@@ -104,6 +104,20 @@ function psi_registrar_rotas_documentos(PsiRoteador $r): void {
     psi_auditar('cancelar', 'recibo', $id); return ['ok' => true];
   });
 
+  /* Declaração de comparecimento: dados de uma sessão REALIZADA para o navegador montar o PDF. Não leva nenhum dado clínico:
+     só quem compareceu, quando, e quem declara. */
+  $r->add('GET', 'agenda/{id}/declaracao', function ($p) {
+    $db = psi_db(); $c = psi_conta_id(); $conta = PsiSessao::$conta; $id = (int)$p['id'];
+    $q = $db->prepare("SELECT a.inicio, a.fim, a.status, a.tipo, a.profissional_id, pa.nome AS paciente, pa.cpf AS cpf FROM psi_agendamentos a JOIN psi_pacientes pa ON pa.id = a.paciente_id AND pa.conta_id = a.conta_id WHERE a.id = ? AND a.conta_id = ?");
+    $q->execute([$id, $c]); $a = $q->fetch(); if (!$a || $a['tipo'] !== 'sessao') psi_erro('Sessão não encontrada.', 404);
+    if ($a['status'] !== 'realizada') psi_erro('A declaração só pode ser emitida para sessões marcadas como realizadas.', 422);
+    $emit = null; if ($a['profissional_id'] !== null) { $e = $db->prepare('SELECT nome, crp FROM psi_profissionais WHERE id = ? AND conta_id = ?'); $e->execute([$a['profissional_id'], $c]); $emit = $e->fetch() ?: null; }
+    $local = trim(($conta['cidade'] ?? '') . (($conta['cidade'] ?? '') && ($conta['uf'] ?? '') ? '/' : '') . ($conta['uf'] ?? '')) ?: null;
+    psi_auditar('declaracao', 'sessao', $id);
+    return ['pacienteNome' => $a['paciente'], 'pacienteCpf' => $a['cpf'], 'inicio' => $a['inicio'], 'fim' => $a['fim'], 'consultorio' => $conta['nome'] ?? null, 'local' => $local,
+      'emitenteNome' => $emit['nome'] ?? (PsiSessao::$usuario['nome'] ?? $conta['nome']), 'emitenteCrp' => ($emit['crp'] ?? null) ?: ($conta['crp'] ?? null), 'emitenteDoc' => $conta['documento'] ?? null];
+  });
+
   /* ================= relatórios ================= */
   $r->add('GET', 'relatorios/resultado', function () {
     $mes = (string)($_GET['mes'] ?? substr(psi_hoje(), 0, 7)); [$ini, $fim] = psi_intervalo_mes($mes); $c = psi_conta_id(); $db = psi_db();
@@ -120,6 +134,38 @@ function psi_registrar_rotas_documentos(PsiRoteador $r): void {
     $social = ['sessoes' => (int)$soc['n'], 'comValorDeTabela' => (int)$soc['com_tabela'], 'sessoesTotal' => $sessoes, 'percentual' => $sessoes ? (int)round((int)$soc['n'] * 100 / $sessoes) : 0, 'descontoConcedido' => (int)$soc['desconto'], 'cobrado' => (int)$soc['cobrado'], 'recebido' => (int)$sr->fetchColumn()];
     return ['mes' => $mes, 'social' => $social, 'receitas' => $rec, 'despesas' => $des, 'totais' => ['receitas' => $totRec, 'despesas' => $totDes, 'resultado' => $totRec - $totDes, 'despesasFixas' => $fixas, 'despesasVariaveis' => $totDes - $fixas, 'sessoesRealizadas' => $sessoes, 'ticketMedio' => $sessoes ? intdiv($totRec, $sessoes) : null],
       'anterior' => ['receitas' => $aRec, 'despesas' => $aDes, 'resultado' => $aRec - $aDes], 'topPacientes' => array_map(fn($x) => ['id' => (int)$x['id'], 'nome' => $x['nome'], 'valor' => (int)$x['v']], $q->fetchAll())];
+  });
+
+  /* Agenda e pacientes: como o consultório está funcionando (faltas, horas, ticket médio, dias mais cheios, previsão do mês, pacientes).
+     Conta só sessões (não bloqueios). Taxa de falta = faltas (com ou sem justificativa) ÷ (realizadas + faltas). */
+  $r->add('GET', 'relatorios/agenda', function () {
+    $mes = (string)($_GET['mes'] ?? substr(psi_hoje(), 0, 7)); [$ini, $fim] = psi_intervalo_mes($mes); $c = psi_conta_id(); $db = psi_db();
+    $resumo = function (string $i, string $f) use ($db, $c): array {
+      $q = $db->prepare("SELECT status, COUNT(*) AS n, COALESCE(SUM(TIMESTAMPDIFF(MINUTE, inicio, fim)), 0) AS minutos, COALESCE(SUM(CASE WHEN cobrar = 1 THEN valor ELSE 0 END), 0) AS valor, COALESCE(SUM(cobrar = 1), 0) AS cobradas
+        FROM psi_agendamentos WHERE conta_id = ? AND tipo = 'sessao' AND inicio >= ? AND inicio < ? GROUP BY status");
+      $q->execute([$c, $i . ' 00:00:00', psi_somar_dias($f, 1) . ' 00:00:00']); $m = [];
+      foreach ($q->fetchAll() as $l) $m[$l['status']] = $l;
+      $n = fn(string $k): int => (int)($m[$k]['n'] ?? 0);
+      $realizadas = $n('realizada'); $faltas = $n('falta'); $justificadas = $n('falta_justificada'); $base = $realizadas + $faltas + $justificadas; $cobradas = (int)($m['realizada']['cobradas'] ?? 0);
+      return ['realizadas' => $realizadas, 'faltas' => $faltas, 'faltasJustificadas' => $justificadas, 'canceladas' => $n('cancelada'),
+        'taxaFalta' => $base ? round(($faltas + $justificadas) * 100 / $base, 1) : 0.0, 'horas' => round((int)($m['realizada']['minutos'] ?? 0) / 60, 1),
+        'ticketMedio' => $cobradas ? (int)round((int)$m['realizada']['valor'] / $cobradas) : 0];
+    };
+    $atual = $resumo($ini, $fim); $ant = psi_somar_meses($ini, -1); [$aIni, $aFim] = psi_intervalo_mes(substr($ant, 0, 7)); $anterior = $resumo($aIni, $aFim);
+    $agora = psi_agora_local(); $de = $ini . ' 00:00:00'; $ate = psi_somar_dias($fim, 1) . ' 00:00:00';
+    $q = $db->prepare("SELECT DAYOFWEEK(inicio) AS d, SUM(status = 'realizada') AS realizadas, SUM(status IN ('falta', 'falta_justificada')) AS faltas FROM psi_agendamentos
+      WHERE conta_id = ? AND tipo = 'sessao' AND inicio >= ? AND inicio < ? GROUP BY DAYOFWEEK(inicio)"); $q->execute([$c, $de, $ate]);
+    $dias = array_fill(0, 7, ['realizadas' => 0, 'faltas' => 0]);
+    foreach ($q->fetchAll() as $l) $dias[(int)$l['d'] - 1] = ['realizadas' => (int)$l['realizadas'], 'faltas' => (int)$l['faltas']];   // 0 = domingo
+    $f = $db->prepare("SELECT COUNT(*) AS n, COALESCE(SUM(CASE WHEN cobrar = 1 THEN valor ELSE 0 END), 0) AS valor FROM psi_agendamentos WHERE conta_id = ? AND tipo = 'sessao' AND status IN ('agendada', 'confirmada') AND inicio >= ? AND inicio >= ? AND inicio < ?");
+    $f->execute([$c, $de, $agora, $ate]); $futuras = $f->fetch();
+    $sr = $db->prepare("SELECT COUNT(*) FROM psi_agendamentos WHERE conta_id = ? AND tipo = 'sessao' AND status IN ('agendada', 'confirmada') AND inicio >= ? AND inicio < ? AND inicio < ?"); $sr->execute([$c, $de, $ate, $agora]);
+    $p = $db->prepare("SELECT COUNT(*) AS ativos, COALESCE(AVG(CASE WHEN desde IS NOT NULL THEN TIMESTAMPDIFF(MONTH, desde, ?) END), 0) AS meses, COALESCE(SUM(desde >= ? AND desde <= ?), 0) AS novos FROM psi_pacientes WHERE conta_id = ? AND status = 'ativo'");
+    $p->execute([psi_hoje(), $ini, $fim, $c]); $pac = $p->fetch();
+    $a = $db->prepare("SELECT COUNT(DISTINCT paciente_id) FROM psi_agendamentos WHERE conta_id = ? AND tipo = 'sessao' AND status = 'realizada' AND inicio >= ? AND inicio < ?"); $a->execute([$c, $de, $ate]); $atendidos = (int)$a->fetchColumn();
+    return ['mes' => $mes, 'atual' => $atual, 'anterior' => $anterior, 'diasDaSemana' => $dias,
+      'previsao' => ['sessoesPorAcontecer' => (int)$futuras['n'], 'valorPrevisto' => (int)$futuras['valor'], 'passadasSemRegistro' => (int)$sr->fetchColumn()],
+      'pacientes' => ['ativos' => (int)$pac['ativos'], 'novosNoMes' => (int)$pac['novos'], 'mesesDeAcompanhamento' => round((float)$pac['meses'], 1), 'atendidosNoMes' => $atendidos, 'sessoesPorPaciente' => $atendidos ? round($atual['realizadas'] / $atendidos, 1) : 0]];
   });
 
   /* Apoio ao carnê-leão: rendimentos recebidos de pessoas físicas, por pagador, e as despesas que podem entrar no livro-caixa. NÃO calcula o imposto. */

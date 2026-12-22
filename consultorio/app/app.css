@@ -288,3 +288,4 @@ button.tit-btn { display: block; max-width: 100%; background: none; border: 0; p
 @media (pointer: coarse) { .btn, .btn-peq { min-height: 44px; } .btn-peq { padding: 8px 14px; } .chip { min-height: 44px; display: inline-flex; align-items: center; } .link { min-height: 44px; padding: 10px 8px; display: inline-flex; align-items: center; } .modal-x, .faixa .fx-x { min-width: 44px; min-height: 44px; } .voltar { display: inline-flex; align-items: center; min-height: 44px; } button.tit-btn { min-height: 40px; } .linha .tit a { display: block; padding: 8px 0; } }
 .ag-ev small { font-size: 12px; }
 .cx-menor { font-weight: 600; fill: var(--oliva-esc); }
+.aviso-rs { background: var(--atencao-bg); border-color: #ecdcb8; color: var(--atencao); font-size: .88rem; margin-bottom: 16px; padding: 12px 16px; } .aviso-rs a { color: inherit; font-weight: 600; }

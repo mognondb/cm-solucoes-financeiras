@@ -37,6 +37,9 @@ Pense em um "Conta Azul" feito para essa rotina, com a agenda no centro: o que a
 | G6 | Movimentações bancárias: o que entrou e saiu das contas dia a dia (dias expansíveis), saldo, não conciliado por dia, uma conta ou todas | feito |
 | G7 | Anotações das sessões: texto de apoio por sessão (agenda) ou avulso, reunido na ficha do paciente, criptografado | feito |
 | G8 | Chamados: o profissional relata problema de funcionamento/estrutura ou falta de ferramenta; a CM responde pelo painel administrativo | feito |
+| H1 | Acessibilidade e clareza das telas (axe-core com zero achados), fontes próprias, Início com números primeiro, menu com Ajuda e Configurações fixas, paciente com busca na nova sessão, gráfico do caixa com valores | feito |
+| H2 | Relatório "Agenda e pacientes": faltas, horas, ticket médio, dias da semana, previsão do mês e perfil dos pacientes | feito |
+| H3 | Declaração de comparecimento em PDF (sem dado clínico) e avisos do Receita Saúde (tela Recibos e janela de pagamento) | feito |
 
 Rotas do aplicativo que ainda não têm tela aparecem como "Em construção" (lista `PRONTAS` em `app/main.js`: ao criar uma tela, acrescente-a ali).
 O hash aceita parâmetros (`#/agenda?paciente=12`): a tela recebe `abrir(el, resto, consulta)`.
@@ -331,6 +334,12 @@ Canal para o profissional dizer **o que está errado ou faltando** sem sair do p
 - **Atendimento pelo painel da CM**: seção **Chamados** (grupo Plataforma, `admin/chamados.js`): filtros "Aguardando a CM" (padrão, com selo no menu e no título da aba), "Em aberto", "Encerrados" e "Todos", busca por título, consultório ou e-mail, e janela com os dados do chamado, a conversa e o campo de resposta com a nova situação (se ficar em "Manter" um chamado aberto passa a "Em análise"). Usa as rotas `admin/chamados*` (HTTP Basic com a mesma senha do painel). O painel confere novos chamados a cada 3 minutos com a aba visível.
 - **Privacidade**: o formulário e o campo de resposta avisam para **não escrever dados de pacientes**; a CM atende o chamado e pode ver o que o profissional escreveu. O texto fica em claro no banco (diferente das anotações das sessões). Entra na exportação (`conta/exportar`: `chamados` e `mensagens_dos_chamados`) e é apagado com a conta. Termos e política mencionam o canal. **Rascunho: precisa de revisão jurídica antes de abrir ao público.**
 - **Fora do escopo por enquanto**: anexos e capturas de tela (o profissional descreve o problema em texto).
+
+### Agenda e pacientes (H2) e declaração de comparecimento (H3)
+
+- `GET relatorios/agenda?mes=AAAA-MM` (`rotas_documentos.php`): conta só sessões (não bloqueios). **Taxa de falta** = faltas (com ou sem justificativa) ÷ (realizadas + faltas). **Ticket médio** = valor das sessões realizadas *cobradas por sessão* ÷ quantidade (quem paga mensalidade tem `cobrar = 0` e não entra). Horas = soma de `fim − inicio` das realizadas. A previsão usa `psi_agora_local()` (a agenda guarda horário local). Aba "Agenda e pacientes" em `app/telas/relatorios.js`.
+- `GET agenda/{id}/declaracao`: só para sessão **realizada** (422 nas demais). Devolve quem compareceu, quando e quem declara; **nenhum** valor, observação ou dado clínico. O PDF é montado no navegador (`montarDeclaracaoPdf` em `app/recibo-pdf.js`), com opção de mostrar horário, CPF e finalidade. O botão está no detalhe da sessão realizada (`telas/agenda.js`). A rota grava uma linha de auditoria (`declaracao`, `sessao`).
+- **Receita Saúde:** a tela Recibos e a janela "Registrar pagamento" avisam que o recibo do Áxis não substitui o do Receita Saúde (profissionais de saúde que atendem como pessoa física). O texto aponta para as perguntas e respostas da Receita; confirmar regras vigentes com o contador.
 
 ## Testar localmente
 

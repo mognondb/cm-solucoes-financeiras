@@ -97,7 +97,8 @@ export async function abrirPagamento(l, depois) {
     <p style="margin:0 0 12px"><strong>${l.descricao}</strong>${l.paciente ? html`<br><span class="suave">${l.paciente.nome}</span>` : l.contraparte ? html`<br><span class="suave">${l.contraparte}</span>` : ''}<br><span class="suave peq">Saldo em aberto: ${brl(l.restante)}${l.pago ? ` (já pago ${brl(l.pago)})` : ''}</span></p>
     <div class="grade-2">${campoDinheiro({ id: 'valor', rotulo: pagar ? 'Valor pago' : 'Valor recebido', valor: l.restante, obrig: true, ajuda: 'Pode ser menos que o saldo: fica o restante em aberto.' })}${campo({ id: 'data', rotulo: 'Data do pagamento', tipo: 'date', valor: App.hoje, obrig: true, extra: `max="${App.hoje}"` })}</div>
     <div class="grade-2">${campo({ id: 'forma', rotulo: 'Forma de pagamento', valor: forma, opcoes: FORMAS })}${campo({ id: 'contaFinId', rotulo: pagar ? 'Saiu de' : 'Entrou em', valor: contas[0] ? contas[0].id : '', opcoes: contas.map((c) => [c.id, c.nome + (c.tipo === 'cartao' ? ' (cartão)' : '')]) })}</div>
-    ${campo({ id: 'obs', rotulo: 'Observação', extra: 'maxlength="200"' })}</div>`, acoes: [{ id: 'cancelar', rotulo: 'Cancelar' }, { id: 'salvar', rotulo: pagar ? 'Registrar saída' : 'Registrar pagamento', classe: 'btn-pri' }] });
+    ${campo({ id: 'obs', rotulo: 'Observação', extra: 'maxlength="200"' })}
+    ${pagar ? '' : html`<p class="suave peq" style="margin:0">Atende como pessoa física? Emita também o recibo no Receita Saúde, no dia do pagamento. <a href="#/recibos" data-fechar>Saiba mais</a></p>`}</div>`, acoes: [{ id: 'cancelar', rotulo: 'Cancelar' }, { id: 'salvar', rotulo: pagar ? 'Registrar saída' : 'Registrar pagamento', classe: 'btn-pri' }] });
   const form = $('form', m.el);
   m.el.addEventListener('click', async (e) => {
     const b = e.target.closest('[data-acao]'); if (!b) return; if (b.dataset.acao === 'cancelar') return m.fechar();

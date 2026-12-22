@@ -11,7 +11,7 @@ export async function abrir(el) {
   raiz = el; est.mes = est.mes || App.hoje.slice(0, 7); el.onclick = clique; await carregar();
 }
 async function carregar() {
-  const rota = est.aba === 'resultado' ? 'relatorios/resultado' : 'relatorios/carne-leao';
+  const rota = est.aba === 'resultado' ? 'relatorios/resultado' : est.aba === 'agenda' ? 'relatorios/agenda' : 'relatorios/carne-leao';
   try { const d = await api.get(`${rota}?mes=${est.mes}`); desenhar(d); } catch (e) { montar(raiz, html`<div class="cartao vazio"><h2>Não foi possível carregar</h2><p>${e.message}</p></div>`); }
 }
 
@@ -33,8 +33,37 @@ function barras(itens, total, cor) {
 function desenhar(d) {
   const nav = html`<div class="ag-nav"><button class="btn btn-sec btn-peq" data-mes="-1" aria-label="Mês anterior">‹</button><strong style="align-self:center;min-width:150px;text-align:center">${mesAno(est.mes + '-01')}</strong><button class="btn btn-sec btn-peq" data-mes="1" aria-label="Próximo mês">›</button></div>`;
   montar(raiz, html`<div class="cabeca"><div><h1>Relatórios</h1><p>Para saber como o consultório está e organizar a declaração.</p></div>${nav}</div>
-    <div class="abas" role="tablist"><button role="tab" aria-selected="${est.aba === 'resultado'}" data-aba="resultado">Resultado do mês</button><button role="tab" aria-selected="${est.aba === 'carne'}" data-aba="carne">Apoio ao carnê-leão</button></div>
-    ${est.aba === 'resultado' ? resultado(d) : carne(d)}`);
+    <div class="abas" role="tablist"><button role="tab" aria-selected="${est.aba === 'resultado'}" data-aba="resultado">Resultado do mês</button><button role="tab" aria-selected="${est.aba === 'carne'}" data-aba="carne">Apoio ao carnê-leão</button><button role="tab" aria-selected="${est.aba === 'agenda'}" data-aba="agenda">Agenda e pacientes</button></div>
+    ${est.aba === 'resultado' ? resultado(d) : est.aba === 'agenda' ? agenda(d) : carne(d)}`);
+}
+
+const SEMANA = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
+const comparar = (atual, ant, unid = '') => (ant === 0 && atual === 0 ? 'Sem dados no mês anterior' : ant === 0 ? 'Mês anterior sem dados' : `${atual >= ant ? '▲' : '▼'} ${Math.abs(Math.round(((atual - ant) / ant) * 100))}% sobre o mês anterior${unid}`);
+const num1 = (n) => String(n).replace('.', ',');
+
+/** Agenda e pacientes: faltas, horas, ticket médio, dias mais cheios, previsão e perfil dos pacientes. */
+function agenda(d) {
+  const a = d.atual; const ant = d.anterior; const p = d.pacientes; const pv = d.previsao;
+  const maior = Math.max(1, ...d.diasDaSemana.map((x) => x.realizadas + x.faltas));
+  const dias = [1, 2, 3, 4, 5, 6, 0].map((i) => [SEMANA[i], d.diasDaSemana[i]]).filter(([, x], k) => k < 5 || x.realizadas + x.faltas > 0);
+  const temDados = a.realizadas + a.faltas + a.faltasJustificadas > 0;
+  return html`<div class="kpis">
+      <div class="kpi ok"><span>Sessões realizadas</span><strong>${a.realizadas}</strong><small class="suave">${comparar(a.realizadas, ant.realizadas)}</small></div>
+      <div class="kpi ${a.taxaFalta >= 15 ? 'alerta' : ''}"><span>Taxa de falta</span><strong>${num1(a.taxaFalta)}%</strong><small class="suave">${a.faltas} sem aviso · ${a.faltasJustificadas} justificada${a.faltasJustificadas === 1 ? '' : 's'}</small></div>
+      <div class="kpi"><span>Horas atendidas</span><strong>${num1(a.horas)} h</strong><small class="suave">${comparar(a.horas, ant.horas)}</small></div>
+      <div class="kpi"><span>Ticket médio</span><strong>${a.ticketMedio ? brl(a.ticketMedio) : '—'}</strong><small class="suave">Só sessões cobradas por sessão</small></div></div>
+    ${temDados ? '' : html`<div class="cartao vazio"><h2>Sem sessões registradas neste mês</h2><p>Quando as sessões forem marcadas como realizadas ou como falta, os números aparecem aqui.</p></div>`}
+    <div class="cols"><div class="cartao"><div class="cartao-t"><h2>Dias da semana</h2><span class="suave peq">sessões realizadas e faltas</span></div>
+        ${temDados ? html`<ul class="lista">${dias.map(([nome, x]) => html`<li class="linha" style="display:block"><div style="display:flex;justify-content:space-between;gap:10px"><span class="tit">${nome}</span><span class="num suave">${x.realizadas} realizada${x.realizadas === 1 ? '' : 's'}${x.faltas ? ` · ${x.faltas} falta${x.faltas === 1 ? '' : 's'}` : ''}</span></div>
+          <div class="rl-barra"><i style="width:${Math.round(((x.realizadas + x.faltas) / maior) * 100)}%;background:var(--oliva)"></i></div></li>`)}</ul>` : html`<p class="suave" style="margin:0">Nada neste mês.</p>`}</div>
+      <div><div class="cartao"><div class="cartao-t"><h2>O que ainda vem neste mês</h2></div>
+          <p style="margin:0 0 6px"><strong>${pv.sessoesPorAcontecer}</strong> ${pv.sessoesPorAcontecer === 1 ? 'sessão marcada' : 'sessões marcadas'} daqui para frente${pv.valorPrevisto ? html`, cerca de <strong>${brl(pv.valorPrevisto)}</strong> em cobranças por sessão` : ''}.</p>
+          ${pv.passadasSemRegistro ? html`<p class="aviso-clinico" style="margin:8px 0 0">${pv.passadasSemRegistro} ${pv.passadasSemRegistro === 1 ? 'sessão deste mês já passou e ainda está' : 'sessões deste mês já passaram e ainda estão'} como “agendada”. <a href="#/agenda">Registrar na agenda</a></p>` : ''}</div>
+        <div class="cartao"><div class="cartao-t"><h2>Pacientes</h2></div><dl class="detalhes">
+          <dt>Ativos</dt><dd>${p.ativos}</dd><dt>Novos neste mês</dt><dd>${p.novosNoMes}</dd>
+          <dt>Atendidos no mês</dt><dd>${p.atendidosNoMes}${p.atendidosNoMes ? ` · ${num1(p.sessoesPorPaciente)} sessões por paciente` : ''}</dd>
+          <dt>Tempo médio de acompanhamento</dt><dd>${p.ativos ? `${num1(p.mesesDeAcompanhamento)} ${p.mesesDeAcompanhamento === 1 ? 'mês' : 'meses'}` : '—'}</dd></dl></div></div></div>
+    <p class="suave peq">Taxa de falta = faltas (com ou sem justificativa) ÷ (sessões realizadas + faltas). Horas e ticket médio contam só sessões realizadas. Pacientes que pagam mensalidade não entram no ticket médio.</p>`;
 }
 
 function resultado(d) {

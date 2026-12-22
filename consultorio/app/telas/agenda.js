@@ -5,6 +5,7 @@ import { App, carregarBase, servicoPorId, profissionalPorId, somenteLeitura } fr
 import { linkConfirmacao, mudarSituacaoSessao } from '../financeiro.js';
 import { blocoAnotacaoDaSessao } from '../anotacoes.js';
 import { combo, ligarCombos } from '../combo.js';
+import { baixarDeclaracaoPdf } from '../recibo-pdf.js';
 import { html, raw, montar, $, $$, abrirModal, confirmar, aviso, campo, campoDinheiro, dadosForm, lerReais, brl, selo, DIAS, DIAS_CURTOS, MESES, dataBR, dataLonga, dataDe, isoDe, somarDias, somarMeses, inicioMes, fimMes, diaSemana, hhmm, linkWhats, preencher, primeiroNome } from '../ui.js';
 
 const PX_HORA = 56;
@@ -160,6 +161,24 @@ function textoCobranca(a) {
   if (!a.cobrar) return a.pac.modalidade === 'mensal' ? 'Coberta pela mensalidade.' : 'Sem cobrança.';
   return a.valor ? `${brl(a.valor)}${a.social ? ` · preço social${a.valorCheio > a.valor ? ` (desconto de ${brl(a.valorCheio - a.valor)})` : ''}` : ''} · gera cobrança quando for realizada.` : 'Valor não definido.';
 }
+/** Declaração de comparecimento em PDF (sem dado clínico): a pessoa escolhe o que aparece e baixa. */
+async function declaracao(a) {
+  let d; try { d = await api.get(`agenda/${a.id}/declaracao`); } catch (e) { aviso(e.message, 'erro'); return; }
+  const m = abrirModal({ titulo: 'Declaração de comparecimento', corpo: html`<p class="suave peq" style="margin-top:0">Confirma que ${d.pacienteNome} esteve no atendimento de ${dataLonga(d.inicio.slice(0, 10))}. Não leva nenhuma informação clínica.</p>
+    <label class="marca"><input type="checkbox" name="incluirHorario" checked><span>Mostrar o horário (das ${hhmm(d.inicio)} às ${hhmm(d.fim)})</span></label>
+    ${d.pacienteCpf ? html`<label class="marca"><input type="checkbox" name="incluirCpf"><span>Mostrar o CPF do paciente</span></label>` : ''}
+    ${campo({ id: 'finalidade', rotulo: 'Para que serve (opcional)', placeholder: 'Ex.: apresentação ao empregador', extra: 'maxlength="120"', ajuda: 'Sem isso, o texto diz "para os devidos fins".' })}`,
+    acoes: [{ id: 'cancelar', rotulo: 'Cancelar' }, { id: 'baixar', rotulo: 'Baixar PDF', classe: 'btn-pri' }] });
+  m.el.addEventListener('click', async (e) => {
+    const b = e.target.closest('[data-acao]'); if (!b) return;
+    if (b.dataset.acao === 'cancelar') return m.fechar();
+    if (b.dataset.acao !== 'baixar') return;
+    const f = $('form', m.el); b.disabled = true;
+    try { await baixarDeclaracaoPdf({ ...d, incluirHorario: f.elements.incluirHorario.checked, incluirCpf: !!(f.elements.incluirCpf && f.elements.incluirCpf.checked), finalidade: (f.elements.finalidade.value || '').trim(), dataEmissao: App.hoje }); m.fechar(); aviso('Declaração gerada.'); }
+    catch (er) { aviso(er.message || 'Não foi possível gerar o PDF.', 'erro'); b.disabled = false; }
+  });
+}
+
 function detalhe(a) {
   if (!a) return;
   const pode = !somenteLeitura(); const bloq = a.tipo === 'bloqueio';
@@ -171,11 +190,13 @@ function detalhe(a) {
     ${!bloq ? html`<div class="nota-bloco"><h4>Anotações da sessão</h4><div data-nota-alvo><p class="suave peq" style="margin:0">Carregando…</p></div></div>` : ''}
     ${!bloq && pode ? html`<div class="chips" role="group" aria-label="Situação da sessão" style="margin:12px 0">${Object.entries(SESSAO).map(([k, [t]]) => html`<button type="button" class="chip" data-st="${k}" aria-pressed="${a.status === k}">${t}</button>`)}</div>` : ''}
     <div class="pac-acoes">${wa ? html`<a class="btn btn-sec btn-peq" href="${wa}" target="_blank" rel="noopener">Confirmar pelo WhatsApp</a>` : ''}
+      ${!bloq && a.status === 'realizada' ? html`<button class="btn btn-sec btn-peq" data-declaracao>Declaração de comparecimento</button>` : ''}
       ${!bloq ? html`<a class="btn btn-sec btn-peq" href="#/pacientes/${a.pacienteId}" data-fechar>Ver paciente</a>` : ''}
       ${pode ? html`<button class="btn btn-sec btn-peq" data-editar>Remarcar / editar</button><button class="btn btn-ghost btn-peq" data-apagar style="color:var(--perigo)">Apagar</button>` : ''}</div>`, acoes: [] });
   if (!bloq) blocoAnotacaoDaSessao($('[data-nota-alvo]', m.el), a);
   m.el.addEventListener('click', async (e) => {
     const st = e.target.closest('[data-st]'); if (st) { m.fechar(); return mudarStatus(a, st.dataset.st); }
+    if (e.target.closest('[data-declaracao]')) { m.fechar(); return declaracao(a); }
     if (e.target.closest('[data-editar]')) { m.fechar(); return formSessao({ editar: a }); }
     if (e.target.closest('[data-apagar]')) { m.fechar(); return apagar(a); }
     if (e.target.closest('a[href^="#/"]')) m.fechar();

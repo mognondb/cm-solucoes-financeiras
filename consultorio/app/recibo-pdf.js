@@ -70,3 +70,28 @@ export async function montarReciboPdf(r) {
   return doc;
 }
 export async function baixarReciboPdf(r) { const doc = await montarReciboPdf(r); doc.save(`recibo-${String(r.numero).padStart(4, '0')}.pdf`); }
+
+/** Declaração de comparecimento (sem nenhum dado clínico): quem compareceu, quando e quem declara. */
+export async function montarDeclaracaoPdf(d) {
+  const JsPdf = await carregarJsPdf(); const doc = new JsPdf({ unit: 'mm', format: 'a4' }); const L = 20; const W = 170; let y = 24;
+  const txt = (t, x, yy, o = {}) => doc.text(String(t), x, yy, o);
+  doc.setDrawColor(177, 138, 82); doc.setLineWidth(0.6); doc.line(L, 18, L + W, 18);
+  doc.setFont('helvetica', 'bold'); doc.setFontSize(15); doc.setTextColor(63, 76, 57); txt(d.consultorio || d.emitenteNome, L, y); y += 6;
+  doc.setFont('helvetica', 'normal'); doc.setFontSize(9.5); doc.setTextColor(107, 107, 99);
+  const linhaEmit = [d.emitenteNome !== d.consultorio ? d.emitenteNome : null, d.emitenteCrp ? `CRP ${d.emitenteCrp}` : null, d.emitenteDoc ? `${d.emitenteDoc.length === 14 ? 'CNPJ' : 'CPF'} ${fmtCPF(d.emitenteDoc)}` : null].filter(Boolean).join('  ·  ');
+  if (linhaEmit) { txt(linhaEmit, L, y); y += 5; }
+  y += 14; doc.setFont('helvetica', 'bold'); doc.setFontSize(20); doc.setTextColor(46, 46, 46); txt('DECLARAÇÃO DE COMPARECIMENTO', L, y); y += 16;
+  doc.setFont('helvetica', 'normal'); doc.setFontSize(12.5); doc.setTextColor(46, 46, 46);
+  const quem = `${d.pacienteNome}${d.incluirCpf && d.pacienteCpf ? `, CPF ${fmtCPF(d.pacienteCpf)}` : ''}`;
+  const horario = d.incluirHorario ? `, no horário das ${d.inicio.slice(11, 16)} às ${d.fim.slice(11, 16)}` : '';
+  const fim = d.finalidade ? `, para fins de ${d.finalidade}` : ', para os devidos fins';
+  const corpo = `Declaro que ${quem} compareceu a atendimento profissional em ${dataExtenso(d.inicio)}${horario}${fim}.`;
+  const linhas = doc.splitTextToSize(corpo, W); doc.text(linhas, L, y, { lineHeightFactor: 1.7 }); y += linhas.length * 8.2 + 30;
+  doc.text(`${d.local ? `${d.local}, ` : ''}${dataExtenso(d.dataEmissao)}.`, L, y); y += 34;
+  doc.setDrawColor(46, 46, 46); doc.setLineWidth(0.3); doc.line(L + 25, y, L + W - 25, y); y += 5.5;
+  doc.setFont('helvetica', 'bold'); doc.setFontSize(11); txt(d.emitenteNome, L + W / 2, y, { align: 'center' }); y += 5; doc.setFont('helvetica', 'normal'); doc.setFontSize(10); doc.setTextColor(107, 107, 99);
+  const ass = [d.emitenteCrp ? `CRP ${d.emitenteCrp}` : null, d.emitenteDoc ? `${d.emitenteDoc.length === 14 ? 'CNPJ' : 'CPF'} ${fmtCPF(d.emitenteDoc)}` : null].filter(Boolean).join('  ·  '); if (ass) txt(ass, L + W / 2, y, { align: 'center' });
+  doc.setFontSize(8); doc.setTextColor(150, 148, 141); txt('Gerado pelo Áxis', L, 285);
+  return doc;
+}
+export async function baixarDeclaracaoPdf(d) { const doc = await montarDeclaracaoPdf(d); doc.save(`declaracao-comparecimento-${d.inicio.slice(0, 10)}.pdf`); }
