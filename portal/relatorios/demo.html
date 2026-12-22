@@ -3172,6 +3172,8 @@ VIEWS.obras = function (main) {
 /* ---------- fechamento mensal ---------- */
 /* demonstrativo: o fechamento abre sempre no último mês completo */
 function fechMonthDefault() { return U.month(U.addDays(S.ui.base.slice(0, 7) + '-01', -1)); }
+/* período da tendência escolhido na tela (3, 6 ou 12 meses): a tela e o PPT leem o mesmo valor */
+function fechTrendN() { return [3, 6, 12].includes(S.ui.fechTrend) ? S.ui.fechTrend : 6; }
 /* ---------- fechamento mensal: dashboard interativo ----------
    Mesma lógica do Fechamento dos demais relatórios: cascata, tendência, comparativos por categoria,
    adaptada ao modelo de empreiteira (múltiplos CNPJs via S.ui.cnpj, centro de custo = obra). */
@@ -3369,7 +3371,7 @@ VIEWS.fechamento = function (main) {
   const tab = FECH_TABS.some(([k]) => k === S.ui.fechTab) ? S.ui.fechTab : 'balanco';
   const variacao = U.r2(st.res - pv.res);
   const saldoCaixa = U.sum(st.saldos.filter(b => b.cash), b => b.calc);
-  const trendN = [3, 6, 12].includes(S.ui.fechTrend) ? S.ui.fechTrend : 6;
+  const trendN = fechTrendN();
   const series = monthSeries(D.all, S.settings, ym, trendN, c);
   const last3 = trendN === 3 ? series : monthSeries(D.all, S.settings, ym, 3, c);
   const dailyBurn = U.sum(last3, s => s.desp) / last3.length / 30.44;
@@ -3611,11 +3613,13 @@ async function exportFechamentoPpt(ym, prevYm, st, pv, proj, cnpj) {
     footer(s);
 
     /* ---------- Evolução ---------- */
-    const series6 = monthSeries(data().all, S.settings, ym, 6, cnpj);
-    await chartSlide('Evolução do resultado de caixa', 'Últimos 6 meses · ' + subScope, flowChart([
-      { name: 'Receita', cls: 'lnrec', points: series6.map(x => ({ l: U.monthLabel(x.ym), v: x.rec })) },
-      { name: 'Despesa', cls: 'lndesp', points: series6.map(x => ({ l: U.monthLabel(x.ym), v: x.desp })) },
-      { name: 'Resultado', cls: 'lnres', points: series6.map(x => ({ l: U.monthLabel(x.ym), v: x.res })) },
+    const trendN = fechTrendN();   // o mesmo período (3, 6 ou 12 meses) marcado na tela
+    const seriesN = monthSeries(data().all, S.settings, ym, trendN, cnpj);
+    const periodoTxt = 'Últimos ' + trendN + ' meses';
+    await chartSlide('Evolução do resultado de caixa', periodoTxt + ' · ' + subScope, flowChart([
+      { name: 'Receita', cls: 'lnrec', points: seriesN.map(x => ({ l: U.monthLabel(x.ym), v: x.rec })) },
+      { name: 'Despesa', cls: 'lndesp', points: seriesN.map(x => ({ l: U.monthLabel(x.ym), v: x.desp })) },
+      { name: 'Resultado', cls: 'lnres', points: seriesN.map(x => ({ l: U.monthLabel(x.ym), v: x.res })) },
     ], { h: 260 }), { caption: 'Evita julgar o mês isolado: mostra se o resultado deste mês é uma oscilação ou uma tendência.' });
 
     const chartOpt = { valueWidth: 170, w: 1040, labelWidth: 260, rowH: 42 };
@@ -3682,8 +3686,8 @@ async function exportFechamentoPpt(ym, prevYm, st, pv, proj, cnpj) {
       ], porPessoaFolha.slice(0, 14), { colW: [6, 2, 2.3, 1.8] });
       const porClasse = groupSum(st.real.filter(x => x.k === 'despesa' && folhaReal(x)), x => x.folha);
       await chartSlide('Por classe', U.monthLabel(ym) + ' · salário, encargos, benefícios, adiantamentos...', porClasse.length ? hbar2(porClasse.map(x => ({ label: x.k, value: x.v, extra: x.n + ' lanç.', cls: 'wfneg' })), chartOpt) : null);
-      const adiantSeries = series6.map(x => ({ ym: x.ym, v: U.sum(x.real.filter(r => r.k === 'despesa' && r.folha === 'Adiantamentos'), r => r.valor) }));
-      await chartSlide('Adiantamentos — impacto no caixa', 'Últimos 6 meses · ' + subScope, flowChart([{ name: 'Adiantamentos', cls: 'lndesp', points: adiantSeries.map(x => ({ l: U.monthLabel(x.ym), v: x.v })) }], { h: 260, legend: false }), { caption: adiant.length + ' lançamento(s) de adiantamento neste mês, total ' + U.money(U.sum(adiant, r => r.valor)) + '. Mostra o ritmo (semanal/quinzenal) do impacto no caixa.' });
+      const adiantSeries = seriesN.map(x => ({ ym: x.ym, v: U.sum(x.real.filter(r => r.k === 'despesa' && r.folha === 'Adiantamentos'), r => r.valor) }));
+      await chartSlide('Adiantamentos — impacto no caixa', periodoTxt + ' · ' + subScope, flowChart([{ name: 'Adiantamentos', cls: 'lndesp', points: adiantSeries.map(x => ({ l: U.monthLabel(x.ym), v: x.v })) }], { h: 260, legend: false }), { caption: adiant.length + ' lançamento(s) de adiantamento neste mês, total ' + U.money(U.sum(adiant, r => r.valor)) + '. Mostra o ritmo (semanal/quinzenal) do impacto no caixa.' });
     }
 
     /* ---------- Obras (detalhamento é prioridade) ---------- */
