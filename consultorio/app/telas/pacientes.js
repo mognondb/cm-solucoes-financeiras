@@ -1,7 +1,7 @@
 /* Pacientes: lista com busca e filtros, ficha com a situação financeira, anotações das sessões e formulário de cadastro.
    Os campos do cadastro são administrativos (os textos avisam); o que é das sessões vai nas anotações, em espaço próprio e criptografado. */
 import { api, qs } from '../api.js';
-import { App, carregarBase, servicoPorId, profissionalPorId, somenteLeitura } from '../estado.js';
+import { App, carregarBase, servicoPorId, profissionalPorId, somenteLeituraDe, pode as podeCap } from '../estado.js';
 import { cobrarWhatsApp, detalheLancamento, abrirContato, abrirLancamento, CANAL_NOME } from '../financeiro.js';
 import { html, raw, montar, $, $$, abrirModal, confirmar, aviso, campo, campoDinheiro, dadosForm, lerReais, brl, selo, vazio, fmtCPF, fmtTel, dataBR, dataCurta, dataDe, hhmm, diasEntre, linkWhats, preencher, primeiroNome, DIAS, DIAS_CURTOS } from '../ui.js';
 import { venderPacote, abrirPacote, barraPacote, textoSaldo, SELO_PACOTE, pacotesDoPaciente } from '../pacotes.js';
@@ -30,7 +30,7 @@ const rotuloNome = (p) => (p.apelido ? `${p.nome} (${p.apelido})` : p.nome);
 
 /** "Hoje, 10:00", "Amanhã, 10:00", "seg 17/11, 10:00". */
 /** "Anotar" / "Anotação" ao lado de cada sessão da ficha (o ponto indica que já há anotação). */
-const botaoAnotar = (a) => (a.temAnotacao || !somenteLeitura() ? html`<button type="button" class="link peq btn-nota" data-anotar="${a.id}" data-quando="${a.inicio}">${a.temAnotacao ? html`<span class="ponto-nota" aria-hidden="true"></span>Ver anotação` : 'Anotar sessão'}</button>` : '');
+const botaoAnotar = (a) => (podeCap('anotacoes') && (a.temAnotacao || !somenteLeituraDe('anotacoes')) ? html`<button type="button" class="link peq btn-nota" data-anotar="${a.id}" data-quando="${a.inicio}">${a.temAnotacao ? html`<span class="ponto-nota" aria-hidden="true"></span>Ver anotação` : 'Anotar sessão'}</button>` : '');
 
 function quando(dt) {
   if (!dt) return '';
@@ -48,7 +48,7 @@ function resumoCobranca(p) {
 
 /* ================================================================= lista */
 async function lista(el) {
-  const podeEditar = !somenteLeitura();
+  const podeEditar = !somenteLeituraDe('pacientes');
   montar(el, html`<div class="cabeca"><div><h1>Pacientes</h1><p id="pac-sub">&nbsp;</p></div>${podeEditar ? html`<div class="pac-acoes" style="margin:0"><a class="btn btn-sec" href="#/importar?tipo=pacientes">Importar planilha</a><button class="btn btn-pri" id="pac-novo">Novo paciente</button></div>` : ''}</div>
     <div class="filtros"><div class="campo busca"><label class="sr" for="pac-busca">Buscar paciente</label><input id="pac-busca" type="search" placeholder="Buscar por nome, telefone ou CPF" autocomplete="off" value="${filtro.busca}"></div></div>
     <div class="chips" id="pac-chips" role="group" aria-label="Filtrar por situação" style="margin-bottom:14px"></div>
@@ -104,8 +104,8 @@ async function ficha(el, id) {
   try { r = await api.get('pacientes/' + id); } catch (e) {
     montar(el, html`<a class="voltar" href="#/pacientes">← Pacientes</a><div class="cartao vazio"><h2>Paciente não encontrado</h2><p>${e.message}</p></div>`); return;
   }
-  const p = r.paciente; const f = r.financeiro; const podeEditar = !somenteLeitura(); const pacotes = await pacotesDoPaciente(id);
-  let notas = null; try { notas = (await api.get(`pacientes/${id}/anotacoes`)).itens; } catch { /* o cartão mostra o aviso */ }
+  const p = r.paciente; const f = r.financeiro; const podeEditar = !somenteLeituraDe('pacientes'); const pacotes = await pacotesDoPaciente(id);
+  const veNotas = podeCap('anotacoes'); let notas = null; if (veNotas) { try { notas = (await api.get(`pacientes/${id}/anotacoes`)).itens; } catch { /* o cartão mostra o aviso */ } }
   const prof = profissionalPorId(p.profissionalId); const servico = servicoPorId(p.servicoId);
   const contato = p.respTelefone && (p.tipo === 'infantil' || p.respNome) ? p.respTelefone : p.telefone;
   const zap = linkWhats(p.telefone || p.respTelefone, '');
@@ -126,11 +126,11 @@ async function ficha(el, id) {
       <div class="kpi"><span>Próxima sessão</span><strong style="font-size:1.05rem">${r.proximas.length ? quando(r.proximas[0].inicio) : 'Nenhuma marcada'}</strong><small class="suave">${r.historico.length ? `Última: ${dataBR(r.historico[0].inicio.slice(0, 10))}` : 'Sem sessões anteriores'} · ${f.sessoesRealizadas} realizada${f.sessoesRealizadas === 1 ? '' : 's'}</small></div></div>
     <div class="cols">
       <div>
-        <div class="cartao" data-notas><div class="cartao-t"><h2>Anotações das sessões</h2>${podeEditar ? html`<button class="btn btn-ghost btn-peq" data-nova-nota>+ Nova anotação</button>` : ''}</div>
-          <p class="suave peq" style="margin:-4px 0 10px">Só você vê; ficam criptografadas. Não substituem o prontuário.</p>
+        ${veNotas ? html`<div class="cartao" data-notas><div class="cartao-t"><h2>Anotações das sessões</h2>${podeEditar && !somenteLeituraDe('anotacoes') ? html`<button class="btn btn-ghost btn-peq" data-nova-nota>+ Nova anotação</button>` : ''}</div>
+          <p class="suave peq" style="margin:-4px 0 10px">Só quem tem perfil com acesso às anotações vê; ficam criptografadas. Não substituem o prontuário.</p>
           ${notas === null ? html`<p class="suave">Não foi possível carregar as anotações agora. Recarregue a página.</p>`
             : notas.length ? html`<ul class="lista notas">${notas.map((n) => html`<li class="linha linha-link nota-linha" data-nota="${n.id}"><div class="corpo"><button type="button" class="tit tit-btn">${quandoDaNota(n)}</button>${n.ilegivel ? html`<span class="sub ruim">Não foi possível abrir esta anotação. Avise a CM e não a apague.</span>` : html`<span class="nota-previa">${previa(n.texto)}</span>`}</div>${n.status ? selo(...(SESSAO_SELO[n.status] || [n.status])) : ''}</li>`)}</ul>`
-              : html`<p class="suave peq" style="margin:0">Nenhuma anotação ainda. Anote pela agenda, pelo histórico ou em “Nova anotação”.</p>`}</div>
+              : html`<p class="suave peq" style="margin:0">Nenhuma anotação ainda. Anote pela agenda, pelo histórico ou em “Nova anotação”.</p>`}</div>` : ''}
         <div class="cartao"><div class="cartao-t"><h2>Em aberto</h2><span class="pac-acoes" style="margin:0">${r.abertos.length && contato ? html`<button class="btn btn-sec btn-peq" data-cobrar>Cobrar no WhatsApp</button>` : ''}${r.abertos.length && podeEditar ? html`<button class="btn btn-ghost btn-peq" data-contato>Registrar contato</button>` : ''}${podeEditar ? html`<button class="btn btn-ghost btn-peq" data-nova-cobranca>+ Cobrança</button>` : ''}</span></div>
           ${r.abertos.length ? html`<ul class="lista">${r.abertos.map((l) => html`<li class="linha linha-link" data-lanc="${l.id}"><div class="corpo"><button type="button" class="tit tit-btn">${l.descricao}</button><span class="sub">Vence em ${dataBR(l.vencimento)}${l.pago ? ` · já pagou ${brl(l.pago)}` : ''}</span></div>
             <span class="dir"><strong class="num">${brl(restante(l))}</strong>${atrasado(l) ? selo(`${diasAtraso(l)} dia${diasAtraso(l) === 1 ? '' : 's'} de atraso`, 'ruim') : ''}</span></li>`)}</ul>` : html`<p class="suave">Nada em aberto. Quando uma sessão for realizada, a cobrança aparece aqui.</p>`}</div>

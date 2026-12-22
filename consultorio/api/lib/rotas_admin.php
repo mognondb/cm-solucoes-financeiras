@@ -16,6 +16,7 @@ function psi_registrar_rotas_admin(PsiRoteador $r): void {
       'acesso' => psi_acesso_aberto() ? 'aberto' : 'restrito', 'trialDias' => (int)psi_ajuste('trial_dias', (string)PSI_TRIAL_DIAS_PADRAO),
       'contas' => ['total' => array_sum($planos), 'teste' => (int)($planos['teste'] ?? 0), 'ativo' => (int)($planos['ativo'] ?? 0), 'expirado' => (int)($planos['expirado'] ?? 0), 'suspenso' => (int)($planos['suspenso'] ?? 0)],
       'pacientes' => (int)$db->query("SELECT COUNT(*) FROM psi_pacientes WHERE status <> 'arquivado'")->fetchColumn(),
+      'acessos' => ['incluidos' => max(1, (int)psi_ajuste('acessos_incluidos', (string)PSI_ACESSOS_INCLUIDOS_PADRAO)), 'precoExtraCentavos' => ($pe = psi_ajuste('acesso_extra_centavos', null)) === null || $pe === '' ? null : (int)$pe],
     ];
   }, 'admin');
 
@@ -34,9 +35,33 @@ function psi_registrar_rotas_admin(PsiRoteador $r): void {
     return ['ok' => true];
   }, 'admin');
 
+  /** Quantos acessos o plano inclui (o dono conta como um) e o valor de cada acesso extra (só para mostrar ao cliente; a cobrança é feita pela CM). */
+  $r->add('POST', 'admin/acessos', function () {
+    $a = psi_exigir_admin(); $d = psi_corpo();
+    psi_definir_ajuste('acessos_incluidos', (string)psi_int($d['incluidos'] ?? null, 1, 20, 'acessos incluídos', true));
+    if (array_key_exists('precoExtraCentavos', $d)) {
+      $v = $d['precoExtraCentavos'];
+      if ($v === null || $v === '') psi_db()->prepare("DELETE FROM psi_ajustes WHERE chave = 'acesso_extra_centavos'")->execute();
+      else psi_definir_ajuste('acesso_extra_centavos', (string)psi_cent($v, 'valor do acesso extra', true));
+    }
+    error_log('[consultorio] acessos incluidos alterados por ' . $a['username']);
+    return ['ok' => true];
+  }, 'admin');
+
+  /** Acessos extras liberados para UMA conta (além dos incluídos). A CM libera depois de combinar o valor com o cliente. */
+  $r->add('POST', 'admin/contas/{id}/acessos', function ($p) {
+    $a = psi_exigir_admin(); $d = psi_corpo();
+    $extras = psi_int($d['extras'] ?? null, 0, PSI_ACESSOS_EXTRAS_MAX, 'acessos extras', true);
+    $u = psi_db()->prepare('UPDATE psi_contas SET acessos_extras = ?, atualizado_em = ? WHERE id = ?'); $u->execute([$extras, psi_agora(), (int)$p['id']]);
+    if ($u->rowCount() === 0) { $e = psi_db()->prepare('SELECT 1 FROM psi_contas WHERE id = ?'); $e->execute([(int)$p['id']]); if (!$e->fetchColumn()) psi_erro('Conta não encontrada.', 404); }
+    error_log('[consultorio] acessos extras da conta ' . (int)$p['id'] . ' = ' . $extras . ' por ' . $a['username']);
+    return ['ok' => true, 'acessos' => psi_acessos_info((int)$p['id'])];
+  }, 'admin');
+
   $r->add('GET', 'admin/contas', function () {
     psi_exigir_admin();
     $s = psi_db()->query("SELECT c.id, c.nome, c.plano, c.trial_ate, c.criado_em, u.email, u.ultimo_acesso,
+        c.acessos_extras, (SELECT COUNT(*) FROM psi_usuarios x WHERE x.conta_id = c.id AND x.ativo = 1) AS usuarios_ativos,
         (SELECT COUNT(*) FROM psi_pacientes p WHERE p.conta_id = c.id AND p.status <> 'arquivado') AS pacientes,
         (SELECT COUNT(*) FROM psi_agendamentos a WHERE a.conta_id = c.id) AS agendamentos
       FROM psi_contas c LEFT JOIN psi_usuarios u ON u.conta_id = c.id AND u.papel = 'dono' ORDER BY c.criado_em DESC LIMIT 200");

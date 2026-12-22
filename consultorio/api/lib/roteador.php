@@ -25,7 +25,7 @@ final class PsiRoteador {
       if (!preg_match($r['re'], $caminho, $m)) continue;
       if ($r['metodo'] !== $metodo) { $outroMetodo = true; continue; }
       $params = array_filter($m, 'is_string', ARRAY_FILTER_USE_KEY);
-      $this->guardar($r['acesso'], $metodo);
+      $this->guardar($r['acesso'], $metodo, $caminho, $params);
       $saida = ($r['fn'])($params);
       if ($saida !== null) psi_json($saida);
       return;
@@ -34,11 +34,14 @@ final class PsiRoteador {
     psi_erro('Não encontrado.', 404);
   }
 
-  private function guardar(string $acesso, string $metodo): void {
+  private function guardar(string $acesso, string $metodo, string $caminho, array $params): void {
     if ($acesso === 'livre' || $acesso === 'admin') return; // admin: a própria rota confere o Basic
     psi_exigir_liberado();
     if ($acesso === 'publica') return;
     psi_exigir_login();
+    // papel da pessoa: cada rota exige uma capacidade (papeis.php); sem regra, só o dono
+    $caps = psi_caps_da_rota($metodo, $caminho, $params);
+    if ($caps !== null) psi_exigir_pode(...$caps);
     if ($metodo !== 'GET') {
       psi_exigir_csrf();
       if ($acesso === 'login') psi_exigir_escrita();

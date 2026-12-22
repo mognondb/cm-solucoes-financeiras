@@ -16,7 +16,7 @@ export function restrito(raiz) {
 }
 
 export function mostrar(raiz, tela, args = []) {
-  ({ entrar, cadastro, esqueci, redefinir }[tela] || entrar)(raiz, args);
+  ({ entrar, cadastro, esqueci, redefinir, convite }[tela] || entrar)(raiz, args);
 }
 
 function ligarFormulario(raiz, enviar, rotuloEnvio) {
@@ -81,6 +81,23 @@ function redefinir(raiz, args) {
     await api.post('auth/redefinir', { token, senha: d.senha });
     montar(raiz, moldura(html`<h1>Senha alterada</h1><p>Pronto! Agora é só entrar com a nova senha.</p><a class="btn btn-pri btn-bloco" href="#/entrar">Entrar</a>`));
   }, 'Salvando…');
+}
+
+/** Convite da equipe: a pessoa vê quem a convidou, cria a senha, aceita os termos e já entra. */
+async function convite(raiz, args) {
+  const token = args[0] || '';
+  montar(raiz, moldura(html`<h1>Abrindo o convite…</h1>`));
+  let info;
+  try { info = await api.post('auth/convite-info', { token }); }
+  catch (e) { montar(raiz, moldura(html`<h1>Convite indisponível</h1><p>${e.message}</p><a class="btn btn-sec btn-bloco" href="#/entrar">Ir para a entrada</a>`)); return; }
+  montar(raiz, moldura(html`<h1>Bem-vindo(a), ${info.nome.split(' ')[0]}!</h1>
+    <p>Você foi convidado(a) para acessar o Áxis de <strong>${info.consultorio}</strong>, com o perfil de <strong>${info.papel}</strong>.</p>
+    <p class="suave peq">Seu e-mail de acesso: ${info.email}</p>
+    <form novalidate><p class="erro-form" role="alert" hidden></p>
+      <div class="campo"><label for="senha">Crie a sua senha</label><input id="senha" name="senha" type="password" autocomplete="new-password" required minlength="8"><small class="ajuda">Pelo menos 8 caracteres.</small></div>
+      <label class="marca"><input type="checkbox" name="aceite" required><span>Li e aceito os <a href="termos.html" target="_blank" rel="noopener">termos de uso</a> e a <a href="privacidade.html" target="_blank" rel="noopener">política de privacidade</a>.</span></label>
+      <button class="btn btn-pri btn-bloco" type="submit">Criar senha e entrar</button></form>`));
+  ligarFormulario(raiz, async (d) => { await entrouComSucesso(await api.post('auth/convite', { token, senha: d.senha, aceite: d.aceite })); }, 'Entrando…');
 }
 
 export async function verificar(raiz, token) {

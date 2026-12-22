@@ -1,7 +1,7 @@
 /* Agenda: dia, semana e mês. Marcar sessões (com repetição semanal ou quinzenal), bloquear horários, remarcar,
    confirmar presença, marcar realizada ou falta e chamar o paciente pelo WhatsApp. */
 import { api, qs } from '../api.js';
-import { App, carregarBase, servicoPorId, profissionalPorId, somenteLeitura } from '../estado.js';
+import { App, carregarBase, servicoPorId, profissionalPorId, somenteLeituraDe, pode as podeCap } from '../estado.js';
 import { linkConfirmacao, mudarSituacaoSessao } from '../financeiro.js';
 import { blocoAnotacaoDaSessao } from '../anotacoes.js';
 import { combo, ligarCombos } from '../combo.js';
@@ -30,7 +30,7 @@ export async function abrir(el, args, consulta) {
   const pacId = consulta && consulta.get('paciente'); const pacoteQ = consulta && consulta.get('pacote');
   if (pacId) history.replaceState(null, '', '#/agenda');
   await carregar();
-  if (pacId && !somenteLeitura()) formSessao({ pacienteId: Number(pacId), pacoteId: pacoteQ ? Number(pacoteQ) : undefined, data: est.data });
+  if (pacId && !somenteLeituraDe('agenda')) formSessao({ pacienteId: Number(pacId), pacoteId: pacoteQ ? Number(pacoteQ) : undefined, data: est.data });
   let eraCelular = celular(); // o teclado do celular também dispara "resize": só redesenha ao cruzar o limite celular/computador
   const redimensionou = () => { if (celular() !== eraCelular) { eraCelular = celular(); desenhar(); } };
   window.addEventListener('resize', redimensionou);
@@ -64,7 +64,7 @@ function tituloPeriodo() {
 
 function desenhar() {
   if (!raiz || !raiz.isConnected) return;
-  const v = vistaAtual(); const profs = (App.eu.profissionais || []).filter((p) => p.ativo); const pode = !somenteLeitura();
+  const v = vistaAtual(); const profs = (App.eu.profissionais || []).filter((p) => p.ativo); const pode = !somenteLeituraDe('agenda');
   montar(raiz, html`<div class="cabeca"><div><h1>Agenda</h1><p id="ag-titulo" aria-live="polite">${tituloPeriodo()}</p></div>${pode ? html`<button class="btn btn-pri" data-nova>Nova sessão</button>` : ''}</div>
     <div class="ag-barra"><div class="ag-nav"><button class="btn btn-sec btn-peq" data-hoje>Hoje</button><button class="btn btn-sec btn-peq" data-passo="-1" aria-label="Anterior">‹</button><button class="btn btn-sec btn-peq" data-passo="1" aria-label="Próximo">›</button></div>
       <div class="chips" role="group" aria-label="Modo de visualização">${[['dia', 'Dia'], ...(celular() ? [] : [['semana', 'Semana']]), ['mes', 'Mês']].map(([k, t]) => html`<button type="button" class="chip" data-vista="${k}" aria-pressed="${v === k}">${t}</button>`)}</div>
@@ -147,7 +147,7 @@ function delegado(e) {
   const vs = t.closest('[data-vista]'); if (vs) return mudarVista(vs.dataset.vista);
   const goDia = t.closest('[data-ir]'); if (goDia) return ir(goDia.dataset.ir, vistaAtual() === 'mes' || (vistaAtual() === 'semana') ? 'dia' : null);
   const ev = t.closest('.ag-ev'); if (ev) return detalhe(itens.find((a) => a.id === Number(ev.dataset.id)));
-  const col = t.closest('.ag-col'); if (col && !somenteLeitura()) {
+  const col = t.closest('.ag-col'); if (col && !somenteLeituraDe('agenda')) {
     const y = e.clientY - col.getBoundingClientRect().top; const min = Math.floor(((Number(col.dataset.h0) * 60 + y * 60 / PX_HORA)) / 15) * 15;
     formSessao({ data: col.dataset.dia, hora: `${String(Math.floor(min / 60)).padStart(2, '0')}:${String(min % 60).padStart(2, '0')}` });
   }
@@ -181,19 +181,19 @@ async function declaracao(a) {
 
 function detalhe(a) {
   if (!a) return;
-  const pode = !somenteLeitura(); const bloq = a.tipo === 'bloqueio';
+  const pode = !somenteLeituraDe('agenda'); const bloq = a.tipo === 'bloqueio';
   const wa = !bloq ? linkConfirmacao(a) : '';
   const m = abrirModal({ titulo: bloq ? 'Horário bloqueado' : nomeCurto(a), corpo: html`
     <p style="margin:0 0 6px"><strong>${dataLonga(a.inicio.slice(0, 10))}</strong>, ${hhmm(a.inicio)} às ${hhmm(a.fim)} ${a.modalidade === 'online' && !bloq ? '· online' : ''}</p>
     ${bloq ? html`<p class="suave">${a.titulo || ''}</p>` : html`<p style="margin:0 0 6px">${selo(...SESSAO[a.status])} ${a.serieId ? html`<span class="suave peq">↻ ${FREQ[a.frequencia] || 'Repete'}</span>` : ''}</p>`}
     <p class="suave peq" style="margin:0 0 10px">${textoCobranca(a)}</p>${a.obs ? html`<p class="peq" style="white-space:pre-wrap">${a.obs}</p>` : ''}
-    ${!bloq ? html`<div class="nota-bloco"><h4>Anotações da sessão</h4><div data-nota-alvo><p class="suave peq" style="margin:0">Carregando…</p></div></div>` : ''}
+    ${!bloq && podeCap('anotacoes') ? html`<div class="nota-bloco"><h4>Anotações da sessão</h4><div data-nota-alvo><p class="suave peq" style="margin:0">Carregando…</p></div></div>` : ''}
     ${!bloq && pode ? html`<div class="chips" role="group" aria-label="Situação da sessão" style="margin:12px 0">${Object.entries(SESSAO).map(([k, [t]]) => html`<button type="button" class="chip" data-st="${k}" aria-pressed="${a.status === k}">${t}</button>`)}</div>` : ''}
     <div class="pac-acoes">${wa ? html`<a class="btn btn-sec btn-peq" href="${wa}" target="_blank" rel="noopener">Confirmar pelo WhatsApp</a>` : ''}
       ${!bloq && a.status === 'realizada' ? html`<button class="btn btn-sec btn-peq" data-declaracao>Declaração de comparecimento</button>` : ''}
       ${!bloq ? html`<a class="btn btn-sec btn-peq" href="#/pacientes/${a.pacienteId}" data-fechar>Ver paciente</a>` : ''}
       ${pode ? html`<button class="btn btn-sec btn-peq" data-editar>Remarcar / editar</button><button class="btn btn-ghost btn-peq" data-apagar style="color:var(--perigo)">Apagar</button>` : ''}</div>`, acoes: [] });
-  if (!bloq) blocoAnotacaoDaSessao($('[data-nota-alvo]', m.el), a);
+  if (!bloq && podeCap('anotacoes')) blocoAnotacaoDaSessao($('[data-nota-alvo]', m.el), a);
   m.el.addEventListener('click', async (e) => {
     const st = e.target.closest('[data-st]'); if (st) { m.fechar(); return mudarStatus(a, st.dataset.st); }
     if (e.target.closest('[data-declaracao]')) { m.fechar(); return declaracao(a); }

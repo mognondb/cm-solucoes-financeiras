@@ -1,14 +1,16 @@
 /* Relatórios: resultado do mês (o que entrou, o que saiu, o que sobrou) e apoio ao carnê-leão (rendimentos de pessoas físicas por pagador
    e despesas que podem entrar no livro-caixa). Regime de caixa: conta o que foi recebido e pago no mês. Não calcula imposto. */
 import { api } from '../api.js';
-import { App } from '../estado.js';
+import { App, pode } from '../estado.js';
 import { html, montar, brl, selo, vazio, fmtCPF, somarMeses, mesAno } from '../ui.js';
 
 const est = { aba: 'resultado', mes: null };
 let raiz = null;
 
 export async function abrir(el) {
-  raiz = el; est.mes = est.mes || App.hoje.slice(0, 7); el.onclick = clique; await carregar();
+  raiz = el; est.mes = est.mes || App.hoje.slice(0, 7); el.onclick = clique;
+  if (!pode('financeiro') && est.aba !== 'agenda') est.aba = 'agenda';   // quem não vê o financeiro só tem o relatório da agenda
+  await carregar();
 }
 async function carregar() {
   const rota = est.aba === 'resultado' ? 'relatorios/resultado' : est.aba === 'agenda' ? 'relatorios/agenda' : 'relatorios/carne-leao';
@@ -33,7 +35,7 @@ function barras(itens, total, cor) {
 function desenhar(d) {
   const nav = html`<div class="ag-nav"><button class="btn btn-sec btn-peq" data-mes="-1" aria-label="Mês anterior">‹</button><strong style="align-self:center;min-width:150px;text-align:center">${mesAno(est.mes + '-01')}</strong><button class="btn btn-sec btn-peq" data-mes="1" aria-label="Próximo mês">›</button></div>`;
   montar(raiz, html`<div class="cabeca"><div><h1>Relatórios</h1><p>Para saber como o consultório está e organizar a declaração.</p></div>${nav}</div>
-    <div class="abas" role="tablist"><button role="tab" aria-selected="${est.aba === 'resultado'}" data-aba="resultado">Resultado do mês</button><button role="tab" aria-selected="${est.aba === 'carne'}" data-aba="carne">Apoio ao carnê-leão</button><button role="tab" aria-selected="${est.aba === 'agenda'}" data-aba="agenda">Agenda e pacientes</button></div>
+    <div class="abas" role="tablist">${pode('financeiro') ? html`<button role="tab" aria-selected="${est.aba === 'resultado'}" data-aba="resultado">Resultado do mês</button><button role="tab" aria-selected="${est.aba === 'carne'}" data-aba="carne">Apoio ao carnê-leão</button>` : ''}<button role="tab" aria-selected="${est.aba === 'agenda'}" data-aba="agenda">Agenda e pacientes</button></div>
     ${est.aba === 'resultado' ? resultado(d) : est.aba === 'agenda' ? agenda(d) : carne(d)}`);
 }
 

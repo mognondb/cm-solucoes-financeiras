@@ -1,24 +1,30 @@
 /* Áxis: ponto de entrada. Decide a primeira tela (acesso restrito, entrar, aplicativo), monta a casca e troca as telas. */
 import { api, aoOcorrer, definirCsrf } from './api.js';
-import { App, defineEu, carregarBase, atualizarSelosChamados } from './estado.js';
+import { App, defineEu, carregarBase, atualizarSelosChamados, pode } from './estado.js';
 import { html, raw, montar, $, $$, abrirModal, aviso, esc } from './ui.js';
 import { icone } from './icones.js';
 import * as acesso from './telas/acesso.js';
 
 const raiz = document.getElementById('app');
+let NAV_INF = ['inicio', 'agenda', 'pacientes', 'receber'];
 const NAV = [
   { itens: [['inicio', 'Início'], ['agenda', 'Agenda'], ['pacientes', 'Pacientes'], ['pacotes', 'Pacotes de sessões']] },
   { titulo: 'Financeiro', itens: [['receber', 'A receber'], ['pagar', 'A pagar'], ['caixa', 'Fluxo de caixa'], ['contas', 'Contas e cartões'], ['movimentacoes', 'Movimentações bancárias'], ['extrato', 'Extrato bancário']] },
   { titulo: 'Documentos', itens: [['recibos', 'Recibos'], ['relatorios', 'Relatórios']] },
   { titulo: 'Cadastros', itens: [['fornecedores', 'Fornecedores'], ['importar', 'Importar planilha']] },
-  { itens: [['chamados', 'Ajuda e chamados'], ['config', 'Configurações']] },
+  { itens: [['chamados', 'Ajuda e chamados'], ['acessos', 'Equipe e acessos'], ['config', 'Configurações']] },
 ];
-const NAV_INF = ['inicio', 'agenda', 'pacientes', 'receber'];
+/* O que cada tela exige do perfil da pessoa (basta uma das capacidades). Sem regra = todos veem. O servidor confere de novo em cada pedido (papeis.php). */
+const CAPS_TELA = { agenda: ['agenda', 'ler_agenda'], pacientes: ['pacientes', 'ler_pacientes'], pacotes: ['receber'], receber: ['receber', 'financeiro'], pagar: ['financeiro'], caixa: ['financeiro'], contas: ['financeiro'], movimentacoes: ['financeiro'],
+  extrato: ['financeiro'], recibos: ['receber'], relatorios: ['financeiro', 'agenda', 'ler_agenda'], fornecedores: ['financeiro'], importar: ['pacientes', 'financeiro'], acessos: ['acessos'] };
+const visivel = (k) => !CAPS_TELA[k] || pode(...CAPS_TELA[k]);
+const NAV_INF_CAND = ['inicio', 'agenda', 'pacientes', 'receber', 'pagar', 'caixa'];
+
 const ROTULO = Object.fromEntries(NAV.flatMap((g) => g.itens));
 /* Telas já construídas (cada uma é um módulo em telas/). As demais mostram "Em construção" sem fazer pedido ao servidor;
    ao construir uma tela, acrescente-a aqui. Se uma tela listada falhar ao carregar, o erro aparece de verdade (não vira "em construção"). */
-const PRONTAS = new Set(['inicio', 'config', 'pacientes', 'agenda', 'receber', 'pagar', 'contas', 'caixa', 'extrato', 'recibos', 'relatorios', 'fornecedores', 'importar', 'pacotes', 'movimentacoes', 'chamados']);
-const PUBLICAS = new Set(['entrar', 'cadastro', 'esqueci', 'redefinir', 'verificar']);
+const PRONTAS = new Set(['inicio', 'config', 'pacientes', 'agenda', 'receber', 'pagar', 'contas', 'caixa', 'extrato', 'recibos', 'relatorios', 'fornecedores', 'importar', 'pacotes', 'movimentacoes', 'chamados', 'acessos']);
+const PUBLICAS = new Set(['entrar', 'cadastro', 'esqueci', 'redefinir', 'verificar', 'convite']);
 let limpar = null;
 let casca = false;
 const CHAVE_MENU = 'clincm_menu_recolhido';
@@ -70,6 +76,11 @@ async function rotear() {
   if (limpar) limpar();
   limpar = null;
   montar(alvo, html`<div class="carregando">Carregando…</div>`);
+  if (!visivel(seg)) {
+    montar(alvo, html`<div class="cabeca"><div><h1>${ROTULO[seg] || 'Página'}</h1></div></div><div class="cartao vazio"><h2>Sem permissão para ver esta página</h2><p>O seu perfil de acesso (${App.eu.usuario.papelRotulo || ''}) não inclui esta parte do sistema. Se você precisa dela, fale com quem administra a conta.</p><a class="btn btn-sec" href="#/inicio">Ir para o início</a></div>`);
+    window.scrollTo(0, 0);
+    return;
+  }
   if (!PRONTAS.has(seg)) {
     montar(alvo, html`<div class="cabeca"><div><h1>${ROTULO[seg] || 'Página'}</h1></div></div><div class="cartao vazio"><h2>Em construção</h2><p>Esta parte da plataforma ainda está sendo desenvolvida.</p></div>`);
     window.scrollTo(0, 0);
@@ -91,15 +102,16 @@ async function rotear() {
 function montarCasca() {
   casca = true;
   const p = App.eu.usuario;
+  NAV_INF = NAV_INF_CAND.filter(visivel).slice(0, 4);
   const link = (k, t) => `<a href="#/${k}" data-nav="${k}" title="${esc(t)}">${icone(k)}<span>${esc(t)}</span>${k === 'chamados' ? '<b class="selo-nav" data-selo-chamados hidden></b>' : ''}</a>`;
-  const lateral = NAV.slice(0, -1).map((g) => `${g.titulo ? `<h6>${esc(g.titulo)}</h6>` : ''}${g.itens.map(([k, t]) => link(k, t)).join('')}`).join('');
-  const fixos = NAV[NAV.length - 1].itens.map(([k, t]) => link(k, t)).join('');   // Ajuda e Configurações: sempre à vista, mesmo com o menu rolando
+  const lateral = NAV.slice(0, -1).map((g) => ({ ...g, itens: g.itens.filter(([k]) => visivel(k)) })).filter((g) => g.itens.length).map((g) => `${g.titulo ? `<h6>${esc(g.titulo)}</h6>` : ''}${g.itens.map(([k, t]) => link(k, t)).join('')}`).join('');
+  const fixos = NAV[NAV.length - 1].itens.filter(([k]) => visivel(k)).map(([k, t]) => link(k, t)).join('');   // Ajuda e Configurações: sempre à vista, mesmo com o menu rolando
   const inferior = NAV_INF.map((k) => link(k, ROTULO[k])).join('') + `<button type="button" data-mais>${icone('mais')}<span>Mais</span><i class="ponto-mais" data-mais-ponto hidden></i></button>`;
   const min = menuRecolhido();
   raiz.innerHTML = `<a class="pular" href="#conteudo" data-pular>Pular para o conteúdo</a><div class="app ${min ? 'menu-min' : ''}">
     <aside class="lateral" aria-label="Menu"><div class="lateral-topo"><div class="marca-app"><img src="app/img/marca-escura.svg" alt="Áxis" width="58" height="64"></div>
       <button type="button" class="lateral-recolher" data-recolher aria-expanded="${!min}" aria-label="${min ? 'Expandir o menu' : 'Recolher o menu'}" title="${min ? 'Expandir o menu' : 'Recolher o menu'}">${icone('voltar', 18)}</button></div><nav class="lateral-nav" aria-label="Seções">${lateral}</nav><nav class="lateral-fixos" aria-label="Ajuda e configurações">${fixos}</nav>
-      <div class="rodape"><span class="rodape-txt"><strong>${esc(p.nome)}</strong>${esc(App.eu.conta.nome)}<br></span><div class="rodape-acoes"><button type="button" class="link" data-reportar title="Relatar um problema ou pedir uma ferramenta">${icone('chamados', 18)}<span class="rot">Relatar um problema</span></button>
+      <div class="rodape"><span class="rodape-txt"><strong>${esc(p.nome)}</strong>${esc(p.papelRotulo || '')} · ${esc(App.eu.conta.nome)}<br></span><div class="rodape-acoes"><button type="button" class="link" data-reportar title="Relatar um problema ou pedir uma ferramenta">${icone('chamados', 18)}<span class="rot">Relatar um problema</span></button>
         <button type="button" class="link" data-sair title="Sair">${icone('sair', 18)}<span class="rot">Sair</span></button></div></div></aside>
     <div class="coluna"><header class="topo"><div class="marca-app"><img src="app/img/marca-escura.svg" alt="Áxis" width="36" height="40"></div></header>
       <div id="faixas" role="region" aria-label="Avisos"></div><main class="principal" id="conteudo" tabindex="-1"></main></div>
@@ -126,7 +138,7 @@ function aoClicar(e) {
 }
 
 function maisFolha() {
-  const restantes = NAV.flatMap((g) => g.itens).filter(([k]) => !NAV_INF.includes(k));
+  const restantes = NAV.flatMap((g) => g.itens).filter(([k]) => visivel(k) && !NAV_INF.includes(k));
   const m = abrirModal({
     titulo: 'Mais',
     corpo: html`<nav class="mais-folha">${restantes.map(([k, t]) => html`<a href="#/${k}" data-fechar>${raw(icone(k))}<span>${t}</span>${k === 'chamados' && App.eu.chamadosNovos ? html`<b class="selo-nav">${App.eu.chamadosNovos > 9 ? '9+' : App.eu.chamadosNovos}</b>` : ''}</a>`)}<a href="#/chamados?novo=1&de=${rota().seg}" data-fechar>${raw(icone('alerta'))}<span>Relatar um problema</span></a><a href="#" data-sair-mais>${raw(icone('sair'))}<span>Sair</span></a></nav>`,

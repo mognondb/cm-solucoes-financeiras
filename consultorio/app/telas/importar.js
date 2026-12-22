@@ -1,7 +1,7 @@
 /* Importar cadastros (pacientes, fornecedores, categorias) de uma planilha: escolher o arquivo → ligar as colunas → conferir → importar.
    O arquivo é lido no navegador; o servidor só confere e grava depois da confirmação (nada é gravado na conferência). */
 import { api } from '../api.js';
-import { somenteLeitura, carregarBase } from '../estado.js';
+import { somenteLeitura, carregarBase, pode } from '../estado.js';
 import { html, raw, montar, $, selo } from '../ui.js';
 import { lerArquivo, detectarCabecalho, ligarColunas, montarLinhas, baixarModelo, letraColuna, ehModelo, chave } from '../planilha.js';
 
@@ -14,6 +14,8 @@ const TIPOS = {
     intro: 'Categorias de receita e de despesa usadas nos relatórios. Informe o tipo (receita ou despesa) e o nome; para despesas, se é fixa ou variável e se costuma entrar no livro-caixa.' },
 };
 const novoEstado = (tipo) => ({ tipo, passo: 'arquivo', campos: null, limite: 2000, leitura: null, aba: 0, cab: 0, mapa: {}, padroes: {}, duplicados: 'ignorar', semCpf: false, direto: false, previa: null, enviadas: null, filtro: 'todas', ocupado: false, final: null, erro: '' });
+/* cada tipo exige o perfil certo: pacientes (cadastro) ou financeiro (fornecedores e categorias) */
+const permitidoTipo = (k) => (k === 'pacientes' ? pode('pacientes') : pode('financeiro'));
 let est = novoEstado('pacientes');
 let raiz = null;
 
@@ -21,6 +23,7 @@ export async function abrir(el, resto, consulta) {
   raiz = el; el.onclick = clique; el.onchange = mudou;
   const t = consulta && consulta.get('tipo');
   est = novoEstado(t && TIPOS[t] ? t : est.tipo); // cada vez que a pessoa entra na tela, o assistente começa do zero
+  if (!permitidoTipo(est.tipo)) est = novoEstado(Object.keys(TIPOS).find(permitidoTipo) || est.tipo);
   if (!est.campos) { try { await carregarCampos(); } catch (e) { montar(el, html`<div class="cartao vazio"><h2>Não foi possível carregar</h2><p>${e.message}</p></div>`); return; } }
   desenhar();
 }
@@ -29,7 +32,7 @@ async function carregarCampos() { const r = await api.get('importar/campos/' + e
 function desenhar() {
   const passo = { arquivo: passoArquivo, mapear: passoMapear, previa: passoPrevia, feito: passoFeito }[est.passo];
   montar(raiz, html`<div class="cabeca"><div><h1>Importar cadastros</h1><p>Traga de uma planilha o que você já tem, sem digitar tudo de novo.</p></div></div>
-    <div class="abas" role="tablist">${Object.entries(TIPOS).map(([k, v]) => html`<button role="tab" aria-selected="${k === est.tipo}" data-tipo="${k}">${v.rotulo}</button>`)}</div>${passo()}`);
+    <div class="abas" role="tablist">${Object.entries(TIPOS).filter(([k]) => permitidoTipo(k)).map(([k, v]) => html`<button role="tab" aria-selected="${k === est.tipo}" data-tipo="${k}">${v.rotulo}</button>`)}</div>${passo()}`);
 }
 const erroForm = (msg) => { const x = $('#erro-imp', raiz); if (x) { x.textContent = msg; x.hidden = !msg; } if (msg) { const st = $('#status-imp', raiz); if (st) st.hidden = true; } };
 

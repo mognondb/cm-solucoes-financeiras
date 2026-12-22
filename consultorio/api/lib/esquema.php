@@ -230,6 +230,16 @@ function psi_migracoes(): array {
         autor_nome VARCHAR(120) NULL, texto TEXT NOT NULL, criado_em DATETIME NOT NULL, KEY k_chamado (chamado_id, id), KEY k_conta (conta_id)
       ) $t",
     ],
+    /* v11 (equipe): várias pessoas por conta, cada uma com login e papel (papeis.php). "papel" vira texto (dono, administrador, profissional, secretaria, financeiro;
+       "assistente" continua valendo como secretária). A conta ganha "acessos_extras" (acessos liberados além dos incluídos no plano, cobrados à parte pela CM).
+       O usuário convidado guarda quem o convidou e quando; "termos_aceitos_em" vazio = convite ainda não aceito. O convite usa o token do tipo "convite". */
+    11 => [
+      "ALTER TABLE psi_usuarios MODIFY papel VARCHAR(20) NOT NULL DEFAULT 'dono'",
+      "ALTER TABLE psi_tokens MODIFY tipo VARCHAR(20) NOT NULL",
+      fn(PDO $db) => psi_add_coluna($db, 'psi_contas', 'acessos_extras', 'SMALLINT UNSIGNED NOT NULL DEFAULT 0'),
+      fn(PDO $db) => psi_add_coluna($db, 'psi_usuarios', 'convidado_por', 'BIGINT UNSIGNED NULL'),
+      fn(PDO $db) => psi_add_coluna($db, 'psi_usuarios', 'convite_em', 'DATETIME NULL'),
+    ],
   ];
 }
 

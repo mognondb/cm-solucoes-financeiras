@@ -1,12 +1,14 @@
 /* Configurações: consultório, agenda e cobrança, profissionais, tipos de atendimento, categorias e minha conta. */
 import { api } from '../api.js';
-import { App, defineEu, carregarBase, categoriasDe } from '../estado.js';
+import { App, defineEu, carregarBase, categoriasDe, pode } from '../estado.js';
 import { html, raw, montar, $, $$, abrirModal, confirmar, aviso, campo, dadosForm, lerReais, num2, brl, selo, DIAS_CURTOS, fmtCPF, fmtTel, dataBR } from '../ui.js';
 
-const ABAS = [['consultorio', 'Consultório'], ['agenda', 'Agenda e cobrança'], ['profissionais', 'Profissionais'], ['atendimentos', 'Atendimentos'], ['categorias', 'Categorias'], ['conta', 'Minha conta']];
+const ABAS_TODAS = [['consultorio', 'Consultório'], ['agenda', 'Agenda e cobrança'], ['profissionais', 'Profissionais'], ['atendimentos', 'Atendimentos'], ['categorias', 'Categorias'], ['conta', 'Minha conta']];
 
 export async function abrir(el, args) {
-  const aba = ABAS.some(([k]) => k === args[0]) ? args[0] : 'consultorio';
+  /* quem não tem a capacidade "config" só vê "Minha conta" (trocar a própria senha) */
+  const ABAS = pode('config') ? ABAS_TODAS : ABAS_TODAS.filter(([k]) => k === 'conta');
+  const aba = ABAS.some(([k]) => k === args[0]) ? args[0] : ABAS[0][0];
   montar(el, html`<div class="cabeca"><div><h1>Configurações</h1><p>Ajuste a plataforma ao jeito do seu consultório.</p></div></div>
     <div class="abas" role="tablist">${ABAS.map(([k, t]) => html`<button role="tab" aria-selected="${k === aba}" data-aba="${k}">${t}</button>`)}</div><div id="aba"></div>`);
   el.querySelector('.abas').addEventListener('click', (e) => { const b = e.target.closest('[data-aba]'); if (b) location.hash = '#/config/' + b.dataset.aba; });
@@ -147,21 +149,22 @@ function conta(alvo) {
   const planoTxt = { teste: 'Teste grátis', ativo: 'Assinatura ativa', expirado: 'Teste encerrado', suspenso: 'Suspensa' }[p.plano];
   montar(alvo, html`<div class="cartao"><h2>Seu acesso</h2>
     <p><strong>${u.nome}</strong><br><span class="suave">${u.email}</span> ${u.verificado ? selo('E-mail confirmado', 'ok') : selo('E-mail por confirmar', 'aten')}</p>
-    <p>Plano: <strong>${planoTxt}</strong>${p.plano === 'teste' && p.trialAte ? html` · termina em ${dataBR(p.trialAte)}` : ''}</p></div>
+    <p>Perfil de acesso: <strong>${u.papelRotulo}</strong></p>
+    ${pode('acessos') ? html`<p>Plano: <strong>${planoTxt}</strong>${p.plano === 'teste' && p.trialAte ? html` · termina em ${dataBR(p.trialAte)}` : ''}</p>` : ''}</div>
     <form class="cartao" novalidate><p class="erro-form" role="alert" hidden></p><h2>Trocar senha</h2>
       ${campo({ id: 'atual', rotulo: 'Senha atual', tipo: 'password', extra: 'autocomplete="current-password"' })}${campo({ id: 'nova', rotulo: 'Nova senha', tipo: 'password', extra: 'autocomplete="new-password" minlength="8"', ajuda: 'Pelo menos 8 caracteres.' })}
       <button class="btn btn-pri" type="submit">Trocar senha</button></form>
-    <div class="cartao"><h2>Seus dados</h2><p class="suave">Os dados do consultório e dos pacientes são seus. Você pode levar tudo embora ou apagar a conta quando quiser.</p>
+    ${pode('conta') ? html`<div class="cartao"><h2>Seus dados</h2><p class="suave">Os dados do consultório e dos pacientes são seus. Você pode levar tudo embora ou apagar a conta quando quiser.</p>
       <div class="pac-acoes" style="margin-top:0"><button class="btn btn-sec" id="baixar-dados">Baixar todos os meus dados</button><button class="btn btn-ghost" id="excluir-conta" style="color:var(--perigo)">Excluir minha conta</button></div>
-      <p class="suave peq" style="margin:10px 0 0">O arquivo (JSON) inclui pacientes, agenda, cobranças, pagamentos, contas, extratos e recibos. Mesmo com o teste grátis encerrado, você pode baixar seus dados.</p></div>`);
+      <p class="suave peq" style="margin:10px 0 0">O arquivo (JSON) inclui pacientes, agenda, cobranças, pagamentos, contas, extratos e recibos. Mesmo com o teste grátis encerrado, você pode baixar seus dados.</p></div>` : ''}`);
   const form = $('form', alvo);
   form.addEventListener('submit', (e) => { e.preventDefault(); enviar(form, async (d) => { await api.post('auth/senha', d); form.reset(); }, 'Senha alterada.'); });
-  $('#baixar-dados', alvo).addEventListener('click', async (e) => {
+  if (pode('conta')) $('#baixar-dados', alvo).addEventListener('click', async (e) => {
     const b = e.currentTarget; b.disabled = true;
     try { const dados = await api.get('conta/exportar'); const url = URL.createObjectURL(new Blob([JSON.stringify(dados, null, 2)], { type: 'application/json' })); const a = document.createElement('a'); a.href = url; a.download = `axis-dados-${App.hoje}.json`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 2000); aviso('Arquivo gerado.'); }
     catch (er) { aviso(er.message, 'erro'); } finally { b.disabled = false; }
   });
-  $('#excluir-conta', alvo).addEventListener('click', () => {
+  if (pode('conta')) $('#excluir-conta', alvo).addEventListener('click', () => {
     const m = abrirModal({ titulo: 'Excluir minha conta', corpo: html`<div><p class="erro-form" role="alert" hidden></p>
       <p><strong>Isto apaga tudo, para sempre:</strong> pacientes, agenda, cobranças, pagamentos, contas, extratos e recibos. Não há como desfazer. Baixe seus dados antes, se quiser guardá-los.</p>
       ${campo({ id: 'senha', rotulo: 'Sua senha', tipo: 'password', obrig: true, extra: 'autocomplete="current-password"' })}${campo({ id: 'confirmacao', rotulo: 'Digite EXCLUIR para confirmar', obrig: true, extra: 'autocomplete="off"' })}</div>`,

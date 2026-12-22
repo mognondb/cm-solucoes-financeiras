@@ -174,7 +174,7 @@ details.bloco { border: 1px solid var(--linha); border-radius: 12px; padding: 10
 
 .linha.ex { flex-wrap: wrap; } .linha.ex .acoes-rapidas { flex-basis: 100%; justify-content: flex-start; padding-left: 58px; margin-top: -2px; } .linha.ex > .selo { margin-left: auto; } .linha.ex .tit { white-space: normal; }
 
-.linha.inativa { opacity: .65; }
+.linha.inativa .tit, .linha.inativa .tit-btn { color: var(--suave); } .linha.inativa .corpo { opacity: 1; }
 .rl-barra { height: 8px; background: var(--creme); border-radius: 99px; overflow: hidden; margin: 6px 0 2px; } .rl-barra > i { display: block; height: 100%; border-radius: 99px; }
 .linha > .acoes-rapidas { flex-basis: auto; padding-left: 0; margin-top: 0; }
 

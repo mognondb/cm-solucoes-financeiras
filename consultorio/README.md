@@ -342,6 +342,15 @@ Canal para o profissional dizer **o que está errado ou faltando** sem sair do p
 - `GET agenda/{id}/declaracao`: só para sessão **realizada** (422 nas demais). Devolve quem compareceu, quando e quem declara; **nenhum** valor, observação ou dado clínico. O PDF é montado no navegador (`montarDeclaracaoPdf` em `app/recibo-pdf.js`), com opção de mostrar horário, CPF e finalidade. O botão está no detalhe da sessão realizada (`telas/agenda.js`). A rota grava uma linha de auditoria (`declaracao`, `sessao`).
 - **Receita Saúde:** a tela Recibos e a janela "Registrar pagamento" avisam que o recibo do Áxis não substitui o do Receita Saúde (profissionais de saúde que atendem como pessoa física). O texto aponta para as perguntas e respostas da Receita; confirmar regras vigentes com o contador.
 
+### Equipe e acessos (I1)
+Uma conta pode ter várias pessoas, cada uma com login e **perfil**. Perfis (`api/lib/papeis.php`): dono (tudo, único), administrador (tudo, menos exportar/excluir a conta; só o dono cria ou altera administradores), profissional (agenda, pacientes, anotações e cobranças), secretária (agenda, pacientes e cobranças, sem anotações), financeiro (contas a pagar e a receber, caixa, extrato, relatórios; só consulta agenda e pacientes).
+- **Permissões no roteador:** cada rota exige uma capacidade (`psi_caps_da_rota`); rota sem regra cai em "só o dono". O perfil é lido do banco a cada pedido: mudar o perfil ou desativar vale na hora (desativar encerra as sessões). O menu e as telas também escondem o que o perfil não acessa, mas quem decide é o servidor.
+- **Convite:** `POST usuarios` cria o acesso sem senha e manda um link (token `convite`, 7 dias). A pessoa abre `#/convite/<token>`, cria a senha, aceita os termos e já entra. Convite pendente ocupa vaga e não usa "esqueci a senha". Também há reenviar convite e enviar link de nova senha.
+- **Limite:** o plano inclui 2 acessos (ajuste `acessos_incluidos`, o dono conta como um) + `psi_contas.acessos_extras`, que a CM libera na aba Áxis do painel depois de combinar a taxa. O valor do acesso extra (ajuste `acesso_extra_centavos`) é só informativo: aparece na tela Equipe e acessos. Não há cobrança automática.
+- **Cortesia de 3 acessos:** na aba Áxis do painel, em "Acessos extras" da conta, coloque 1.
+- **Auditoria:** convidar, aceitar, alterar, desativar e reativar entram na trilha (`psi_auditoria`).
+- Testes: `psitest/acessos_api.mjs` (140 verificações: matriz de permissões, convite, limite, isolamento) e `psitest/acessos_ui.mjs` (64: aceite do convite, menu por perfil, tela de equipe, axe).
+
 ## Testar localmente
 
 Requer PHP 8 com `pdo_mysql` e MySQL/MariaDB.

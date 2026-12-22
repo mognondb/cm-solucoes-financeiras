@@ -21,7 +21,7 @@
 
   function desenhar(resumo, contas) {
     var aberto = resumo.acesso === 'aberto';
-    var c = resumo.contas;
+    var c = resumo.contas; var a = resumo.acessos || { incluidos: 2, precoExtraCentavos: null };
     corpo.innerHTML =
       '<div class="cartao">' +
         '<div class="estado-acesso">' +
@@ -42,6 +42,12 @@
         '<div class="trial-linha"><label for="psiDias">Dias de teste grátis para novas contas:</label>' +
         '<input type="number" id="psiDias" min="1" max="365" value="' + esc(resumo.trialDias) + '" inputmode="numeric">' +
         '<button type="button" class="btn btn-outline btn-sm" id="psiDiasSalvar">Salvar</button></div>' +
+        '<div class="trial-linha"><label for="psiIncl">Acessos incluídos em cada conta (o dono conta como um):</label>' +
+        '<input type="number" id="psiIncl" min="1" max="20" value="' + esc(a.incluidos) + '" inputmode="numeric">' +
+        '<label for="psiPreco">Valor de cada acesso extra, por mês (R$):</label>' +
+        '<input type="text" id="psiPreco" value="' + esc(a.precoExtraCentavos == null ? '' : (a.precoExtraCentavos / 100).toFixed(2).replace('.', ',')) + '" inputmode="decimal" placeholder="a combinar" style="max-width:120px">' +
+        '<button type="button" class="btn btn-outline btn-sm" id="psiAcessosSalvar">Salvar</button></div>' +
+        '<p class="item-sub" style="margin:6px 0 0">O valor aparece para o cliente quando ele atinge o limite de acessos. A cobrança é feita por você; depois de combinar, libere os extras na conta abaixo.</p>' +
       '</div>' +
       '<h3 class="secao-titulo">Contas</h3>' +
       (contas.length ? '<div class="lista">' + contas.map(function (c) {
@@ -49,10 +55,11 @@
         return '<article class="item">' +
           '<span class="item-avatar tom-1">' + esc(inicial) + '</span>' +
           '<div class="item-corpo"><div class="item-titulo"><span class="item-titulo-texto">' + esc(c.nome) + ' <small>— ' + esc(c.email || 'sem e-mail') + '</small></span></div>' +
-          '<div class="item-sub">' + plural(c.pacientes, 'paciente', 'pacientes') + ' · ' + plural(c.agendamentos, 'agendamento', 'agendamentos') + '</div>' +
+          '<div class="item-sub">' + plural(c.pacientes, 'paciente', 'pacientes') + ' · ' + plural(c.agendamentos, 'agendamento', 'agendamentos') + ' · acessos: ' + esc(c.usuarios_ativos) + ' de ' + (a.incluidos + Number(c.acessos_extras || 0)) + '</div>' +
           '<div class="item-meta"><span class="etq ' + (PLANO_ETQ[c.plano] || '') + '">' + esc(PLANOS[c.plano] || c.plano) + (c.plano === 'teste' && c.trial_ate ? ' até ' + dataBR(c.trial_ate) : '') + '</span>' +
           '<span>criada em ' + dataBR(String(c.criado_em).slice(0, 10)) + '</span></div></div>' +
-          '<div class="item-acoes"><select data-conta="' + esc(c.id) + '" aria-label="Plano da conta de ' + esc(c.nome) + '">' +
+          '<div class="item-acoes"><label class="peq-rotulo" for="ex' + esc(c.id) + '">Acessos extras</label><input type="number" id="ex' + esc(c.id) + '" data-extras="' + esc(c.id) + '" min="0" max="50" value="' + esc(c.acessos_extras || 0) + '" inputmode="numeric" style="width:72px">' +
+          '<select data-conta="' + esc(c.id) + '" aria-label="Plano da conta de ' + esc(c.nome) + '">' +
           Object.keys(PLANOS).map(function (k) { return '<option value="' + k + '"' + (k === c.plano ? ' selected' : '') + '>' + PLANOS[k] + '</option>'; }).join('') +
           '</select></div></article>';
       }).join('') + '</div>'
@@ -86,6 +93,11 @@
           .then(function () { P.avisar(abrir ? 'A plataforma está aberta ao público.' : 'A plataforma voltou a ser restrita.'); carregar(); })
           .catch(function (er) { P.avisar(er.message, 'erro'); });
       });
+    } else if (t.id === 'psiAcessosSalvar') {
+      var preco = document.getElementById('psiPreco').value.trim().replace(/\./g, '').replace(',', '.');
+      chamar('POST', 'admin/acessos', { incluidos: Number(document.getElementById('psiIncl').value), precoExtraCentavos: preco === '' ? null : Math.round(Number(preco) * 100) })
+        .then(function () { P.avisar('Acessos salvos.'); carregar(); })
+        .catch(function (er) { P.avisar(er.message, 'erro'); });
     } else if (t.id === 'psiDiasSalvar') {
       chamar('POST', 'admin/trial', { dias: Number(document.getElementById('psiDias').value) })
         .then(function () { P.avisar('Dias de teste salvos.'); })
@@ -93,6 +105,13 @@
     }
   });
   corpo.addEventListener('change', function (e) {
+    var x = e.target.closest('input[data-extras]');
+    if (x) {
+      chamar('POST', 'admin/contas/' + x.getAttribute('data-extras') + '/acessos', { extras: Number(x.value) })
+        .then(function () { P.avisar('Acessos extras atualizados.'); carregar(); })
+        .catch(function (er) { P.avisar(er.message, 'erro'); carregar(); });
+      return;
+    }
     var s = e.target.closest('select[data-conta]'); if (!s) return;
     chamar('POST', 'admin/contas/' + s.getAttribute('data-conta'), { plano: s.value })
       .then(function () { P.avisar('Plano atualizado.'); })

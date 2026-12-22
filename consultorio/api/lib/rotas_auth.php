@@ -14,7 +14,8 @@ function psi_eu(): array {
   $s = psi_db()->prepare('SELECT id, nome, crp, cor FROM psi_profissionais WHERE conta_id = ? AND ativo = 1 ORDER BY id'); $s->execute([$c['id']]);
   return [
     'logado' => true, 'csrf' => PsiSessao::$csrf,
-    'usuario' => ['id' => $u['id'], 'nome' => $u['nome'], 'email' => $u['email'], 'papel' => $u['papel'], 'verificado' => $u['verificado']],
+    'usuario' => ['id' => $u['id'], 'nome' => $u['nome'], 'email' => $u['email'], 'papel' => psi_papel_normalizar((string)$u['papel']), 'papelRotulo' => psi_papel_rotulo((string)$u['papel']), 'verificado' => $u['verificado']],
+    'permissoes' => psi_caps_do_papel((string)$u['papel']),
     'conta' => ['id' => (int)$c['id'], 'nome' => $c['nome'], 'documento' => $c['documento'], 'crp' => $c['crp'], 'telefone' => $c['telefone'], 'cidade' => $c['cidade'], 'uf' => $c['uf'], 'endereco' => $c['endereco'], 'fuso' => $c['fuso']],
     'plano' => psi_plano(), 'config' => psi_config(), 'profissionais' => array_map(fn($p) => ['id' => (int)$p['id'], 'nome' => $p['nome'], 'crp' => $p['crp'], 'cor' => $p['cor'], 'ativo' => true], $s->fetchAll()),
     'hoje' => psi_hoje(), 'chamadosNovos' => psi_chamados_novos(),
@@ -91,6 +92,44 @@ function psi_registrar_rotas_auth(PsiRoteador $r): void {
     return psi_eu();
   }, 'publica');
 
+  /** Dados do convite (para a tela de criar senha mostrar quem convidou). Não consome o link. */
+  $r->add('POST', 'auth/convite-info', function () {
+    $d = psi_corpo(); $db = psi_db();
+    if (psi_limite_excedido('convite_info', 'ci|' . ($_SERVER['REMOTE_ADDR'] ?? ''), 40, 3600)) psi_erro('Muitas tentativas. Tente de novo mais tarde.', 429);
+    psi_registrar_tentativa('convite_info', 'ci|' . ($_SERVER['REMOTE_ADDR'] ?? ''));
+    $tok = (string)($d['token'] ?? '');
+    $s = $db->prepare("SELECT u.nome, u.email, u.papel, c.nome AS consultorio FROM psi_tokens t JOIN psi_usuarios u ON u.id = t.usuario_id JOIN psi_contas c ON c.id = u.conta_id
+      WHERE t.token_hash = ? AND t.tipo = 'convite' AND t.usado_em IS NULL AND t.expira_em > ? AND u.ativo = 1 AND u.termos_aceitos_em IS NULL");
+    $s->execute([hash('sha256', $tok), psi_agora()]);
+    $x = $s->fetch();
+    if (!preg_match('/^[a-f0-9]{64}$/', $tok) || !$x) psi_erro('Este convite expirou ou já foi usado. Peça um novo a quem convidou.', 400);
+    return ['nome' => $x['nome'], 'email' => $x['email'], 'consultorio' => $x['consultorio'], 'papel' => psi_papel_rotulo((string)$x['papel'])];
+  }, 'publica');
+
+  /** A pessoa convidada cria a senha, aceita os termos e já entra. */
+  $r->add('POST', 'auth/convite', function () {
+    $d = psi_corpo(); $db = psi_db();
+    $ip = 'conv|' . ($_SERVER['REMOTE_ADDR'] ?? '');
+    if (psi_limite_excedido('convite_aceite', $ip, 20, 3600)) psi_erro('Muitas tentativas. Tente de novo mais tarde.', 429);
+    psi_registrar_tentativa('convite_aceite', $ip);
+    $senha = psi_validar_senha($d['senha'] ?? null);
+    if (empty($d['aceite'])) psi_erro('Para entrar é preciso aceitar os termos de uso e a política de privacidade.', 422);
+    $uid = psi_token_consumir((string)($d['token'] ?? ''), 'convite');
+    if (!$uid) psi_erro('Este convite expirou ou já foi usado. Peça um novo a quem convidou.', 400);
+    $s = $db->prepare('SELECT * FROM psi_usuarios WHERE id = ? AND ativo = 1 AND termos_aceitos_em IS NULL'); $s->execute([$uid]);
+    $u = $s->fetch();
+    if (!$u) psi_erro('Este convite não vale mais. Peça um novo a quem convidou.', 400);
+    $agora = psi_agora();
+    $db->prepare('UPDATE psi_usuarios SET senha_hash = ?, email_verificado_em = ?, termos_aceitos_em = ?, termos_versao = ?, ultimo_acesso = ? WHERE id = ?')
+      ->execute([password_hash($senha, PASSWORD_DEFAULT), $agora, $agora, PSI_VERSAO_TERMOS, $agora, $uid]);
+    $c = $db->prepare('SELECT * FROM psi_contas WHERE id = ?'); $c->execute([$u['conta_id']]);
+    PsiSessao::$conta = $c->fetch();
+    PsiSessao::$usuario = ['id' => (int)$u['id'], 'nome' => $u['nome'], 'email' => $u['email'], 'papel' => $u['papel'], 'verificado' => true];
+    psi_sessao_criar((int)$u['id'], (int)$u['conta_id']);
+    psi_auditar('convite_aceito', 'usuario', (int)$u['id']);
+    return psi_eu();
+  }, 'publica');
+
   /** Quem sou eu: o aplicativo chama ao abrir. Sem sessão, responde logado=false (não é erro). */
   $r->add('GET', 'auth/eu', function () {
     if (!psi_sessao_carregar()) return ['logado' => false];
@@ -108,7 +147,7 @@ function psi_registrar_rotas_auth(PsiRoteador $r): void {
     $ip = 'esq|' . ($_SERVER['REMOTE_ADDR'] ?? '');
     if (psi_limite_excedido('esqueci', $ip, 8, 3600) || psi_limite_excedido('esqueci', 'esq|' . $email, 3, 3600)) psi_erro('Muitos pedidos em pouco tempo. Tente de novo mais tarde.', 429);
     psi_registrar_tentativa('esqueci', $ip); psi_registrar_tentativa('esqueci', 'esq|' . $email);
-    $s = $db->prepare('SELECT id, nome FROM psi_usuarios WHERE email = ? AND ativo = 1'); $s->execute([$email]);
+    $s = $db->prepare('SELECT id, nome FROM psi_usuarios WHERE email = ? AND ativo = 1 AND (papel = \'dono\' OR termos_aceitos_em IS NOT NULL)'); $s->execute([$email]);
     if ($u = $s->fetch()) {
       $tok = psi_token_criar((int)$u['id'], 'redefinir', 3600);
       psi_enviar_email($email, 'Redefinir senha — Áxis', "Olá, " . explode(' ', (string)$u['nome'])[0] . "!\n\nRecebemos um pedido para redefinir a senha da sua conta. Use o botão abaixo para escolher uma nova senha. O link vale por 1 hora e só funciona uma vez.\n\nSe não foi você, ignore este e-mail: nada foi alterado.", 'Escolher nova senha', psi_url_base() . '#/redefinir/' . $tok);
