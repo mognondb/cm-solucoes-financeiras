@@ -71,7 +71,7 @@ async function rotear() {
   limpar = null;
   montar(alvo, html`<div class="carregando">Carregando…</div>`);
   if (!PRONTAS.has(seg)) {
-    montar(alvo, html`<div class="cabeca"><div><h1>${ROTULO[seg] || 'Página'}</h1></div></div><div class="cartao vazio"><h3>Em construção</h3><p>Esta parte da plataforma ainda está sendo desenvolvida.</p></div>`);
+    montar(alvo, html`<div class="cabeca"><div><h1>${ROTULO[seg] || 'Página'}</h1></div></div><div class="cartao vazio"><h2>Em construção</h2><p>Esta parte da plataforma ainda está sendo desenvolvida.</p></div>`);
     window.scrollTo(0, 0);
     return;
   }
@@ -83,7 +83,7 @@ async function rotear() {
   } catch (e) {
     console.error(e);
     if (minha !== navegacao) return;
-    montar(alvo, html`<div class="cartao vazio"><h3>Não foi possível abrir esta página</h3><p>${e.message || 'Erro inesperado.'}</p><button class="btn btn-sec" onclick="location.reload()">Recarregar</button></div>`);
+    montar(alvo, html`<div class="cartao vazio"><h2>Não foi possível abrir esta página</h2><p>${e.message || 'Erro inesperado.'}</p><button class="btn btn-sec" onclick="location.reload()">Recarregar</button></div>`);
   }
   window.scrollTo(0, 0);
 }
@@ -92,16 +92,17 @@ function montarCasca() {
   casca = true;
   const p = App.eu.usuario;
   const link = (k, t) => `<a href="#/${k}" data-nav="${k}" title="${esc(t)}">${icone(k)}<span>${esc(t)}</span>${k === 'chamados' ? '<b class="selo-nav" data-selo-chamados hidden></b>' : ''}</a>`;
-  const lateral = NAV.map((g) => `${g.titulo ? `<h6>${esc(g.titulo)}</h6>` : ''}${g.itens.map(([k, t]) => link(k, t)).join('')}`).join('');
+  const lateral = NAV.slice(0, -1).map((g) => `${g.titulo ? `<h6>${esc(g.titulo)}</h6>` : ''}${g.itens.map(([k, t]) => link(k, t)).join('')}`).join('');
+  const fixos = NAV[NAV.length - 1].itens.map(([k, t]) => link(k, t)).join('');   // Ajuda e Configurações: sempre à vista, mesmo com o menu rolando
   const inferior = NAV_INF.map((k) => link(k, ROTULO[k])).join('') + `<button type="button" data-mais>${icone('mais')}<span>Mais</span><i class="ponto-mais" data-mais-ponto hidden></i></button>`;
   const min = menuRecolhido();
-  raiz.innerHTML = `<div class="app ${min ? 'menu-min' : ''}">
+  raiz.innerHTML = `<a class="pular" href="#conteudo" data-pular>Pular para o conteúdo</a><div class="app ${min ? 'menu-min' : ''}">
     <aside class="lateral" aria-label="Menu"><div class="lateral-topo"><div class="marca-app"><small>Portal</small>Áxis</div>
-      <button type="button" class="lateral-recolher" data-recolher aria-expanded="${!min}" aria-label="${min ? 'Expandir o menu' : 'Recolher o menu'}" title="${min ? 'Expandir o menu' : 'Recolher o menu'}">${icone('voltar', 18)}</button></div>${lateral}
+      <button type="button" class="lateral-recolher" data-recolher aria-expanded="${!min}" aria-label="${min ? 'Expandir o menu' : 'Recolher o menu'}" title="${min ? 'Expandir o menu' : 'Recolher o menu'}">${icone('voltar', 18)}</button></div><nav class="lateral-nav" aria-label="Seções">${lateral}</nav><nav class="lateral-fixos" aria-label="Ajuda e configurações">${fixos}</nav>
       <div class="rodape"><span class="rodape-txt"><strong>${esc(p.nome)}</strong>${esc(App.eu.conta.nome)}<br></span><div class="rodape-acoes"><button type="button" class="link" data-reportar title="Relatar um problema ou pedir uma ferramenta">${icone('chamados', 18)}<span class="rot">Relatar um problema</span></button>
         <button type="button" class="link" data-sair title="Sair">${icone('sair', 18)}<span class="rot">Sair</span></button></div></div></aside>
     <div class="coluna"><header class="topo"><div class="marca-app"><small>Portal</small>Áxis</div></header>
-      <div id="faixas"></div><main class="principal" id="conteudo" tabindex="-1"></main></div>
+      <div id="faixas" role="region" aria-label="Avisos"></div><main class="principal" id="conteudo" tabindex="-1"></main></div>
     <nav class="nav-inf" aria-label="Menu principal">${inferior}</nav></div>`;
   raiz.onclick = aoClicar;
   faixas();
@@ -109,6 +110,9 @@ function montarCasca() {
 }
 
 function aoClicar(e) {
+  if (e.target.closest('[data-pular]')) { e.preventDefault(); const c = $('#conteudo'); if (c) c.focus(); return; }
+  const dsp = e.target.closest('[data-dispensar]');
+  if (dsp) { try { sessionStorage.setItem('ax_verif_off', '1'); } catch { /* sem armazenamento: some só até a próxima tela */ } faixas(); return; }
   const rec = e.target.closest('[data-recolher]');
   if (rec) {
     const app = rec.closest('.app'); const min = !app.classList.contains('menu-min'); app.classList.toggle('menu-min', min); lembrarMenu(min);
@@ -155,7 +159,8 @@ export function faixas() {
   if (pl.plano === 'expirado') f.push(html`<div class="faixa faixa-ruim">Seu teste grátis terminou. Você ainda vê e exporta seus dados, mas não é possível registrar novidades.</div>`);
   else if (pl.plano === 'suspenso') f.push(html`<div class="faixa faixa-ruim">Esta conta está suspensa.</div>`);
   else if (pl.plano === 'teste' && pl.diasRestantes != null) f.push(html`<div class="faixa faixa-info">Teste grátis: ${pl.diasRestantes <= 1 ? 'último dia' : 'faltam ' + pl.diasRestantes + ' dias'}.</div>`);
-  if (!App.eu.usuario.verificado) f.push(html`<div class="faixa faixa-aten">Confirme seu e-mail pelo link que enviamos. <button type="button" class="link" data-reenviar-verif>Reenviar</button></div>`);
+  let dispensada = false; try { dispensada = sessionStorage.getItem('ax_verif_off') === '1'; } catch { /* ok */ }
+  if (!App.eu.usuario.verificado && !dispensada) f.push(html`<div class="faixa faixa-aten"><span>Confirme seu e-mail pelo link que enviamos.</span> <button type="button" class="link" data-reenviar-verif>Reenviar</button> <button type="button" class="fx-x" data-dispensar aria-label="Dispensar este aviso até a próxima visita" title="Dispensar">×</button></div>`);
   montar(el, html`${f}`);
 }
 

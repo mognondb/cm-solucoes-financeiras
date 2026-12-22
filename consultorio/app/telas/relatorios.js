@@ -12,7 +12,7 @@ export async function abrir(el) {
 }
 async function carregar() {
   const rota = est.aba === 'resultado' ? 'relatorios/resultado' : 'relatorios/carne-leao';
-  try { const d = await api.get(`${rota}?mes=${est.mes}`); desenhar(d); } catch (e) { montar(raiz, html`<div class="cartao vazio"><h3>Não foi possível carregar</h3><p>${e.message}</p></div>`); }
+  try { const d = await api.get(`${rota}?mes=${est.mes}`); desenhar(d); } catch (e) { montar(raiz, html`<div class="cartao vazio"><h2>Não foi possível carregar</h2><p>${e.message}</p></div>`); }
 }
 
 /** CSV que o Excel abre direto: separador ";", vírgula decimal e BOM para os acentos. */
@@ -43,15 +43,15 @@ function resultado(d) {
       <div class="kpi"><span>Pago no mês</span><strong>${brl(t.despesas)}</strong><small class="suave">Fixas ${brl(t.despesasFixas)} · variáveis ${brl(t.despesasVariaveis)}</small></div>
       <div class="kpi ${t.resultado < 0 ? 'alerta' : 'ok'}"><span>Resultado</span><strong>${brl(t.resultado)}</strong><small class="suave">${t.receitas ? `${Math.round((t.resultado / t.receitas) * 100)}% do que entrou` : 'Sem recebimentos'}</small></div>
       <div class="kpi"><span>Sessões realizadas</span><strong>${t.sessoesRealizadas}</strong><small class="suave">${t.ticketMedio ? `Ticket médio ${brl(t.ticketMedio)}` : 'Sem sessões'}</small></div></div>
-    <div class="cols"><div class="cartao"><div class="cartao-t"><h3>De onde veio o dinheiro</h3></div>${barras(d.receitas, t.receitas, 'var(--ok)')}</div>
-      <div class="cartao"><div class="cartao-t"><h3>Para onde foi</h3></div>${barras(d.despesas, t.despesas, 'var(--atencao)')}</div></div>
-    ${d.social && d.social.sessoes ? html`<div class="cartao" data-social><div class="cartao-t"><h3>Preço social</h3></div><div class="kpis">
+    <div class="cols"><div class="cartao"><div class="cartao-t"><h2>De onde veio o dinheiro</h2></div>${barras(d.receitas, t.receitas, 'var(--ok)')}</div>
+      <div class="cartao"><div class="cartao-t"><h2>Para onde foi</h2></div>${barras(d.despesas, t.despesas, 'var(--atencao)')}</div></div>
+    ${d.social && d.social.sessoes ? html`<div class="cartao" data-social><div class="cartao-t"><h2>Preço social</h2></div><div class="kpis">
         <div class="kpi"><span>Sessões com preço social</span><strong>${d.social.sessoes}</strong><small class="suave">${d.social.percentual}% das ${d.social.sessoesTotal} sessões realizadas</small></div>
         <div class="kpi"><span>Desconto concedido</span><strong>${brl(d.social.descontoConcedido)}</strong><small class="suave">${d.social.comValorDeTabela < d.social.sessoes ? `Só ${d.social.comValorDeTabela} de ${d.social.sessoes} têm valor de tabela informado` : 'Valor de tabela − valor cobrado'}</small></div>
         <div class="kpi"><span>Cobrado nessas sessões</span><strong>${brl(d.social.cobrado)}</strong></div>
         <div class="kpi ok"><span>Recebido de cobranças sociais</span><strong>${brl(d.social.recebido)}</strong><small class="suave">Dinheiro que entrou no mês</small></div></div>
       <p class="suave peq" style="margin:4px 0 0">O desconto concedido é o que você deixou de cobrar em relação ao valor de tabela. Não é despesa: não entra no resultado acima.</p></div>` : ''}
-    <div class="cartao"><div class="cartao-t"><h3>Quem mais pagou no mês</h3></div>${d.topPacientes.length ? html`<ul class="lista">${d.topPacientes.map((p) => html`<li class="linha"><div class="corpo"><span class="tit"><a href="#/pacientes/${p.id}" style="text-decoration:none">${p.nome}</a></span></div><strong class="num">${brl(p.valor)}</strong></li>`)}</ul>` : html`<p class="suave" style="margin:0">Sem recebimentos de pacientes neste mês.</p>`}</div>
+    <div class="cartao"><div class="cartao-t"><h2>Quem mais pagou no mês</h2></div>${d.topPacientes.length ? html`<ul class="lista">${d.topPacientes.map((p) => html`<li class="linha"><div class="corpo"><span class="tit"><a href="#/pacientes/${p.id}" style="text-decoration:none">${p.nome}</a></span></div><strong class="num">${brl(p.valor)}</strong></li>`)}</ul>` : html`<p class="suave" style="margin:0">Sem recebimentos de pacientes neste mês.</p>`}</div>
     <div class="pac-acoes"><button class="btn btn-sec btn-peq" data-csv-resultado>Baixar CSV</button><button class="btn btn-ghost btn-peq" data-imprimir>Imprimir</button></div>
     <p class="suave peq" style="margin:10px 4px">Regime de caixa: conta o que foi efetivamente recebido e pago no mês (compras no cartão contam no dia da compra). Cobranças em aberto aparecem em "A receber" e "A pagar".</p>`;
 }
@@ -64,9 +64,9 @@ function carne(d) {
       <div class="kpi"><span>Despesas do livro-caixa</span><strong>${brl(t.deducoes)}</strong><small class="suave">Categorias marcadas como dedutíveis</small></div>
       <div class="kpi"><span>Base estimada</span><strong>${brl(t.baseEstimada)}</strong><small class="suave">Rendimentos − despesas</small></div></div>
     ${t.semCpf ? html`<div class="cartao" style="border-color:var(--atencao)"><p style="margin:0"><strong>${brl(t.semCpf)}</strong> recebidos de pessoas sem CPF cadastrado. O carnê-leão exige o CPF do pagador: complete na ficha do paciente.</p></div>` : ''}
-    <div class="cartao"><div class="cartao-t"><h3>Rendimentos por pagador</h3></div>${d.rendimentosPF.length ? html`<div class="rolagem"><table class="tabela"><thead><tr><th>Pagador</th><th>CPF</th><th class="dir">Pagamentos</th><th class="dir">Valor</th></tr></thead><tbody>${d.rendimentosPF.map((p) => html`<tr><td>${p.pagador}</td><td>${p.cpf ? fmtCPF(p.cpf) : html`<span class="ruim">não informado</span>`}</td><td class="dir num">${p.pagamentos}</td><td class="dir num">${brl(p.valor)}</td></tr>`)}</tbody></table></div>` : html`<p class="suave" style="margin:0">Nenhum recebimento de pessoa física neste mês.</p>`}
+    <div class="cartao"><div class="cartao-t"><h2>Rendimentos por pagador</h2></div>${d.rendimentosPF.length ? html`<div class="rolagem"><table class="tabela"><thead><tr><th>Pagador</th><th>CPF</th><th class="dir">Pagamentos</th><th class="dir">Valor</th></tr></thead><tbody>${d.rendimentosPF.map((p) => html`<tr><td>${p.pagador}</td><td>${p.cpf ? fmtCPF(p.cpf) : html`<span class="ruim">não informado</span>`}</td><td class="dir num">${p.pagamentos}</td><td class="dir num">${brl(p.valor)}</td></tr>`)}</tbody></table></div>` : html`<p class="suave" style="margin:0">Nenhum recebimento de pessoa física neste mês.</p>`}
       ${t.convenio ? html`<p class="suave peq" style="margin:10px 0 0">Fora desta lista: ${brl(t.convenio)} recebidos de convênios e empresas (retenção na fonte).</p>` : ''}</div>
-    <div class="cartao"><div class="cartao-t"><h3>Despesas que podem entrar no livro-caixa</h3></div>${d.deducoes.length ? html`<ul class="lista">${d.deducoes.map((x) => html`<li class="linha"><div class="corpo"><span class="tit">${x.nome}</span></div><strong class="num">${brl(x.valor)}</strong></li>`)}</ul>` : html`<p class="suave" style="margin:0">Nenhuma despesa dedutível paga neste mês. Marque as categorias em Configurações → Categorias.</p>`}</div>
+    <div class="cartao"><div class="cartao-t"><h2>Despesas que podem entrar no livro-caixa</h2></div>${d.deducoes.length ? html`<ul class="lista">${d.deducoes.map((x) => html`<li class="linha"><div class="corpo"><span class="tit">${x.nome}</span></div><strong class="num">${brl(x.valor)}</strong></li>`)}</ul>` : html`<p class="suave" style="margin:0">Nenhuma despesa dedutível paga neste mês. Marque as categorias em Configurações → Categorias.</p>`}</div>
     <div class="pac-acoes"><button class="btn btn-sec btn-peq" data-csv-carne>Baixar CSV</button><button class="btn btn-ghost btn-peq" data-imprimir>Imprimir</button></div>`;
 }
 

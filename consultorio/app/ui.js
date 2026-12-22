@@ -85,10 +85,12 @@ export function aviso(msg, tipo = 'ok', ms = 3800) {
 /* ---------------------------------------------------------------- diálogos
    abrirModal({ titulo, corpo, acoes, largo, guarda }) → { fechar, tentarFechar, el }. Fecha com ESC e clique fora; devolve o <dialog> para ligar eventos.
    guarda (opcional): função que diz se há algo digitado por salvar; com ela, ESC, clique fora e × pedem confirmação antes de descartar (o botão Cancelar da própria tela deve chamar tentarFechar()). */
+let contModal = 0;
 export function abrirModal({ titulo, corpo, acoes = [], largo = false, aoFechar, guarda }) {
   const dlg = document.createElement('dialog'); dlg.className = 'modal' + (largo ? ' modal-largo' : '');
+  const idTitulo = 'mdl-t-' + (++contModal); dlg.setAttribute('aria-labelledby', idTitulo);   // o leitor de tela anuncia o nome da janela
   montar(dlg, html`<form method="dialog" class="modal-caixa" novalidate>
-    <header class="modal-topo"><h2>${titulo}</h2><button type="button" class="modal-x" data-fechar aria-label="Fechar">×</button></header>
+    <header class="modal-topo"><h2 id="${idTitulo}">${titulo}</h2><button type="button" class="modal-x" data-fechar aria-label="Fechar">×</button></header>
     <div class="modal-corpo">${corpo}</div>
     ${acoes.length ? html`<footer class="modal-acoes">${acoes.map((a) => html`<button type="${a.submit ? 'submit' : 'button'}" class="btn ${a.classe || 'btn-sec'}" data-acao="${a.id}" ${a.desligado ? raw('disabled') : ''}>${a.rotulo}</button>`)}</footer>` : ''}
   </form>`);
@@ -124,5 +126,5 @@ export const campoDinheiro = ({ id, rotulo, valor = 0, obrig = false, ajuda = ''
 export function dadosForm(form) { const o = {}; new FormData(form).forEach((v, k) => { o[k] = typeof v === 'string' ? v.trim() : v; }); form.querySelectorAll('input[type=checkbox]').forEach((c) => { o[c.name] = c.checked; }); return o; }
 export const opcoesDe = (lista, vazio) => (vazio ? [['', vazio]] : []).concat(lista.map((x) => [x.id, x.nome]));
 export const selo = (texto, tom = 'neutro') => html`<span class="selo selo-${tom}">${texto}</span>`;
-export function vazio(titulo, texto, acaoHtml = '') { return html`<div class="vazio"><h3>${titulo}</h3><p>${texto}</p>${acaoHtml}</div>`; }
+export function vazio(titulo, texto, acaoHtml = '') { return html`<div class="vazio"><h2>${titulo}</h2><p>${texto}</p>${acaoHtml}</div>`; }
 export function esqueleto() { return html`<div class="carregando" role="status">Carregando…</div>`; }

@@ -12,7 +12,7 @@ export async function abrir(el) {
   raiz = el; el.onclick = clique; el.onchange = mudou; await carregar();
 }
 async function carregar() {
-  try { lista = (await api.get('recibos' + qs({ paciente: est.paciente }))).itens; } catch (e) { montar(raiz, html`<div class="cartao vazio"><h3>Não foi possível carregar</h3><p>${e.message}</p></div>`); return; }
+  try { lista = (await api.get('recibos' + qs({ paciente: est.paciente }))).itens; } catch (e) { montar(raiz, html`<div class="cartao vazio"><h2>Não foi possível carregar</h2><p>${e.message}</p></div>`); return; }
   desenhar();
 }
 const num = (n) => String(n).padStart(4, '0');

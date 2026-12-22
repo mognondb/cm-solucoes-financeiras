@@ -37,7 +37,7 @@ export async function abrir(el, resto, consulta) {
 async function lista(meu) {
   let r;
   try { r = await api.get('chamados' + qs({ filtro: est.filtro })); }
-  catch (e) { montar(raiz, html`<div class="cartao vazio"><h3>Não foi possível carregar</h3><p>${e.message}</p><button class="btn btn-sec" data-recarregar>Tentar de novo</button></div>`); return; }
+  catch (e) { montar(raiz, html`<div class="cartao vazio"><h2>Não foi possível carregar</h2><p>${e.message}</p><button class="btn btn-sec" data-recarregar>Tentar de novo</button></div>`); return; }
   if (meu !== tokenTela) return;
   definirChamadosNovos(r.novasRespostas);
   const c = r.contagem; const vazioDe = { abertos: 'Você não tem chamados abertos.', encerrados: 'Nenhum chamado encerrado ainda.', todos: 'Você ainda não abriu nenhum chamado.' }[est.filtro];
@@ -45,11 +45,11 @@ async function lista(meu) {
       <div class="pac-acoes" style="margin:0"><button class="btn btn-pri" data-novo>Novo chamado</button></div></div>
     <div class="filtros"><div class="chips" role="group" aria-label="Filtrar chamados">
       ${[['abertos', `Em aberto (${c.abertos})`], ['encerrados', `Encerrados (${c.encerrados})`], ['todos', 'Todos']].map(([k, t]) => html`<button type="button" class="chip" aria-pressed="${est.filtro === k}" data-filtro="${k}">${t}</button>`)}</div></div>
-    ${r.itens.length ? html`<div class="cartao" style="padding:6px 14px"><ul class="lista">${r.itens.map((x) => html`<li class="linha linha-link" data-id="${x.id}" tabindex="0" role="button">
-        <div class="corpo"><span class="tit">${x.titulo}</span><span class="sub">${TIPO_NOME[x.tipo]} · #${x.id} · ${x.respostas ? `${x.respostas} mensage${x.respostas === 1 ? 'm' : 'ns'} · ` : ''}atualizado em ${curto(x.atualizadoEm)}</span></div>
+    ${r.itens.length ? html`<div class="cartao" style="padding:6px 14px"><ul class="lista">${r.itens.map((x) => html`<li class="linha linha-link" data-id="${x.id}">
+        <div class="corpo"><button type="button" class="tit tit-btn">${x.titulo}</button><span class="sub">${TIPO_NOME[x.tipo]} · #${x.id} · ${x.respostas ? `${x.respostas} mensage${x.respostas === 1 ? 'm' : 'ns'} · ` : ''}atualizado em ${curto(x.atualizadoEm)}</span></div>
         <span class="dir">${x.novaResposta ? selo('Resposta nova', 'aten') : ''} ${selo(...STATUS[x.status])}</span></li>`)}</ul></div>`
       : html`<div class="cartao">${vazio(est.filtro === 'abertos' && c.encerrados ? 'Nada em aberto' : 'Nenhum chamado por aqui', vazioDe, raw('<button class="btn btn-pri" data-novo>Abrir um chamado</button>'))}</div>`}
-    <div class="cartao" style="margin-top:16px"><h3>Quando abrir um chamado?</h3>
+    <div class="cartao" style="margin-top:16px"><h2>Quando abrir um chamado?</h2>
       <ul class="lista">${TIPOS.map(([, t, d]) => html`<li class="linha"><div class="corpo"><span class="tit" style="white-space:normal">${t}</span><span class="sub" style="white-space:normal">${d}</span></div></li>`)}</ul>
       <p class="aviso-clinico" style="margin:10px 0 0"><strong>Importante:</strong> não escreva dados de pacientes (nome, CPF, telefone ou o que foi dito em sessão). Se precisar dar um exemplo, descreva sem identificar a pessoa.</p></div>`);
 }
@@ -97,7 +97,7 @@ let atual = null;
 async function detalhe(id, meu) {
   let r;
   try { r = await api.get('chamados/' + id); }
-  catch (e) { montar(raiz, html`<a class="voltar" href="#/chamados">← Chamados</a><div class="cartao vazio"><h3>Chamado não encontrado</h3><p>${e.message}</p></div>`); return; }
+  catch (e) { montar(raiz, html`<a class="voltar" href="#/chamados">← Chamados</a><div class="cartao vazio"><h2>Chamado não encontrado</h2><p>${e.message}</p></div>`); return; }
   if (meu !== tokenTela) return;
   atual = r.item; definirChamadosNovos(r.novasRespostas); desenharDetalhe();
 }

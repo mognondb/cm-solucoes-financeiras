@@ -4,6 +4,7 @@ import { api, qs } from '../api.js';
 import { App, carregarBase, servicoPorId, profissionalPorId, somenteLeitura } from '../estado.js';
 import { linkConfirmacao, mudarSituacaoSessao } from '../financeiro.js';
 import { blocoAnotacaoDaSessao } from '../anotacoes.js';
+import { combo, ligarCombos } from '../combo.js';
 import { html, raw, montar, $, $$, abrirModal, confirmar, aviso, campo, campoDinheiro, dadosForm, lerReais, brl, selo, DIAS, DIAS_CURTOS, MESES, dataBR, dataLonga, dataDe, isoDe, somarDias, somarMeses, inicioMes, fimMes, diaSemana, hhmm, linkWhats, preencher, primeiroNome } from '../ui.js';
 
 const PX_HORA = 56;
@@ -47,7 +48,7 @@ async function carregar() {
   try {
     const r = await api.get('agenda' + qs({ de, ate, profissional: est.prof }));
     if (minha !== seq) return; itens = r.itens;
-  } catch (e) { if (minha === seq) montar(raiz, html`<div class="cartao vazio"><h3>Não foi possível carregar a agenda</h3><p>${e.message}</p><button class="btn btn-sec" id="ag-tentar">Tentar de novo</button></div>`); const b = $('#ag-tentar', raiz); if (b) b.onclick = carregar; return; }
+  } catch (e) { if (minha === seq) montar(raiz, html`<div class="cartao vazio"><h2>Não foi possível carregar a agenda</h2><p>${e.message}</p><button class="btn btn-sec" id="ag-tentar">Tentar de novo</button></div>`); const b = $('#ag-tentar', raiz); if (b) b.onclick = carregar; return; }
   desenhar();
 }
 
@@ -235,7 +236,7 @@ async function formSessao({ data, hora, pacienteId, editar, pacoteId }) {
   const m = abrirModal({ titulo: a ? (a.tipo === 'bloqueio' ? 'Editar bloqueio' : 'Remarcar / editar sessão') : 'Nova sessão', largo: true, corpo: html`<div id="ag-form"><p class="erro-form" role="alert" hidden></p>
     ${!a ? html`<div class="chips" role="group" aria-label="O que marcar" style="margin-bottom:14px"><button type="button" class="chip" data-tipo="sessao" aria-pressed="true">Sessão com paciente</button><button type="button" class="chip" data-tipo="bloqueio" aria-pressed="false">Bloquear horário</button></div>` : ''}
     <input type="hidden" name="tipo" value="${a ? a.tipo : 'sessao'}">
-    <div data-so="sessao" id="ag-pacote-pac">${a ? html`<p style="margin:0 0 12px"><strong>${a.pac ? a.pac.nome : ''}</strong></p>` : campo({ id: 'pacienteId', rotulo: 'Paciente', obrig: true, valor: pacIni ? pacIni.id : '', opcoes: [['', 'Escolha o paciente'], ...pacientes.map((p) => [p.id, p.nome + (p.status !== 'ativo' ? ` (${p.status === 'pausado' ? 'em pausa' : 'alta'})` : '')])] })}</div>
+    <div data-so="sessao" id="ag-pacote-pac">${a ? html`<p style="margin:0 0 12px"><strong>${a.pac ? a.pac.nome : ''}</strong></p>` : combo({ id: 'pacienteId', rotulo: 'Paciente', obrig: true, valor: pacIni ? pacIni.id : '', placeholder: 'Digite para buscar o paciente', opcoes: pacientes.map((p) => [p.id, p.nome + (p.status !== 'ativo' ? ` (${p.status === 'pausado' ? 'em pausa' : 'alta'})` : '')]) })}</div>
     <div data-so="sessao" id="ag-pacote">${caixaPacote()}</div>
     <div data-so="bloqueio" hidden>${campo({ id: 'titulo', rotulo: 'Motivo do bloqueio', valor: a && a.tipo === 'bloqueio' ? a.titulo || '' : '', placeholder: 'Ex.: almoço, reunião, folga' })}</div>
     <div class="grade-3">${campo({ id: 'data', rotulo: 'Dia', tipo: 'date', valor: v.data, obrig: true })}${campo({ id: 'hora', rotulo: 'Hora', tipo: 'time', valor: v.hora, obrig: true, extra: 'step="300"' })}${campo({ id: 'duracaoMin', rotulo: 'Duração (min)', tipo: 'number', valor: v.dur, extra: 'min="10" max="600" step="5"' })}</div>
@@ -249,6 +250,7 @@ async function formSessao({ data, hora, pacienteId, editar, pacoteId }) {
     ${campo({ id: 'obs', rotulo: 'Observação (administrativa)', valor: a ? a.obs || '' : '', extra: 'maxlength="255"' })}</div>`,
     acoes: [{ id: 'cancelar', rotulo: 'Cancelar' }, { id: 'salvar', rotulo: a ? 'Salvar' : 'Marcar', classe: 'btn-pri' }] });
 
+  ligarCombos(m.el);   // paciente com busca (digitar parte do nome)
   const form = $('form', m.el); const el = (n) => form.elements[n]; const erro = (msg) => { const e = $('.erro-form', form); e.textContent = msg; e.hidden = false; e.scrollIntoView({ block: 'nearest' }); };
   const tipoAtual = () => el('tipo').value;
   const alternar = () => { $$('[data-so]', form).forEach((d) => { const k = d.dataset.so; d.hidden = k === 'repetir' ? !(el('repetir') && el('repetir').value) : k !== tipoAtual(); }); $$('[data-tipo]', form).forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.tipo === tipoAtual()))); };

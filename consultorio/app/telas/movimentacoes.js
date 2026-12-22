@@ -22,7 +22,7 @@ async function carregar() {
   const parametros = `mes=${est.mes}&conta=${est.conta}`;
   let d; try { d = await api.get('movimentacoes?' + parametros); } catch (e) {
     if (est.conta !== 'todas' && /não encontrad|inválid/i.test(e.message)) { est.conta = 'todas'; return carregar(); }   // conta que não existe mais: volta para "todas"
-    montar(raiz, html`<div class="cartao vazio"><h3>Não foi possível carregar</h3><p>${e.message}</p></div>`); return;
+    montar(raiz, html`<div class="cartao vazio"><h2>Não foi possível carregar</h2><p>${e.message}</p></div>`); return;
   }
   dados = d; desenhar();
 }
@@ -34,9 +34,9 @@ const diaSemana = (iso) => DIAS_CURTOS[dataDe(iso).getDay()];
 function linhaMovimento(m, todas) {
   const ico = m.interna ? '⇄' : m.tipo === 'receber' ? '↘' : m.tipo === 'pagar' ? '↗' : m.valor > 0 ? '↘' : '↗';
   const detalhes = [m.quem, m.categoria, todas || m.interna ? m.conta : null].filter(Boolean).join(' · ');
-  const clicavel = m.lancamentoId ? ` data-lanc="${Number(m.lancamentoId)}" tabindex="0" role="button"` : '';
+  const clicavel = m.lancamentoId ? ` data-lanc="${Number(m.lancamentoId)}"` : '';
   return html`<li class="mv-mov ${m.lancamentoId ? 'linha-link' : ''}${m.foraDoSaldo ? ' mv-fora' : ''}"${raw(clicavel)}><span class="mv-ico ${m.interna ? '' : m.valor > 0 ? 'bom' : 'ruim'}" aria-hidden="true">${ico}</span>
-    <span class="corpo"><span class="tit">${m.descricao}</span>${detalhes ? html`<span class="sub">${detalhes}</span>` : ''}</span>
+    <span class="corpo">${m.lancamentoId ? html`<button type="button" class="tit tit-btn">${m.descricao}</button>` : html`<span class="tit">${m.descricao}</span>`}${detalhes ? html`<span class="sub">${detalhes}</span>` : ''}</span>
     <span class="dir"><strong class="num ${m.interna ? '' : m.valor > 0 ? 'bom' : 'ruim'}">${m.interna ? brl(m.valor) : sinal(m.valor)}</strong>${m.conciliado ? selo('Conciliado', 'ok') : ''}${m.foraDoSaldo ? html`<span class="selo selo-neutro" title="Anterior à data do saldo inicial desta conta: aparece aqui, mas não entra no saldo">Fora do saldo</span>` : ''}</span></li>`;
 }
 
@@ -89,8 +89,8 @@ function desenhar() {
     ${d.truncado ? html`<div class="faixa faixa-aten mv-aviso" role="status">Este mês tem muitos registros: mostrando os primeiros ${3000}. Use uma conta específica para ver o restante.</div>` : ''}
     <div class="cartao mv"><div class="mv-cols" aria-hidden="true"><span></span><span>Dia</span><span class="mv-e">Entradas</span><span class="mv-s">Saídas</span><span class="mv-saldo">Saldo no fim do dia</span><span class="mv-nc">Não conciliado</span></div>
       ${visiveis.length ? html`<ul class="mv-lista" id="mv-lista">${visiveis.map((x) => linhaDia(x, todas))}</ul>`
-        : est.soPendencia ? html`<div class="vazio"><h3>Nenhum dia com pendência neste mês</h3><p>Tudo o que veio do extrato já foi conciliado ou ignorado.</p></div>`
-        : html`<div class="vazio"><h3>Nada movimentado em ${mesAno(d.mes + '-01')}</h3><p>${todas ? 'Nenhuma das contas teve pagamento, recebimento ou transferência' : 'Esta conta não teve pagamento, recebimento ou transferência'} neste mês. Use as setas para ver outro mês.</p></div>`}</div>
+        : est.soPendencia ? html`<div class="vazio"><h2>Nenhum dia com pendência neste mês</h2><p>Tudo o que veio do extrato já foi conciliado ou ignorado.</p></div>`
+        : html`<div class="vazio"><h2>Nada movimentado em ${mesAno(d.mes + '-01')}</h2><p>${todas ? 'Nenhuma das contas teve pagamento, recebimento ou transferência' : 'Esta conta não teve pagamento, recebimento ou transferência'} neste mês. Use as setas para ver outro mês.</p></div>`}</div>
     <p class="suave peq" style="margin:12px 4px">${todas ? 'Transferência entre as suas próprias contas aparece no dia, mas não conta como entrada nem saída. ' : ''}"Não conciliado" são as linhas do extrato importado que ainda não foram ligadas a um pagamento nem ignoradas, na data da linha. O saldo ao fim do dia é calculado a partir do saldo de hoje; antes da data do saldo inicial a conta ainda não tem saldo (—), e os movimentos desse período aparecem marcados "Fora do saldo".</p>` : ''}`);
 }
 
@@ -108,7 +108,7 @@ function clique(e) {
   if (e.target.closest('[data-abrir-todos]')) { $$('[data-dia]', raiz).forEach((li) => alternarDia(li.dataset.dia, true)); return; }
   if (e.target.closest('[data-fechar-todos]')) { $$('[data-dia]', raiz).forEach((li) => alternarDia(li.dataset.dia, false)); return; }
   if (e.target.closest('[data-so-pendencia]')) { est.soPendencia = !est.soPendencia; desenhar(); return; }
-  const l = e.target.closest('[data-lanc]'); if (l && !e.target.closest('a,button')) detalheLancamento(Number(l.dataset.lanc), () => carregar());
+  const l = e.target.closest('[data-lanc]'); if (l && !e.target.closest('a,button:not(.tit-btn)')) detalheLancamento(Number(l.dataset.lanc), () => carregar());
 }
 function tecla(e) {
   if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('li[data-lanc]')) { e.preventDefault(); detalheLancamento(Number(e.target.dataset.lanc), () => carregar()); }

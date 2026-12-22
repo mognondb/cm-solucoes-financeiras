@@ -21,7 +21,7 @@ export async function abrir(el, resto, consulta) {
   raiz = el; el.onclick = clique; el.onchange = mudou;
   const t = consulta && consulta.get('tipo');
   est = novoEstado(t && TIPOS[t] ? t : est.tipo); // cada vez que a pessoa entra na tela, o assistente começa do zero
-  if (!est.campos) { try { await carregarCampos(); } catch (e) { montar(el, html`<div class="cartao vazio"><h3>Não foi possível carregar</h3><p>${e.message}</p></div>`); return; } }
+  if (!est.campos) { try { await carregarCampos(); } catch (e) { montar(el, html`<div class="cartao vazio"><h2>Não foi possível carregar</h2><p>${e.message}</p></div>`); return; } }
   desenhar();
 }
 async function carregarCampos() { const r = await api.get('importar/campos/' + est.tipo); est.campos = r.campos; est.limite = r.limite; }
@@ -37,7 +37,7 @@ const erroForm = (msg) => { const x = $('#erro-imp', raiz); if (x) { x.textConte
 function passoArquivo() {
   const T = TIPOS[est.tipo];
   if (somenteLeitura()) return html`<div class="cartao">${raw('<p class="suave" style="margin:0">Seu período de teste terminou: a plataforma está somente para leitura e não é possível importar.</p>')}</div>`;
-  return html`<div class="cartao"><div class="cartao-t"><h3>Importar ${T.rotulo.toLowerCase()}</h3></div>
+  return html`<div class="cartao"><div class="cartao-t"><h2>Importar ${T.rotulo.toLowerCase()}</h2></div>
     <p class="suave" style="margin-top:0">${T.intro}</p>
     <ol class="suave" style="padding-left:20px;margin:0 0 14px"><li>Baixe o modelo, preencha e salve. Usando o modelo, o sistema já sabe o que é cada coluna: não precisa ligar nada.</li><li>Escolha o arquivo (Excel .xlsx ou CSV). Se for uma planilha sua, com outros títulos, você liga as colunas em um passo a mais.</li><li>Confira o que será importado e confirme.</li></ol>
     <div class="pac-acoes" style="margin:0 0 8px"><button class="btn btn-sec" data-modelo>Baixar modelo de planilha</button>
@@ -77,7 +77,7 @@ function passoMapear() {
   const nCols = Math.max(cab.length, ...linhas.slice(est.cab, est.cab + 8).map((l) => l.length)); const cols = Array.from({ length: nCols }, (_, i) => i);
   const nome = (i) => (preenchida(cab[i]) ? String(cab[i]).slice(0, 40) : '(sem título)');
   const maxCab = Math.min(10, linhas.length - 1);
-  return html`<div class="cartao"><div class="cartao-t"><h3>Ligue as colunas</h3></div>
+  return html`<div class="cartao"><div class="cartao-t"><h2>Ligue as colunas</h2></div>
     <p class="suave" style="margin-top:0"><strong>${est.leitura.arquivo}</strong> · ${dados.length.toLocaleString('pt-BR')} linha${dados.length === 1 ? '' : 's'} com dados. As colunas foram reconhecidas pelo nome: confira e ajuste se precisar.</p>
     <div class="grade-2" style="margin-bottom:6px">
       ${est.leitura.abas.length > 1 ? html`<div class="campo"><label for="imp-aba">Aba da planilha</label><select id="imp-aba" data-aba>${est.leitura.abas.map((a, i) => html`<option value="${i}" ${i === est.aba ? raw('selected') : ''}>${a.nome} (${a.linhas.length} linhas)</option>`)}</select></div>` : ''}
@@ -128,7 +128,7 @@ function passoPrevia() {
   const visiveis = itens.filter((i) => est.filtro === 'todas' || (est.filtro === 'problemas' ? i.situacao === 'erro' : i.situacao === est.filtro));
   const mostrar = visiveis.slice(0, 300); const aplicaveis = r.novos + r.atualizados;
   const exemplos = linhasDeExemplo();
-  return html`<div class="cartao"><div class="cartao-t"><h3>Confira antes de importar</h3></div>
+  return html`<div class="cartao"><div class="cartao-t"><h2>Confira antes de importar</h2></div>
     ${est.direto ? html`<p class="suave peq" style="margin:-4px 0 10px">Planilha modelo reconhecida (<strong>${est.leitura.arquivo}</strong>): as colunas foram ligadas automaticamente.</p>` : ''}
     ${exemplos ? html`<p class="faixa-aten" role="alert" style="border-radius:10px;padding:8px 12px;margin:0 0 12px;font-size:.88rem">${exemplos === 1 ? '1 linha parece ser um exemplo' : `${exemplos} linhas parecem ser exemplos`} do próprio modelo (nome${exemplos === 1 ? '' : 's'} como "${est.exemplosNome}"). Se não ${exemplos === 1 ? 'for' : 'forem'} real${exemplos === 1 ? '' : 'is'}, apague ${exemplos === 1 ? 'a linha' : 'as linhas'} da planilha e escolha o arquivo de novo.</p>` : ''}
     <div class="kpis"><div class="kpi ok"><span>Novos</span><strong>${r.novos}</strong></div><div class="kpi"><span>Atualizar</span><strong>${r.atualizados}</strong></div><div class="kpi"><span>Ignorados</span><strong>${r.ignorados}</strong><small class="suave">Já cadastrados, repetidos ou vazios</small></div><div class="kpi ${r.erros ? 'alerta' : ''}"><span>Com problema</span><strong>${r.erros}</strong>${r.erros ? html`<small class="suave">Não serão importados</small>` : ''}</div></div>
@@ -163,7 +163,7 @@ async function importar() {
 /* ------------------------------------------------------------------ 4. pronto */
 function passoFeito() {
   const T = TIPOS[est.tipo]; const r = est.final.resumo;
-  return html`<div class="cartao"><div class="vazio"><h3>Importação concluída</h3>
+  return html`<div class="cartao"><div class="vazio"><h2>Importação concluída</h2>
     <p><strong>${r.novos}</strong> ${r.novos === 1 ? T.singular : T.plural} ${r.novos === 1 ? 'novo' : 'novos'}${r.atualizados ? html`, <strong>${r.atualizados}</strong> ${r.atualizados === 1 ? 'atualizado' : 'atualizados'}` : ''}.
       ${r.ignorados ? html` ${r.ignorados} ignorado${r.ignorados === 1 ? '' : 's'}.` : ''}${r.erros ? html` ${r.erros} com problema (não importado${r.erros === 1 ? '' : 's'}).` : ''}</p>
     <div class="pac-acoes" style="justify-content:center"><a class="btn btn-pri" href="${T.destino}">${T.verDestino}</a><button class="btn btn-sec" data-outro>Importar outro arquivo</button></div></div></div>`;

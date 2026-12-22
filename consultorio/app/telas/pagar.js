@@ -28,7 +28,7 @@ async function carregar() {
       : api.get('lancamentos' + qs({ tipo: 'pagar', situacao: est.aba, busca: est.busca, ...(est.aba === 'aberto' ? periodoDatas() : {}), ...(est.aba === 'quitado' ? { pagoDe: est.mes, pagoAte: fimMes(est.mes) } : {}) }));
     const [resumo, lista] = await Promise.all([api.get('pagar/resumo'), pedido]);
     if (minha !== seq) return; desenhar(resumo, lista);
-  } catch (e) { if (minha === seq) montar(raiz, html`<div class="cartao vazio"><h3>Não foi possível carregar</h3><p>${e.message}</p></div>`); }
+  } catch (e) { if (minha === seq) montar(raiz, html`<div class="cartao vazio"><h2>Não foi possível carregar</h2><p>${e.message}</p></div>`); }
 }
 
 function desenhar(r, lista) {
@@ -52,9 +52,9 @@ function lancamentos(lista) {
   const vazioMsg = { aberto: ['Nenhuma conta em aberto', 'Cadastre uma conta a pagar ou crie uma despesa fixa para ela nascer todo mês.'], atrasado: ['Nenhuma conta atrasada', 'Tudo em dia.'], quitado: ['Nenhum pagamento neste mês', ''], cancelado: ['Nenhuma conta cancelada', ''] }[est.aba];
   if (!itens.length) return html`${filtros}<div class="cartao rc-lista">${vazio(est.busca ? 'Nada encontrado' : vazioMsg[0], est.busca ? 'Tente outra parte do nome.' : vazioMsg[1])}</div>`;
   const total = est.aba === 'quitado' ? itens.reduce((a, l) => a + l.pago, 0) : lista.totais.restante;
-  return html`${filtros}<div class="cartao rc-lista" style="padding:6px 14px"><ul class="lista">${itens.map((l) => { const d = dataDe(l.vencimento); return html`<li class="linha linha-link" data-id="${l.id}" tabindex="0" role="button" aria-label="${l.descricao}">
+  return html`${filtros}<div class="cartao rc-lista" style="padding:6px 14px"><ul class="lista">${itens.map((l) => { const d = dataDe(l.vencimento); return html`<li class="linha linha-link" data-id="${l.id}">
       <div class="rc-data"><b>${dataCurta(l.vencimento)}</b><small>${DIAS_CURTOS[d.getDay()]}</small></div>
-      <div class="corpo"><span class="tit">${l.descricao}</span><span class="sub">${l.contraparte || 'Sem fornecedor'}${l.categoria ? ` · ${l.categoria}` : ''}${l.origem === 'recorrente' ? ' · despesa fixa' : ''}${l.parcelas ? ` · ${l.parcela}/${l.parcelas}` : ''}${l.situacao === 'aberto' && l.pago > 0 ? ` · já pagou ${brl(l.pago)} de ${brl(l.valor)}` : ''}</span></div>
+      <div class="corpo"><button type="button" class="tit tit-btn">${l.descricao}</button><span class="sub">${l.contraparte || 'Sem fornecedor'}${l.categoria ? ` · ${l.categoria}` : ''}${l.origem === 'recorrente' ? ' · despesa fixa' : ''}${l.parcelas ? ` · ${l.parcela}/${l.parcelas}` : ''}${l.situacao === 'aberto' && l.pago > 0 ? ` · já pagou ${brl(l.pago)} de ${brl(l.valor)}` : ''}</span></div>
       <span class="dir"><strong class="num">${brl(est.aba === 'quitado' ? l.pago : l.restante || l.valor)}</strong>${selo(...seloLancamento(l))}</span>
       ${pode && l.situacao === 'aberto' ? html`<button class="btn btn-sec btn-peq" data-pagar="${l.id}">Pagar</button>` : ''}</li>`; })}</ul></div>
     <p class="suave peq" style="margin:10px 4px">${est.aba === 'quitado' ? 'Pago no período' : 'Total em aberto'}: <strong>${brl(total)}</strong> · ${itens.length} conta${itens.length === 1 ? '' : 's'}${lista.cortou ? ' (mostrando as primeiras; refine a busca)' : ''}</p>`;
@@ -63,7 +63,7 @@ function lancamentos(lista) {
 function fixas(lista) {
   const pode = !somenteLeitura(); const itens = lista.itens;
   return html`<p class="suave">Despesas que se repetem. A conta a pagar do mês atual e do próximo nasce sozinha, no dia do vencimento. Se o valor mudar (conta de luz, por exemplo), edite a conta do mês; para mudar daqui em diante, edite a despesa fixa.</p>
-    <div class="cartao rc-lista" style="padding:6px 14px">${pode ? html`<div class="cartao-t" style="padding:8px 0"><h3>Despesas fixas</h3><button class="btn btn-sec btn-peq" data-nova-fixa>Nova despesa fixa</button></div>` : ''}
+    <div class="cartao rc-lista" style="padding:6px 14px">${pode ? html`<div class="cartao-t" style="padding:8px 0"><h2>Despesas fixas</h2><button class="btn btn-sec btn-peq" data-nova-fixa>Nova despesa fixa</button></div>` : ''}
     ${itens.length ? html`<ul class="lista">${itens.map((g) => html`<li class="linha"><div class="corpo"><span class="tit" style="${g.ativa ? '' : 'color:#999'}">${g.descricao}</span><span class="sub">${brl(g.valor)} · ${g.frequencia === 'anual' ? `todo ano, dia ${g.dia} de ${MESES[g.mes - 1]}` : `todo mês, dia ${g.dia}`}${g.contraparte ? ` · ${g.contraparte}` : ''}</span></div>${g.ativa ? '' : selo('Pausada')}
       ${pode ? html`<button class="btn btn-ghost btn-peq" data-editar-fixa="${g.id}">Editar</button>` : ''}</li>`)}</ul>` : html`${vazio('Nenhuma despesa fixa', 'Cadastre aluguel, internet, software, anuidade do CRP e o que mais se repete.')}`}</div>`;
 }

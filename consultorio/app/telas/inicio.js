@@ -14,7 +14,7 @@ export async function abrir(el) {
 }
 
 async function carregar() {
-  try { dados = await api.get('inicio'); } catch (e) { montar(raiz, html`<div class="cartao vazio"><h3>Não foi possível carregar o painel</h3><p>${e.message}</p></div>`); return; }
+  try { dados = await api.get('inicio'); } catch (e) { montar(raiz, html`<div class="cartao vazio"><h2>Não foi possível carregar o painel</h2><p>${e.message}</p></div>`); return; }
   desenhar();
 }
 
@@ -46,24 +46,24 @@ function desenhar() {
   ];
   const faltam = passos.filter((p) => !p[2]).length;
   montar(raiz, html`<div class="cabeca"><div><h1>Olá, ${primeiroNome(App.eu.usuario.nome)}!</h1><p>${dataLonga(App.hoje)}</p></div><a class="btn btn-pri" href="#/agenda">Abrir a agenda</a></div>
-    ${faltam ? html`<div class="cartao"><div class="cartao-t"><h2>Primeiros passos</h2><span class="suave peq">${4 - faltam} de 4</span></div>
-      <ol class="passos">${passos.map(([t, desc, ok, link], i) => html`<li class="${ok ? 'passo-ok' : ''}"><span class="passo-n">${ok ? '✓' : i + 1}</span><div style="flex:1"><span class="tit forte">${t}</span><br><span class="suave peq">${desc}</span></div>${ok ? '' : html`<a class="btn btn-sec btn-peq" href="${link}">Abrir</a>`}</li>`)}</ol></div>` : ''}
     <div class="kpis">
       <a class="kpi ${f.atrasado > 0 ? 'alerta' : ''}" href="#/receber?aba=devedores" style="text-decoration:none;color:inherit"><span>Em atraso</span><strong>${brl(f.atrasado)}</strong><small class="suave">${f.atrasadoQtd ? `${d.totalInadimplentes} pessoa${d.totalInadimplentes === 1 ? '' : 's'} devendo` : 'Tudo em dia'}</small></a>
       <a class="kpi" href="#/receber" style="text-decoration:none;color:inherit"><span>A receber em 7 dias</span><strong>${brl(f.venceHoje + f.vence7dias)}</strong><small class="suave">${f.venceHoje ? `${brl(f.venceHoje)} vence hoje` : ''}</small></a>
       <a class="kpi ok" href="#/receber?aba=quitado" style="text-decoration:none;color:inherit"><span>Recebido no mês</span><strong>${brl(f.recebidoMes)}</strong><small class="suave">Mês passado: ${brl(f.recebidoMesAnterior)}</small></a>
       <a class="kpi" href="#/pacientes" style="text-decoration:none;color:inherit"><span>Pacientes ativos</span><strong>${d.pacientesAtivos}</strong></a></div>
+    ${faltam ? html`<div class="cartao"><div class="cartao-t"><h2>Primeiros passos</h2><span class="suave peq">${4 - faltam} de 4 feitos</span></div>
+      <ol class="passos">${passos.map(([t, desc, ok, link], i) => ok ? '' : html`<li><span class="passo-n">${i + 1}</span><div style="flex:1"><span class="tit forte">${t}</span><br><span class="suave peq">${desc}</span></div><a class="btn btn-sec btn-peq" href="${link}">Abrir</a></li>`)}</ol></div>` : ''}
     <div class="cols"><div>
-      ${d.aRegistrar.length ? html`<div class="cartao" style="border-color:var(--atencao)"><div class="cartao-t"><h3>Sessões para registrar</h3><span class="selo selo-aten">${d.aRegistrar.length}</span></div>
+      ${d.aRegistrar.length ? html`<div class="cartao" style="border-color:var(--atencao)"><div class="cartao-t"><h2>Sessões para registrar</h2><span class="selo selo-aten">${d.aRegistrar.length}</span></div>
         <p class="suave peq" style="margin-top:0">Estas sessões já passaram e ainda estão como "agendada". Registrar gera a cobrança.</p>
         <ul class="lista">${d.aRegistrar.slice(0, 8).map((a) => linhaSessao(a, true))}</ul>${d.aRegistrar.length > 8 ? html`<p class="suave peq" style="margin:8px 0 0">E mais ${d.aRegistrar.length - 8} na agenda.</p>` : ''}</div>` : ''}
-      <div class="cartao"><div class="cartao-t"><h3>Hoje</h3><span class="suave peq">${d.hoje.length} ${d.hoje.length === 1 ? 'sessão' : 'sessões'}</span></div>
+      <div class="cartao"><div class="cartao-t"><h2>Hoje</h2><span class="suave peq">${d.hoje.length} ${d.hoje.length === 1 ? 'sessão' : 'sessões'}</span></div>
         ${d.hoje.length ? html`<ul class="lista">${d.hoje.map((a) => linhaSessao(a))}</ul>` : html`<p class="suave" style="margin:0">Nenhuma sessão hoje.</p>`}</div>
     </div><div>
-      <div class="cartao"><div class="cartao-t"><h3>Quem deve</h3>${d.totalInadimplentes ? html`<a class="link" href="#/receber?aba=devedores">Ver todos (${d.totalInadimplentes})</a>` : ''}</div>
+      <div class="cartao"><div class="cartao-t"><h2>Quem deve</h2>${d.totalInadimplentes ? html`<a class="link" href="#/receber?aba=devedores">Ver todos (${d.totalInadimplentes})</a>` : ''}</div>
         ${d.inadimplentes.length ? html`<ul class="lista">${d.inadimplentes.map((p) => html`<li class="linha"><div class="corpo"><span class="tit">${p.nome}</span><span class="sub">${p.diasAtraso} dia${p.diasAtraso === 1 ? '' : 's'} de atraso${p.ultimaCobranca ? ` · ${CANAL_NOME[p.ultimaCobranca.canal] || 'contato'} registrado` : ' · sem contato'}${p.promessaVigente ? ` · prometeu até ${dataBR(p.promessaEm)}` : ''}</span></div>
           <span class="dir"><strong class="num ruim">${brl(p.vencido)}</strong>${p.pacienteId && !somenteLeitura() ? html`<button class="btn btn-sec btn-peq" data-zap="${p.pacienteId}">Cobrar</button>` : ''}</span></li>`)}</ul>` : html`<p class="suave" style="margin:0">Ninguém em atraso.</p>`}</div>
-      <div class="cartao"><div class="cartao-t"><h3>Próximas sessões</h3></div>
+      <div class="cartao"><div class="cartao-t"><h2>Próximas sessões</h2></div>
         ${d.proximas.length ? html`<ul class="lista">${d.proximas.map((a) => html`<li class="linha"><div class="corpo"><span class="tit">${nomeDe(a)}</span><span class="sub">${quando(a.inicio)}</span></div>${a.status === 'confirmada' ? selo('Confirmada', 'info') : ''}</li>`)}</ul>` : html`<p class="suave" style="margin:0">Nenhuma sessão marcada. <a href="#/agenda">Abrir a agenda</a></p>`}</div>
     </div></div>`);
 }

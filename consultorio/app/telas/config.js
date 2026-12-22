@@ -38,18 +38,18 @@ function consultorio(alvo) {
 function agenda(alvo) {
   const cf = App.eu.config; const dias = new Set(cf.dias_semana);
   montar(alvo, html`<form class="cartao" novalidate><p class="erro-form" role="alert" hidden></p>
-    <h3>Agenda</h3>
+    <h2>Agenda</h2>
     <div class="grade-3">${campo({ id: 'duracao_padrao', rotulo: 'Duração padrão da sessão (min)', tipo: 'number', valor: cf.duracao_padrao, extra: 'min="10" max="480" step="5"' })}
       ${campo({ id: 'hora_ini', rotulo: 'Agenda começa às (h)', tipo: 'number', valor: cf.hora_ini, extra: 'min="0" max="22"' })}${campo({ id: 'hora_fim', rotulo: 'Agenda termina às (h)', tipo: 'number', valor: cf.hora_fim, extra: 'min="1" max="24"' })}</div>
     <div class="campo"><label>Dias de atendimento</label><div class="chips">${DIAS_CURTOS.map((d, i) => html`<label class="chip" style="cursor:pointer"><input type="checkbox" name="dia${i}" ${dias.has(i) ? raw('checked') : ''} style="margin-right:6px">${d}</label>`)}</div></div>
-    <h3 style="margin-top:20px">Cobrança</h3>
+    <h2 style="margin-top:20px">Cobrança</h2>
     ${campo({ id: 'prazo_padrao_dias', rotulo: 'Prazo para pagar cada sessão (dias após a sessão)', tipo: 'number', valor: cf.prazo_padrao_dias, extra: 'min="0" max="365"', ajuda: '0 = vence no próprio dia da sessão.' })}
     <label class="marca"><input type="checkbox" name="cobrar_falta" ${cf.cobrar_falta ? raw('checked') : ''}><span>Cobrar falta sem aviso (cancelamento sem justificativa)</span></label>
     ${campo({ id: 'falta_percentual', rotulo: 'Quanto cobrar da falta (% do valor da sessão)', tipo: 'number', valor: cf.falta_percentual, extra: 'min="0" max="100"' })}
-    <h3 style="margin-top:20px">Preço social</h3>
+    <h2 style="margin-top:20px">Preço social</h2>
     <p class="suave peq" style="margin-top:0">Para atender com valor reduzido pessoas em vulnerabilidade socioeconômica. Você marca o paciente ou a sessão como "preço social"; o valor vem do tipo de atendimento (campo "Valor social") ou, se ele não tiver, deste desconto sobre o valor de tabela.</p>
     ${campo({ id: 'social_percentual', rotulo: 'Desconto padrão do preço social (%)', tipo: 'number', valor: cf.social_percentual ?? 50, extra: 'min="0" max="90"', ajuda: 'Ex.: 50 = metade do valor de tabela.' })}
-    <h3 style="margin-top:20px">Mensagens prontas (WhatsApp)</h3>
+    <h2 style="margin-top:20px">Mensagens prontas (WhatsApp)</h2>
     <p class="suave peq">Você pode usar: {nome}, {descricao}, {valor}, {vencimento}, {profissional}, {dia}, {hora}.</p>
     ${campo({ id: 'msg_cobranca', rotulo: 'Cobrança de pagamento', tipo: 'textarea', valor: cf.msg_cobranca })}
     ${campo({ id: 'msg_confirmacao', rotulo: 'Confirmação de sessão', tipo: 'textarea', valor: cf.msg_confirmacao })}
@@ -68,7 +68,7 @@ function agenda(alvo) {
 /* ---------------------------------------------------------------- profissionais */
 async function profissionais(alvo) {
   const { itens } = await api.get('profissionais');
-  montar(alvo, html`<div class="cartao"><div class="cartao-t"><h3>Quem atende neste consultório</h3><button class="btn btn-sec btn-peq" data-novo>Adicionar profissional</button></div>
+  montar(alvo, html`<div class="cartao"><div class="cartao-t"><h2>Quem atende neste consultório</h2><button class="btn btn-sec btn-peq" data-novo>Adicionar profissional</button></div>
     <p class="suave peq">Se mais de uma pessoa atende (por exemplo, duas psicólogas dividindo a sala), cada uma tem a própria agenda e os próprios pacientes.</p>
     <ul class="lista">${itens.map((p) => html`<li class="linha"><span class="avatar" style="background:${p.cor};color:#fff">${p.nome.slice(0, 1)}</span><div class="corpo"><span class="tit">${p.nome}</span><span class="sub">${p.crp ? 'CRP ' + p.crp : 'CRP não informado'}</span></div>${p.ativo ? '' : selo('Inativo')}<button class="btn btn-ghost btn-peq" data-edit="${p.id}">Editar</button></li>`)}</ul></div>`);
   const abrirForm = (p) => {
@@ -92,7 +92,7 @@ async function atendimentos(alvo) {
   await carregarBase(['servicos', 'categorias']);
   const lista = App.cache.servicos; const cats = categoriasDe('receita');
   const nomeCat = (id) => (App.cache.categorias.find((c) => c.id === id) || {}).nome || 'Sem categoria';
-  montar(alvo, html`<div class="cartao"><div class="cartao-t"><h3>Tipos de atendimento</h3><button class="btn btn-sec btn-peq" data-novo>Adicionar</button></div>
+  montar(alvo, html`<div class="cartao"><div class="cartao-t"><h2>Tipos de atendimento</h2><button class="btn btn-sec btn-peq" data-novo>Adicionar</button></div>
     <p class="suave peq">Aqui ficam seus valores padrão. Cada paciente pode ter um valor próprio, mas começar daqui economiza digitação.</p>
     <ul class="lista">${lista.map((s) => html`<li class="linha"><div class="corpo"><span class="tit">${s.nome}</span><span class="sub">${s.duracaoMin} min · ${nomeCat(s.categoriaId)}</span></div>
       <strong class="num ${s.valor ? '' : 'aten'}">${s.valor ? brl(s.valor) : 'Defina o valor'}</strong>${s.valorSocial ? html`<span class="suave peq" style="margin-left:8px">social ${brl(s.valorSocial)}</span>` : ''}${s.ativo ? '' : selo('Inativo')}<button class="btn btn-ghost btn-peq" data-edit="${s.id}">Editar</button></li>`)}</ul></div>`);
@@ -119,7 +119,7 @@ async function atendimentos(alvo) {
 /* ---------------------------------------------------------------- categorias */
 async function categorias(alvo) {
   await carregarBase(['categorias']);
-  const bloco = (tipo, titulo) => { const l = App.cache.categorias.filter((c) => c.tipo === tipo); return html`<div class="cartao"><div class="cartao-t"><h3>${titulo}</h3><button class="btn btn-sec btn-peq" data-novo="${tipo}">Adicionar</button></div>
+  const bloco = (tipo, titulo) => { const l = App.cache.categorias.filter((c) => c.tipo === tipo); return html`<div class="cartao"><div class="cartao-t"><h2>${titulo}</h2><button class="btn btn-sec btn-peq" data-novo="${tipo}">Adicionar</button></div>
     <ul class="lista">${l.map((c) => html`<li class="linha"><div class="corpo"><span class="tit" style="${c.ativo ? '' : 'color:#999'}">${c.nome}</span><span class="sub">${tipo === 'despesa' ? (c.grupo === 'fixa' ? 'Fixa' : 'Variável') + (c.dedutivel ? ' · pode entrar no livro-caixa' : '') : ''}</span></div>${c.ativo ? '' : selo('Inativa')}<button class="btn btn-ghost btn-peq" data-edit="${c.id}">Editar</button></li>`)}</ul></div>`; };
   montar(alvo, html`<div class="pac-acoes" style="margin:0 0 12px;justify-content:flex-end"><a class="btn btn-sec btn-peq" href="#/importar?tipo=categorias">Importar planilha</a></div><p class="suave">Vieram da Planilha de Controle Financeiro para Psicólogos da CM. Renomear uma categoria já usada muda o nome nos lançamentos antigos; para encerrar uma, desative em vez de apagar.</p>${bloco('receita', 'Categorias de receita')}<div style="height:16px"></div>${bloco('despesa', 'Categorias de despesa')}
     <p class="suave peq" style="margin-top:12px">"Pode entrar no livro-caixa" é só uma sugestão para o carnê-leão: confirme com seu contador.</p>`);
@@ -145,13 +145,13 @@ async function categorias(alvo) {
 function conta(alvo) {
   const u = App.eu.usuario; const p = App.eu.plano;
   const planoTxt = { teste: 'Teste grátis', ativo: 'Assinatura ativa', expirado: 'Teste encerrado', suspenso: 'Suspensa' }[p.plano];
-  montar(alvo, html`<div class="cartao"><h3>Seu acesso</h3>
+  montar(alvo, html`<div class="cartao"><h2>Seu acesso</h2>
     <p><strong>${u.nome}</strong><br><span class="suave">${u.email}</span> ${u.verificado ? selo('E-mail confirmado', 'ok') : selo('E-mail por confirmar', 'aten')}</p>
     <p>Plano: <strong>${planoTxt}</strong>${p.plano === 'teste' && p.trialAte ? html` · termina em ${dataBR(p.trialAte)}` : ''}</p></div>
-    <form class="cartao" novalidate><p class="erro-form" role="alert" hidden></p><h3>Trocar senha</h3>
+    <form class="cartao" novalidate><p class="erro-form" role="alert" hidden></p><h2>Trocar senha</h2>
       ${campo({ id: 'atual', rotulo: 'Senha atual', tipo: 'password', extra: 'autocomplete="current-password"' })}${campo({ id: 'nova', rotulo: 'Nova senha', tipo: 'password', extra: 'autocomplete="new-password" minlength="8"', ajuda: 'Pelo menos 8 caracteres.' })}
       <button class="btn btn-pri" type="submit">Trocar senha</button></form>
-    <div class="cartao"><h3>Seus dados</h3><p class="suave">Os dados do consultório e dos pacientes são seus. Você pode levar tudo embora ou apagar a conta quando quiser.</p>
+    <div class="cartao"><h2>Seus dados</h2><p class="suave">Os dados do consultório e dos pacientes são seus. Você pode levar tudo embora ou apagar a conta quando quiser.</p>
       <div class="pac-acoes" style="margin-top:0"><button class="btn btn-sec" id="baixar-dados">Baixar todos os meus dados</button><button class="btn btn-ghost" id="excluir-conta" style="color:var(--perigo)">Excluir minha conta</button></div>
       <p class="suave peq" style="margin:10px 0 0">O arquivo (JSON) inclui pacientes, agenda, cobranças, pagamentos, contas, extratos e recibos. Mesmo com o teste grátis encerrado, você pode baixar seus dados.</p></div>`);
   const form = $('form', alvo);

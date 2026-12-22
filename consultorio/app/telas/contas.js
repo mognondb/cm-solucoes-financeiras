@@ -10,13 +10,13 @@ export async function abrir(el) {
   raiz = el; el.onclick = clique; await carregar();
 }
 async function carregar() {
-  try { dados = await api.get('contas-fin'); App.cache.contas = dados.itens; } catch (e) { montar(raiz, html`<div class="cartao vazio"><h3>Não foi possível carregar</h3><p>${e.message}</p></div>`); return; }
+  try { dados = await api.get('contas-fin'); App.cache.contas = dados.itens; } catch (e) { montar(raiz, html`<div class="cartao vazio"><h2>Não foi possível carregar</h2><p>${e.message}</p></div>`); return; }
   desenhar();
 }
 
 function cartaoConta(c) {
   const pode = !somenteLeitura(); const cartao = c.tipo === 'cartao'; const f = c.fatura; const divida = Math.max(0, -c.saldo);
-  return html`<div class="cartao conta ${c.ativo ? '' : 'inativa'}"><div class="cartao-t"><div><h3 style="margin:0">${c.nome}</h3><span class="suave peq">${TIPOS[c.tipo]}${c.banco ? ` · ${c.banco}` : ''}</span></div>${c.ativo ? '' : selo('Inativa')}</div>
+  return html`<div class="cartao conta ${c.ativo ? '' : 'inativa'}"><div class="cartao-t"><div><h2 style="margin:0">${c.nome}</h2><span class="suave peq">${TIPOS[c.tipo]}${c.banco ? ` · ${c.banco}` : ''}</span></div>${c.ativo ? '' : selo('Inativa')}</div>
     ${cartao ? html`<div class="kpis" style="grid-template-columns:repeat(2,1fr);margin:6px 0 10px"><div class="kpi ${divida > 0 ? 'alerta' : ''}"><span>Dívida no cartão</span><strong>${brl(divida)}</strong></div>${c.limite ? html`<div class="kpi"><span>Limite disponível</span><strong>${brl(Math.max(0, c.limite - divida))}</strong></div>` : ''}</div>
         ${f ? html`<p class="peq" style="margin:0 0 8px">${f.fechada > 0 ? html`Fatura fechada: <strong>${brl(f.fechada)}</strong> (vence em ${dataBR(f.vencimentoFechada)}). ` : ''}Fatura aberta: <strong>${brl(f.aberta)}</strong> (fecha em ${dataBR(f.fechamentoEm)}, vence em ${dataBR(f.vencimentoAberta)}).</p>` : html`<p class="suave peq">Informe o dia de fechamento e de vencimento para ver as faturas.</p>`}`
       : html`<p style="margin:4px 0 12px"><span class="suave peq">Saldo</span><br><strong class="num" style="font-size:1.5rem;font-family:'Fraunces',serif;${c.saldo < 0 ? 'color:var(--perigo)' : ''}">${brl(c.saldo)}</strong></p>`}
@@ -30,7 +30,7 @@ function desenhar() {
     <div class="kpis" style="grid-template-columns:repeat(2,1fr)"><div class="kpi ${dados.saldoCaixa < 0 ? 'alerta' : 'ok'}"><span>Dinheiro disponível</span><strong>${brl(dados.saldoCaixa)}</strong><small class="suave">Bancos, dinheiro e plataformas</small></div>
       <div class="kpi ${dados.dividaCartoes > 0 ? 'alerta' : ''}"><span>Dívida nos cartões</span><strong>${brl(dados.dividaCartoes)}</strong><small class="suave">Compras ainda não pagas</small></div></div>
     <div class="cols">${ativas.map(cartaoConta)}</div>
-    ${inativas.length ? html`<h3 style="margin-top:20px">Contas inativas</h3><div class="cols">${inativas.map(cartaoConta)}</div>` : ''}
+    ${inativas.length ? html`<h2 style="margin-top:20px">Contas inativas</h2><div class="cols">${inativas.map(cartaoConta)}</div>` : ''}
     <p class="suave peq">O saldo é calculado: saldo inicial mais o que entrou, menos o que saiu, desde a data do saldo inicial. Compras no cartão aparecem como dívida; ao pagar a fatura, o dinheiro sai do banco e a dívida cai.</p>`);
 }
 

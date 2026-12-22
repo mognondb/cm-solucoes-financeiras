@@ -13,7 +13,7 @@ export async function abrir(el) {
 }
 async function carregar(primeira = false) {
   try { lista = (await api.get('fornecedores' + qs({ ativos: est.arquivados ? '0' : '1', busca: est.busca }))).itens; }
-  catch (e) { montar(raiz, html`<div class="cartao vazio"><h3>Não foi possível carregar</h3><p>${e.message}</p></div>`); return; }
+  catch (e) { montar(raiz, html`<div class="cartao vazio"><h2>Não foi possível carregar</h2><p>${e.message}</p></div>`); return; }
   if (primeira) desenhar(); else desenharLista();
 }
 const nomeCategoria = (id) => (App.cache.categorias.find((c) => c.id === id) || {}).nome || '';
@@ -31,8 +31,8 @@ function desenharLista() {
   const pode = !somenteLeitura(); const alvo = $('#fn-lista', raiz); if (!alvo) return;
   if (!lista.length) { montar(alvo, html`<div class="cartao">${est.busca || est.arquivados ? vazio('Nenhum fornecedor encontrado', 'Tente outra busca.') : vazio('Nenhum fornecedor ainda', 'Cadastre quem você paga ou importe de uma planilha. Ao lançar uma despesa, é só escolher o nome.', pode ? html`<div class="pac-acoes" style="justify-content:center"><button class="btn btn-pri" data-novo>Cadastrar fornecedor</button><a class="btn btn-sec" href="#/importar?tipo=fornecedores">Importar planilha</a></div>` : '')}</div>`); return; }
   const aberto = lista.reduce((a, f) => a + f.emAberto, 0);
-  montar(alvo, html`<div class="cartao" style="padding:6px 14px"><ul class="lista">${lista.map((f) => html`<li class="linha ${f.ativo ? '' : 'inativa'}" data-id="${f.id}" tabindex="0" role="button">
-      <div class="corpo"><span class="tit">${f.nome}${f.ativo ? '' : selo('Arquivado', 'neutro')}</span><span class="sub">${[f.documento ? fmtCPF(f.documento) : '', f.telefone ? fmtTel(f.telefone) : '', f.categoriaId ? nomeCategoria(f.categoriaId) : ''].filter(Boolean).join(' · ') || 'Sem dados de contato'}</span></div>
+  montar(alvo, html`<div class="cartao" style="padding:6px 14px"><ul class="lista">${lista.map((f) => html`<li class="linha ${f.ativo ? '' : 'inativa'}" data-id="${f.id}">
+      <div class="corpo"><button type="button" class="tit tit-btn">${f.nome}${f.ativo ? '' : selo('Arquivado', 'neutro')}</button><span class="sub">${[f.documento ? fmtCPF(f.documento) : '', f.telefone ? fmtTel(f.telefone) : '', f.categoriaId ? nomeCategoria(f.categoriaId) : ''].filter(Boolean).join(' · ') || 'Sem dados de contato'}</span></div>
       <span class="dir">${f.emAberto > 0 ? html`<strong class="num">${brl(f.emAberto)}</strong><small class="suave">em aberto</small>` : f.lancamentos ? html`<span class="suave peq">${f.lancamentos} despesa${f.lancamentos === 1 ? '' : 's'}</span>` : ''}</span></li>`)}</ul></div>
     <p class="suave peq" style="margin:10px 4px">${lista.length} fornecedor${lista.length === 1 ? '' : 'es'}${aberto > 0 ? ` · ${brl(aberto)} em aberto` : ''}</p>`);
 }

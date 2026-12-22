@@ -35,7 +35,7 @@ async function carregar() {
       : api.get('lancamentos' + qs({ tipo: 'receber', situacao: est.aba, busca: est.busca, ...(est.aba === 'aberto' ? periodoDatas() : {}), ...(est.aba === 'quitado' ? { pagoDe: est.mes, pagoAte: fimMes(est.mes) } : {}) }));
     const [resumo, lista] = await Promise.all([api.get('receber/resumo'), pedidoLista]);
     if (minha !== seq) return; desenhar(resumo, lista);
-  } catch (e) { if (minha === seq) montar(raiz, html`<div class="cartao vazio"><h3>Não foi possível carregar</h3><p>${e.message}</p></div>`); }
+  } catch (e) { if (minha === seq) montar(raiz, html`<div class="cartao vazio"><h2>Não foi possível carregar</h2><p>${e.message}</p></div>`); }
 }
 
 function desenhar(r, lista) {
@@ -60,9 +60,9 @@ function lancamentos(lista) {
   const vazioMsg = { aberto: ['Nada em aberto', 'Quando uma sessão for realizada ou uma mensalidade vencer, a cobrança aparece aqui.'], atrasado: ['Nenhum pagamento em atraso', 'Tudo em dia por aqui.'], quitado: ['Nenhum recebimento neste mês', 'Os pagamentos registrados aparecem aqui.'], cancelado: ['Nenhuma cobrança cancelada', ''] }[est.aba];
   if (!itens.length) return html`${filtros}<div class="cartao rc-lista">${vazio(est.busca ? 'Nada encontrado' : vazioMsg[0], est.busca ? 'Tente outra parte do nome.' : vazioMsg[1])}</div>`;
   const total = est.aba === 'quitado' ? itens.reduce((a, l) => a + l.pago, 0) : lista.totais.restante;
-  return html`${filtros}<div class="cartao rc-lista" style="padding:6px 14px"><ul class="lista">${itens.map((l) => { const d = dataDe(l.vencimento); return html`<li class="linha linha-link" data-id="${l.id}" tabindex="0" role="button" aria-label="${l.descricao}">
+  return html`${filtros}<div class="cartao rc-lista" style="padding:6px 14px"><ul class="lista">${itens.map((l) => { const d = dataDe(l.vencimento); return html`<li class="linha linha-link" data-id="${l.id}">
       <div class="rc-data"><b>${dataCurta(l.vencimento)}</b><small>${DIAS_CURTOS[d.getDay()]}</small></div>
-      <div class="corpo"><span class="tit">${l.descricao}</span><span class="sub">${l.paciente ? l.paciente.nome : l.contraparte || 'Sem paciente'}${l.categoria ? ` · ${l.categoria}` : ''}${l.social ? ' · preço social' : ''}${l.situacao === 'aberto' && l.pago > 0 ? ` · já pagou ${brl(l.pago)} de ${brl(l.valor)}` : ''}</span></div>
+      <div class="corpo"><button type="button" class="tit tit-btn">${l.descricao}</button><span class="sub">${l.paciente ? l.paciente.nome : l.contraparte || 'Sem paciente'}${l.categoria ? ` · ${l.categoria}` : ''}${l.social ? ' · preço social' : ''}${l.situacao === 'aberto' && l.pago > 0 ? ` · já pagou ${brl(l.pago)} de ${brl(l.valor)}` : ''}</span></div>
       <span class="dir"><strong class="num">${brl(est.aba === 'quitado' ? l.pago : l.restante || l.valor)}</strong>${selo(...seloLancamento(l))}</span>
       ${pode && l.situacao === 'aberto' ? html`<button class="btn btn-sec btn-peq" data-receber="${l.id}">Receber</button>` : ''}</li>`; })}</ul></div>
     <p class="suave peq" style="margin:10px 4px">${est.aba === 'quitado' ? 'Recebido no período' : 'Total em aberto'}: <strong>${brl(total)}</strong> · ${itens.length} lançamento${itens.length === 1 ? '' : 's'}${lista.cortou ? ' (mostrando os primeiros; refine a busca)' : ''}</p>`;

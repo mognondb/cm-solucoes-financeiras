@@ -74,6 +74,20 @@ consultorio/
 - Listeners em elementos que sobrevivem à re-renderização usam `elemento.onclick = ...` (não `addEventListener`), para não acumular
   a cada recarga da lista (isso já causou janelas duplicadas).
 - Telas são carregadas sob demanda (`import()`); uma tela listada em `PRONTAS` que falhar mostra o erro de verdade.
+
+#### Acessibilidade e desempenho (dezembro de 2026)
+
+A varredura com axe-core 4.10 (WCAG 2.2 AA e boas práticas) nas 17 telas, no computador e no celular, estava com achados de contraste, listas, títulos e regiões; hoje fecha com **zero**. O que sustenta isso:
+
+- **Cores com contraste:** o botão principal usa `--ouro-botao` (#946f33, branco sobre ele dá 4,58:1) e o texto de aviso usa `--atencao` (#7d5c2b). O dourado `--ouro` (#b18a52) fica só para detalhes sem texto. Ao mudar a paleta, confira o contraste (mínimo 4,5:1 para texto).
+- **Linhas clicáveis de lista:** a linha (`li`) não tem papel nem `tabindex`. O nome dentro dela é um `<button class="tit tit-btn">` (abre o detalhe) ou um `<a href>` (navega, como em Pacientes). O clique no resto da linha continua funcionando para quem usa o mouse. Não volte a pôr `role="button"` em `li`.
+- **Janelas:** `abrirModal` usa `<dialog>` nativo (foco preso dentro, Esc fecha) e liga o título com `aria-labelledby`.
+- **Títulos:** o título da página é `h1` e os dos cartões são `h2`. Faixas de aviso ficam numa região (`role="region"` rotulada) e há o link "Pular para o conteúdo".
+- **Toque:** em telas de toque (`pointer: coarse`) botões e links têm pelo menos 44 px. Texto nunca abaixo de 12 px.
+- **Fontes:** Fraunces e Inter são servidas de `app/fonts/` (`app/fontes.css`), sem chamar o Google. Licença OFL ao lado dos arquivos.
+- **Carregamento:** `index.html` pré-carrega os módulos da entrada e as fontes. A pasta continua sendo revalidada a cada visita (`.htaccess`), de propósito, para cada publicação chegar na hora.
+- **Aviso de e-mail:** pode ser dispensado na visita (`sessionStorage`, chave `ax_verif_off`).
+- **Menu lateral:** seções rolam sozinhas; Ajuda e Configurações ficam sempre à vista, embaixo.
 - O roteador dá a **cada navegação um `#conteudo` novo** (`rotear` em `app/main.js`). Uma tela que ainda esperava a API quando a pessoa foi para outra página termina escrevendo num elemento que já saiu da página,
   em vez de sobrescrever a tela atual; e a função de limpeza que ela devolver é executada na hora, não registrada. Telas novas devem escrever sempre no `el` que recebem (`$('…', el)`), não em consultas globais por id.
 - O leitor de planilhas/extratos (`assets/js/diagnostico-importar.js`) é compartilhado com o CM Diagnóstico e o site manda o navegador guardar `assets/` por 7 dias. **Sempre que esse arquivo ganhar função nova, suba o `?v=` em `app/planilha.js`** (`LEITOR`) e em `diagnostico/index.php`; `carregarLeitor()` também refaz o pedido com parâmetro novo se achar uma cópia antiga (sem `lerMatriz`) em vez de falhar.

@@ -12,7 +12,7 @@ export async function abrir(el) {
   await carregar();
 }
 async function carregar() {
-  try { dados = await api.get('pacotes?situacao=todos'); } catch (e) { montar(raiz, html`<div class="cartao vazio"><h3>Não foi possível carregar</h3><p>${e.message}</p></div>`); return; }
+  try { dados = await api.get('pacotes?situacao=todos'); } catch (e) { montar(raiz, html`<div class="cartao vazio"><h2>Não foi possível carregar</h2><p>${e.message}</p></div>`); return; }
   desenhar();
 }
 const recarregar = () => carregar();
@@ -32,7 +32,7 @@ function lista() {
   const alvo = $('#pk-lista', raiz); if (!alvo) return; const q = semAcento(est.busca).split(/\s+/).filter(Boolean);
   const itens = dados.itens.filter(DO_FILTRO[est.filtro]).filter((p) => { const a = semAcento(`${p.paciente} ${p.nome}`); return q.every((x) => a.includes(x)); });
   if (!itens.length) { montar(alvo, html`<div class="cartao">${dados.itens.length ? vazio('Nenhum pacote aqui', est.busca ? 'Tente outra busca.' : 'Mude o filtro para ver os outros pacotes.') : vazio('Nenhum pacote vendido ainda', 'Use "Vender pacote" quando um paciente pagar várias sessões de uma vez. As sessões marcadas com o pacote não geram nova cobrança.')}</div>`); return; }
-  montar(alvo, html`<div class="cartao" style="padding:6px 14px"><ul class="lista">${itens.map((p) => html`<li class="linha linha-link pk-linha" data-pacote="${p.id}" tabindex="0" role="button"><div class="corpo"><span class="tit">${p.paciente} · ${p.nome}</span><span class="sub">${textoSaldo(p)}${p.validade ? ` · até ${dataBR(p.validade)}` : ''}</span>${barraPacote(p)}</div>
+  montar(alvo, html`<div class="cartao" style="padding:6px 14px"><ul class="lista">${itens.map((p) => html`<li class="linha linha-link pk-linha" data-pacote="${p.id}"><div class="corpo"><button type="button" class="tit tit-btn">${p.paciente} · ${p.nome}</button><span class="sub">${textoSaldo(p)}${p.validade ? ` · até ${dataBR(p.validade)}` : ''}</span>${barraPacote(p)}</div>
     <span class="dir"><strong class="num">${brl(p.valorTotal)}</strong>${selo(...SELO_PACOTE[p.situacao])}${p.aReceber ? selo(`a receber ${brl(p.aReceber)}`, 'aten') : ''}</span></li>`)}</ul></div>`);
 }
 function digitou(e) { if (e.target.id === 'pk-busca') { est.busca = e.target.value; lista(); } }

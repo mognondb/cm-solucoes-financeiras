@@ -68,7 +68,7 @@ async function lista(el) {
       ultimo = r; desenharChips(); desenharLista(r.itens);
       const total = Object.values(r.contagem || {}).reduce((a, b) => a + Number(b), 0);
       $('#pac-sub', el).textContent = total ? `${Number((r.contagem || {}).ativo || 0)} em acompanhamento` : 'Cadastre quem você atende para organizar agenda e cobranças.';
-    } catch (e) { if (minha === seq) $('#pac-lista', el).innerHTML = `<div class="cartao vazio"><h3>Não foi possível carregar</h3><p>${e.message}</p></div>`; }
+    } catch (e) { if (minha === seq) $('#pac-lista', el).innerHTML = `<div class="cartao vazio"><h2>Não foi possível carregar</h2><p>${e.message}</p></div>`; }
   };
   const desenharLista = (itens) => {
     const alvo = $('#pac-lista', el);
@@ -79,8 +79,8 @@ async function lista(el) {
         : html`<div class="cartao">${vazio(filtro.busca ? 'Ninguém encontrado' : filtro.atraso ? 'Nenhum pagamento em atraso' : 'Nenhum paciente nesta situação', filtro.busca ? 'Confira a grafia ou tente só parte do nome.' : filtro.atraso ? 'Tudo em dia por aqui.' : 'Use os filtros acima para ver os outros.')}</div>`);
       return;
     }
-    montar(alvo, html`<div class="cartao" style="padding:6px 14px"><ul class="lista">${itens.map((p) => html`<li class="linha linha-link" data-id="${p.id}" tabindex="0" role="link" aria-label="Abrir ${p.nome}">
-      ${avatar(p)}<div class="corpo"><span class="tit">${rotuloNome(p)}</span><span class="sub">${p.proxima ? `Próxima: ${quando(p.proxima)}` : p.status === 'ativo' ? 'Sem sessão marcada' : STATUS[p.status]} · ${resumoCobranca(p)}</span></div>
+    montar(alvo, html`<div class="cartao" style="padding:6px 14px"><ul class="lista">${itens.map((p) => html`<li class="linha linha-link" data-id="${p.id}">
+      ${avatar(p)}<div class="corpo"><span class="tit"><a href="#/pacientes/${p.id}">${rotuloNome(p)}</a></span><span class="sub">${p.proxima ? `Próxima: ${quando(p.proxima)}` : p.status === 'ativo' ? 'Sem sessão marcada' : STATUS[p.status]} · ${resumoCobranca(p)}</span></div>
       <span class="dir">${p.vencido > 0 ? selo(`Em atraso ${brl(p.vencido)}`, 'ruim') : p.aberto > 0 ? selo(`A receber ${brl(p.aberto)}`, 'aten') : ''}${p.social ? selo('Preço social', 'info') : ''}${p.status !== 'ativo' && p.status !== 'arquivado' ? selo(STATUS[p.status], 'neutro') : ''}</span></li>`)}</ul></div>`);
   };
 
@@ -102,7 +102,7 @@ async function ficha(el, id) {
   montar(el, html`<div class="carregando">Carregando…</div>`);
   let r;
   try { r = await api.get('pacientes/' + id); } catch (e) {
-    montar(el, html`<a class="voltar" href="#/pacientes">← Pacientes</a><div class="cartao vazio"><h3>Paciente não encontrado</h3><p>${e.message}</p></div>`); return;
+    montar(el, html`<a class="voltar" href="#/pacientes">← Pacientes</a><div class="cartao vazio"><h2>Paciente não encontrado</h2><p>${e.message}</p></div>`); return;
   }
   const p = r.paciente; const f = r.financeiro; const podeEditar = !somenteLeitura(); const pacotes = await pacotesDoPaciente(id);
   let notas = null; try { notas = (await api.get(`pacientes/${id}/anotacoes`)).itens; } catch { /* o cartão mostra o aviso */ }
@@ -123,39 +123,39 @@ async function ficha(el, id) {
       <div class="kpi ${f.vencido > 0 ? 'alerta' : ''}"><span>Em atraso</span><strong>${brl(f.vencido)}</strong></div>
       <div class="kpi"><span>A receber (total)</span><strong>${brl(f.aberto)}</strong></div>
       <div class="kpi ok"><span>Já recebido</span><strong>${brl(f.recebido)}</strong></div>
-      <div class="kpi"><span>Sessões realizadas</span><strong>${f.sessoesRealizadas}</strong></div></div>
+      <div class="kpi"><span>Próxima sessão</span><strong style="font-size:1.05rem">${r.proximas.length ? quando(r.proximas[0].inicio) : 'Nenhuma marcada'}</strong><small class="suave">${r.historico.length ? `Última: ${dataBR(r.historico[0].inicio.slice(0, 10))}` : 'Sem sessões anteriores'} · ${f.sessoesRealizadas} realizada${f.sessoesRealizadas === 1 ? '' : 's'}</small></div></div>
     <div class="cols">
       <div>
-        <div class="cartao" data-notas><div class="cartao-t"><h3>Anotações das sessões</h3>${podeEditar ? html`<button class="btn btn-ghost btn-peq" data-nova-nota>+ Nova anotação</button>` : ''}</div>
-          <p class="suave peq" style="margin:-4px 0 10px">Só você vê. Ficam guardadas criptografadas. Espaço de apoio às suas observações: não substitui o prontuário.</p>
+        <div class="cartao" data-notas><div class="cartao-t"><h2>Anotações das sessões</h2>${podeEditar ? html`<button class="btn btn-ghost btn-peq" data-nova-nota>+ Nova anotação</button>` : ''}</div>
+          <p class="suave peq" style="margin:-4px 0 10px">Só você vê; ficam criptografadas. Não substituem o prontuário.</p>
           ${notas === null ? html`<p class="suave">Não foi possível carregar as anotações agora. Recarregue a página.</p>`
-            : notas.length ? html`<ul class="lista notas">${notas.map((n) => html`<li class="linha linha-link nota-linha" data-nota="${n.id}" tabindex="0" role="button"><div class="corpo"><span class="tit">${quandoDaNota(n)}</span>${n.ilegivel ? html`<span class="sub ruim">Não foi possível abrir esta anotação. Avise a CM e não a apague.</span>` : html`<span class="nota-previa">${previa(n.texto)}</span>`}</div>${n.status ? selo(...(SESSAO_SELO[n.status] || [n.status])) : ''}</li>`)}</ul>`
-              : html`<p class="suave">Nenhuma anotação ainda. Anote em cada sessão pela agenda, pelo botão "Anotar" no histórico abaixo ou aqui, em "Nova anotação".</p>`}</div>
-        <div class="cartao"><div class="cartao-t"><h3>Em aberto</h3><span class="pac-acoes" style="margin:0">${r.abertos.length && contato ? html`<button class="btn btn-sec btn-peq" data-cobrar>Cobrar no WhatsApp</button>` : ''}${r.abertos.length && podeEditar ? html`<button class="btn btn-ghost btn-peq" data-contato>Registrar contato</button>` : ''}${podeEditar ? html`<button class="btn btn-ghost btn-peq" data-nova-cobranca>+ Cobrança</button>` : ''}</span></div>
-          ${r.abertos.length ? html`<ul class="lista">${r.abertos.map((l) => html`<li class="linha linha-link" data-lanc="${l.id}" tabindex="0" role="button"><div class="corpo"><span class="tit">${l.descricao}</span><span class="sub">Vence em ${dataBR(l.vencimento)}${l.pago ? ` · já pagou ${brl(l.pago)}` : ''}</span></div>
+            : notas.length ? html`<ul class="lista notas">${notas.map((n) => html`<li class="linha linha-link nota-linha" data-nota="${n.id}"><div class="corpo"><button type="button" class="tit tit-btn">${quandoDaNota(n)}</button>${n.ilegivel ? html`<span class="sub ruim">Não foi possível abrir esta anotação. Avise a CM e não a apague.</span>` : html`<span class="nota-previa">${previa(n.texto)}</span>`}</div>${n.status ? selo(...(SESSAO_SELO[n.status] || [n.status])) : ''}</li>`)}</ul>`
+              : html`<p class="suave peq" style="margin:0">Nenhuma anotação ainda. Anote pela agenda, pelo histórico ou em “Nova anotação”.</p>`}</div>
+        <div class="cartao"><div class="cartao-t"><h2>Em aberto</h2><span class="pac-acoes" style="margin:0">${r.abertos.length && contato ? html`<button class="btn btn-sec btn-peq" data-cobrar>Cobrar no WhatsApp</button>` : ''}${r.abertos.length && podeEditar ? html`<button class="btn btn-ghost btn-peq" data-contato>Registrar contato</button>` : ''}${podeEditar ? html`<button class="btn btn-ghost btn-peq" data-nova-cobranca>+ Cobrança</button>` : ''}</span></div>
+          ${r.abertos.length ? html`<ul class="lista">${r.abertos.map((l) => html`<li class="linha linha-link" data-lanc="${l.id}"><div class="corpo"><button type="button" class="tit tit-btn">${l.descricao}</button><span class="sub">Vence em ${dataBR(l.vencimento)}${l.pago ? ` · já pagou ${brl(l.pago)}` : ''}</span></div>
             <span class="dir"><strong class="num">${brl(restante(l))}</strong>${atrasado(l) ? selo(`${diasAtraso(l)} dia${diasAtraso(l) === 1 ? '' : 's'} de atraso`, 'ruim') : ''}</span></li>`)}</ul>` : html`<p class="suave">Nada em aberto. Quando uma sessão for realizada, a cobrança aparece aqui.</p>`}</div>
-        ${pacotes.length || podeEditar ? html`<div class="cartao" data-pacotes><div class="cartao-t"><h3>Pacotes de sessões</h3>${podeEditar ? html`<button class="btn btn-ghost btn-peq" data-vender-pacote>+ Vender pacote</button>` : ''}</div>
-          ${pacotes.length ? html`<ul class="lista">${pacotes.map((k) => html`<li class="linha linha-link pk-linha" data-pacote="${k.id}" tabindex="0" role="button"><div class="corpo"><span class="tit">${k.nome}</span><span class="sub">${textoSaldo(k)}</span>${barraPacote(k)}</div><span class="dir">${selo(...SELO_PACOTE[k.situacao])}${k.aReceber ? selo(`a receber ${brl(k.aReceber)}`, 'aten') : ''}</span></li>`)}</ul>` : html`<p class="suave">Nenhum pacote. Se ${p.nome.split(' ')[0]} pagar várias sessões de uma vez, venda um pacote: as sessões marcadas com ele não geram nova cobrança.</p>`}</div>` : ''}
-        ${(r.cobrancas || []).length ? html`<div class="cartao"><div class="cartao-t"><h3>Contatos de cobrança</h3></div><ul class="lista">${r.cobrancas.map((c) => html`<li class="linha"><div class="corpo"><span class="tit">${CANAL_NOME[c.canal] || c.canal} · ${dataBR(String(c.criado_em).slice(0, 10))}</span><span class="sub">${c.obs || ''}${c.promessa_em ? ` · prometeu pagar até ${dataBR(c.promessa_em)}` : ''}</span></div></li>`)}</ul></div>` : ''}
-        <div class="cartao"><div class="cartao-t"><h3>Próximas sessões</h3></div>
+        ${pacotes.length || podeEditar ? html`<div class="cartao" data-pacotes><div class="cartao-t"><h2>Pacotes de sessões</h2>${podeEditar ? html`<button class="btn btn-ghost btn-peq" data-vender-pacote>+ Vender pacote</button>` : ''}</div>
+          ${pacotes.length ? html`<ul class="lista">${pacotes.map((k) => html`<li class="linha linha-link pk-linha" data-pacote="${k.id}"><div class="corpo"><button type="button" class="tit tit-btn">${k.nome}</button><span class="sub">${textoSaldo(k)}</span>${barraPacote(k)}</div><span class="dir">${selo(...SELO_PACOTE[k.situacao])}${k.aReceber ? selo(`a receber ${brl(k.aReceber)}`, 'aten') : ''}</span></li>`)}</ul>` : html`<p class="suave">Nenhum pacote. Se ${p.nome.split(' ')[0]} pagar várias sessões de uma vez, venda um pacote: as sessões marcadas com ele não geram nova cobrança.</p>`}</div>` : ''}
+        ${(r.cobrancas || []).length ? html`<div class="cartao"><div class="cartao-t"><h2>Contatos de cobrança</h2></div><ul class="lista">${r.cobrancas.map((c) => html`<li class="linha"><div class="corpo"><span class="tit">${CANAL_NOME[c.canal] || c.canal} · ${dataBR(String(c.criado_em).slice(0, 10))}</span><span class="sub">${c.obs || ''}${c.promessa_em ? ` · prometeu pagar até ${dataBR(c.promessa_em)}` : ''}</span></div></li>`)}</ul></div>` : ''}
+        <div class="cartao"><div class="cartao-t"><h2>Próximas sessões</h2></div>
           ${(r.series || []).length ? html`<p class="peq" style="margin:0 0 8px">${(r.series).map((s) => html`<span class="selo selo-info" style="margin-right:6px">↻ ${s.frequencia === 'quinzenal' ? 'A cada 15 dias, ' : 'Toda '}${DIAS[s.diaSemana]} às ${s.hora}</span>`)}</p>` : ''}
           ${r.proximas.length ? html`<ul class="lista">${r.proximas.map((a) => html`<li class="linha"><div class="corpo"><span class="tit">${quando(a.inicio)}</span><span class="sub">${a.modalidade === 'online' ? 'Online' : 'Presencial'}${a.valor ? ` · ${brl(a.valor)}` : ''}</span>${botaoAnotar(a)}</div>${selo(...SESSAO[a.status] || [a.status])}</li>`)}</ul>` : html`<p class="suave">Nenhuma sessão marcada.</p>`}</div>
-        <div class="cartao"><div class="cartao-t"><h3>Histórico</h3></div>
+        <div class="cartao"><div class="cartao-t"><h2>Histórico</h2></div>
           ${r.historico.length ? html`<ul class="lista">${r.historico.map((a) => html`<li class="linha"><div class="corpo"><span class="tit">${dataBR(a.inicio.slice(0, 10))} · ${hhmm(a.inicio)}</span>${botaoAnotar(a)}</div>${selo(...SESSAO[a.status] || [a.status])}</li>`)}</ul>` : html`<p class="suave">Ainda sem sessões anteriores.</p>`}</div>
       </div>
       <div>
-        <div class="cartao"><h3>Como paga</h3><dl class="detalhes">
+        <div class="cartao"><h2>Como paga</h2><dl class="detalhes">
           <dt>Forma de cobrança</dt><dd>${(MODALIDADES.find(([k]) => k === p.modalidade) || [])[1]}</dd>
           <dt>Valor</dt><dd>${resumoCobranca(p)}</dd>
           ${p.modalidade === 'convenio' ? html`<dt>Prazo do convênio</dt><dd>${p.convenioPrazoDias} dias</dd>` : p.modalidade === 'sessao' ? html`<dt>Prazo de pagamento</dt><dd>${p.prazoDias ? `${p.prazoDias} dia${p.prazoDias === 1 ? '' : 's'} após a sessão` : 'No dia da sessão'}</dd>` : ''}
           ${p.formaPagamento ? html`<dt>Forma preferida</dt><dd>${FORMA_NOME[p.formaPagamento] || p.formaPagamento}</dd>` : ''}
           ${servico ? html`<dt>Tipo de atendimento</dt><dd>${servico.nome}</dd>` : ''}</dl></div>
-        <div class="cartao"><h3>Contato</h3><dl class="detalhes">
+        <div class="cartao"><h2>Contato</h2><dl class="detalhes">
           <dt>Telefone</dt><dd>${fmtTel(p.telefone) || '—'}</dd><dt>E-mail</dt><dd>${p.email || '—'}</dd><dt>CPF</dt><dd>${fmtCPF(p.cpf) || '—'}</dd>
           ${p.nascimento ? html`<dt>Nascimento</dt><dd>${dataBR(p.nascimento)}</dd>` : ''}</dl>
           ${p.respNome || p.respTelefone || p.respCpf ? html`<h4 style="margin:18px 0 0">Responsável financeiro</h4><dl class="detalhes"><dt>Nome</dt><dd>${p.respNome || '—'}</dd><dt>Telefone</dt><dd>${fmtTel(p.respTelefone) || '—'}</dd><dt>CPF</dt><dd>${fmtCPF(p.respCpf) || '—'}</dd></dl>` : ''}
           ${p.obs ? html`<h4 style="margin:18px 0 4px">Observações</h4><p style="white-space:pre-wrap;margin:0">${p.obs}</p>` : ''}</div>
-        ${podeEditar ? html`<div class="cartao"><h3>Situação do cadastro</h3><p class="suave peq">Quem está em pausa, de alta ou arquivado sai da lista principal, mas o histórico e as cobranças continuam guardados.</p>
+        ${podeEditar ? html`<div class="cartao"><h2>Situação do cadastro</h2><p class="suave peq">Quem está em pausa, de alta ou arquivado sai da lista principal, mas o histórico e as cobranças continuam guardados.</p>
           <div class="pac-acoes" style="margin-top:0">${p.status === 'ativo' ? html`<button class="btn btn-sec btn-peq" data-st="pausado">Pausar</button><button class="btn btn-sec btn-peq" data-st="alta">Dar alta</button><button class="btn btn-sec btn-peq" data-st="arquivado">Arquivar</button>` : html`<button class="btn btn-pri btn-peq" data-st="ativo">Reativar</button>${p.status !== 'arquivado' ? html`<button class="btn btn-sec btn-peq" data-st="arquivado">Arquivar</button>` : ''}`}
             <button class="btn btn-ghost btn-peq" data-apagar style="color:var(--perigo)">Apagar cadastro</button></div></div>` : ''}
       </div></div>`);
@@ -200,7 +200,7 @@ function formulario(p, depois) {
     <div class="grade-3">${campo({ id: 'cpf', rotulo: 'CPF', valor: fmtCPF(v.cpf), ajuda: 'Necessário para emitir recibo no nome do paciente.' })}${campo({ id: 'nascimento', rotulo: 'Data de nascimento', tipo: 'date', valor: v.nascimento || '' })}${campo({ id: 'desde', rotulo: 'Início do atendimento', tipo: 'date', valor: v.desde || '' })}</div>
     <details class="bloco" id="bloco-resp" ${respAberto ? raw('open') : ''}><summary>Responsável financeiro (quem paga, quando não é o paciente)</summary>
       <div class="grade-3">${campo({ id: 'respNome', rotulo: 'Nome', valor: v.respNome || '' })}${campo({ id: 'respTelefone', rotulo: 'Telefone', tipo: 'tel', valor: fmtTel(v.respTelefone) })}${campo({ id: 'respCpf', rotulo: 'CPF', valor: fmtCPF(v.respCpf), ajuda: 'O recibo sai neste CPF.' })}</div></details>
-    <h3 style="margin-top:6px">Como este paciente paga</h3>
+    <h2 style="margin-top:6px">Como este paciente paga</h2>
     <div class="grade-2">${campo({ id: 'modalidade', rotulo: 'Forma de cobrança', valor: v.modalidade, opcoes: MODALIDADES })}${campo({ id: 'servicoId', rotulo: 'Tipo de atendimento padrão', valor: v.servicoId || '', opcoes: [['', 'Sem tipo definido'], ...servicos.map((s) => [s.id, `${s.nome}${s.valor ? ` · ${brl(s.valor)}` : ''}`])] })}</div>
     <label class="marca" style="margin:4px 0 10px"><input type="checkbox" name="social" ${v.social ? raw('checked') : ''}><span><strong>Preço social</strong> <small class="suave">Atendido com valor reduzido (vulnerabilidade socioeconômica). As sessões já nascem com o valor social do tipo de atendimento. Marca só o preço: não registre o motivo nem documentos.</small></span></label>
     <div data-modal="sessao"><div class="grade-2">${campoDinheiro({ id: 'valorSessao', rotulo: 'Valor da sessão', valor: v.valorSessao, ajuda: 'Deixe em branco para usar o valor do tipo de atendimento (com preço social, o valor social).' })}${campo({ id: 'prazoDias', rotulo: 'Prazo de pagamento (dias após a sessão)', tipo: 'number', valor: v.prazoDias ?? 0, extra: 'min="0" max="365"', ajuda: '0 = vence no dia da sessão.' })}</div></div>
