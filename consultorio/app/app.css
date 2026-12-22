@@ -76,7 +76,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 /* ---------- casca do aplicativo ---------- */
 .app { min-height: 100vh; display: flex; flex-direction: column; }
 .topo { position: sticky; top: 0; z-index: 30; height: var(--topo); background: var(--oliva-esc); display: flex; align-items: center; gap: 10px; padding: 0 14px; }
-.marca-app { display: flex; align-items: center; } .marca-app img { display: block; width: auto; } .marca-app .marca-so { display: none; }
+.marca-app { display: flex; align-items: center; } .marca-app img { display: block; width: auto; }
 .topo .marca-app { flex: 1; } .topo .marca-app img { height: 40px; }
 .lateral { display: none; }
 .principal { flex: 1; padding: 18px 14px calc(var(--nav) + 26px); max-width: 1180px; width: 100%; margin: 0 auto; }
@@ -86,7 +86,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
   .app { flex-direction: row; } .topo, .nav-inf { display: none; }
   .lateral { display: flex; flex-direction: column; position: sticky; top: 0; align-self: flex-start; width: var(--lateral); height: 100vh; background: var(--oliva-esc); border-right: 0; padding: 20px 14px 12px; overflow: hidden; }
   .lateral-nav { flex: 1; min-height: 0; overflow-y: auto; margin: 0 -6px; padding: 0 6px; } .lateral-fixos { padding-top: 8px; margin-top: 6px; border-top: 1px solid rgba(255, 255, 255, .16); }
-  .lateral .marca-app { padding: 2px 6px 16px; } .lateral .marca-app img { height: 48px; }
+  .lateral .marca-app { padding: 0 8px 14px; } .lateral .marca-app img { height: 64px; }
   .lateral h6 { margin: 12px 10px 4px; font-size: .75rem; letter-spacing: .1em; text-transform: uppercase; color: #a9c0c1; font-weight: 600; }
   .lateral a { display: flex; align-items: center; gap: 11px; padding: 7px 12px; border-radius: 10px; text-decoration: none; color: #dbe7e7; font-weight: 500; } .lateral a:hover { background: rgba(255, 255, 255, .09); color: #fff; } .lateral a.ativo { background: rgba(255, 255, 255, .13); color: #fff; box-shadow: inset 3px 0 0 var(--ouro-claro); } .lateral a.ativo .ico { stroke: var(--ouro-claro); }
   .lateral a:focus-visible, .lateral .link:focus-visible, .lateral-recolher:focus-visible { outline: 2px solid var(--ouro-claro); outline-offset: 2px; }
@@ -98,7 +98,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
   /* menu recolhido: só os ícones (o nome de cada item continua para leitores de tela e aparece ao passar o mouse) */
   .app.menu-min .lateral { width: 76px; padding: 20px 10px; }
   .app.menu-min .lateral-topo { flex-direction: column; align-items: center; gap: 8px; }
-  .app.menu-min .lateral .marca-app { padding: 4px 0 4px; justify-content: center; } .app.menu-min .lateral .marca-app .marca-completa { display: none; } .app.menu-min .lateral .marca-app .marca-so { display: block; height: 44px; }
+  .app.menu-min .lateral .marca-app { padding: 4px 0 4px; justify-content: center; } .app.menu-min .lateral .marca-app img { height: 46px; }
   .app.menu-min .lateral-recolher .ico { transform: rotate(180deg); }
   .app.menu-min .lateral h6 { height: 1px; margin: 12px 8px; padding: 0; font-size: 0; background: rgba(255, 255, 255, .16); }
   .app.menu-min .lateral a { justify-content: center; padding: 10px 0; }
@@ -112,7 +112,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 
 /* ---------- telas de acesso ---------- */
 .acesso { min-height: 100vh; display: grid; place-items: center; padding: 24px 16px; background: linear-gradient(165deg, var(--salvia), var(--papel) 55%); }
-.acesso-caixa { width: 100%; max-width: 440px; } .acesso-marca { text-align: center; margin-bottom: 22px; } .acesso-marca img { display: block; margin: 0 auto; height: 92px; width: auto; } .acesso-marca small { display: block; margin-top: 6px; letter-spacing: .14em; text-transform: uppercase; font-size: .75rem; color: var(--ouro-txt); }
+.acesso-caixa { width: 100%; max-width: 440px; } .acesso-marca { text-align: center; margin-bottom: 22px; } .acesso-marca img { display: block; margin: 0 auto; height: 110px; width: auto; } .acesso-marca small { display: block; margin-top: 6px; letter-spacing: .14em; text-transform: uppercase; font-size: .75rem; color: var(--ouro-txt); }
 .acesso .cartao { padding: 26px 22px; } .acesso h1 { font-size: 1.4rem; } .acesso .rodape-links { text-align: center; margin-top: 16px; font-size: .88rem; color: var(--suave); }
 .selos-confianca { display: flex; gap: 8px 14px; flex-wrap: wrap; justify-content: center; margin-top: 18px; font-size: .78rem; color: var(--suave); }
 

@@ -4,7 +4,7 @@ import { App, defineEu, carregarBase } from '../estado.js';
 import { html, raw, montar, $, dadosForm } from '../ui.js';
 
 const moldura = (conteudo) => html`<div class="acesso"><div class="acesso-caixa">
-  <div class="acesso-marca"><img src="app/img/marca-nome.svg" alt="Áxis" width="221" height="92"><small>Uma ferramenta da CM Soluções Financeiras</small></div>
+  <div class="acesso-marca"><img src="app/img/marca.svg" alt="Áxis" width="99" height="110"><small>Uma ferramenta da CM Soluções Financeiras</small></div>
   <div class="cartao">${conteudo}</div>${''}</div></div>`;
 
 /** Plataforma em desenvolvimento: só a equipe da CM entra (pelo painel administrativo). */

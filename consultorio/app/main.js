@@ -97,11 +97,11 @@ function montarCasca() {
   const inferior = NAV_INF.map((k) => link(k, ROTULO[k])).join('') + `<button type="button" data-mais>${icone('mais')}<span>Mais</span><i class="ponto-mais" data-mais-ponto hidden></i></button>`;
   const min = menuRecolhido();
   raiz.innerHTML = `<a class="pular" href="#conteudo" data-pular>Pular para o conteúdo</a><div class="app ${min ? 'menu-min' : ''}">
-    <aside class="lateral" aria-label="Menu"><div class="lateral-topo"><div class="marca-app"><img class="marca-completa" src="app/img/marca-nome-escura.svg" alt="Áxis" width="115" height="48"><img class="marca-so" src="app/img/marca-escura.svg" alt="Áxis" width="40" height="44"></div>
+    <aside class="lateral" aria-label="Menu"><div class="lateral-topo"><div class="marca-app"><img src="app/img/marca-escura.svg" alt="Áxis" width="58" height="64"></div>
       <button type="button" class="lateral-recolher" data-recolher aria-expanded="${!min}" aria-label="${min ? 'Expandir o menu' : 'Recolher o menu'}" title="${min ? 'Expandir o menu' : 'Recolher o menu'}">${icone('voltar', 18)}</button></div><nav class="lateral-nav" aria-label="Seções">${lateral}</nav><nav class="lateral-fixos" aria-label="Ajuda e configurações">${fixos}</nav>
       <div class="rodape"><span class="rodape-txt"><strong>${esc(p.nome)}</strong>${esc(App.eu.conta.nome)}<br></span><div class="rodape-acoes"><button type="button" class="link" data-reportar title="Relatar um problema ou pedir uma ferramenta">${icone('chamados', 18)}<span class="rot">Relatar um problema</span></button>
         <button type="button" class="link" data-sair title="Sair">${icone('sair', 18)}<span class="rot">Sair</span></button></div></div></aside>
-    <div class="coluna"><header class="topo"><div class="marca-app"><img src="app/img/marca-nome-escura.svg" alt="Áxis" width="96" height="40"></div></header>
+    <div class="coluna"><header class="topo"><div class="marca-app"><img src="app/img/marca-escura.svg" alt="Áxis" width="36" height="40"></div></header>
       <div id="faixas" role="region" aria-label="Avisos"></div><main class="principal" id="conteudo" tabindex="-1"></main></div>
     <nav class="nav-inf" aria-label="Menu principal">${inferior}</nav></div>`;
   raiz.onclick = aoClicar;
