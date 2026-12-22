@@ -158,7 +158,7 @@ function conta(alvo) {
   form.addEventListener('submit', (e) => { e.preventDefault(); enviar(form, async (d) => { await api.post('auth/senha', d); form.reset(); }, 'Senha alterada.'); });
   $('#baixar-dados', alvo).addEventListener('click', async (e) => {
     const b = e.currentTarget; b.disabled = true;
-    try { const dados = await api.get('conta/exportar'); const url = URL.createObjectURL(new Blob([JSON.stringify(dados, null, 2)], { type: 'application/json' })); const a = document.createElement('a'); a.href = url; a.download = `portal-clincm-dados-${App.hoje}.json`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 2000); aviso('Arquivo gerado.'); }
+    try { const dados = await api.get('conta/exportar'); const url = URL.createObjectURL(new Blob([JSON.stringify(dados, null, 2)], { type: 'application/json' })); const a = document.createElement('a'); a.href = url; a.download = `axis-dados-${App.hoje}.json`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 2000); aviso('Arquivo gerado.'); }
     catch (er) { aviso(er.message, 'erro'); } finally { b.disabled = false; }
   });
   $('#excluir-conta', alvo).addEventListener('click', () => {

@@ -52,13 +52,13 @@ function psi_registrar_rotas_conta(PsiRoteador $r): void {
     $tabelas = ['profissionais' => 'psi_profissionais', 'categorias' => 'psi_categorias', 'servicos' => 'psi_servicos', 'contas_financeiras' => 'psi_contas_fin', 'pacientes' => 'psi_pacientes', 'series_de_sessoes' => 'psi_series',
       'agendamentos' => 'psi_agendamentos', 'lancamentos' => 'psi_lancamentos', 'pagamentos' => 'psi_baixas', 'cobrancas_feitas' => 'psi_cobrancas', 'transferencias' => 'psi_transferencias', 'despesas_fixas' => 'psi_recorrentes',
       'extratos' => 'psi_extratos', 'linhas_de_extrato' => 'psi_extrato_itens', 'recibos' => 'psi_recibos', 'fornecedores' => 'psi_fornecedores', 'pacotes_de_sessoes' => 'psi_pacotes', 'chamados' => 'psi_chamados', 'mensagens_dos_chamados' => 'psi_chamado_msgs'];
-    $saida = ['exportado_em' => gmdate('c'), 'aviso' => 'Dados do Portal CLINCM. Valores em centavos. Datas e horas da agenda no horário local do consultório.',
+    $saida = ['exportado_em' => gmdate('c'), 'aviso' => 'Dados do Áxis. Valores em centavos. Datas e horas da agenda no horário local do consultório.',
       'consultorio' => ['nome' => $conta['nome'], 'documento' => $conta['documento'] ?? null, 'crp' => $conta['crp'] ?? null, 'telefone' => $conta['telefone'] ?? null, 'cidade' => $conta['cidade'] ?? null, 'uf' => $conta['uf'] ?? null, 'endereco' => $conta['endereco'] ?? null, 'configuracoes' => psi_config()],
       'usuario' => ['nome' => PsiSessao::$usuario['nome'], 'email' => PsiSessao::$usuario['email']]];
     foreach ($tabelas as $nome => $tab) { $s = $db->prepare("SELECT * FROM $tab WHERE conta_id = ?"); $s->execute([$c]); $linhas = $s->fetchAll(); foreach ($linhas as &$l) unset($l['conta_id']); unset($l); $saida[$nome] = $linhas; }
     $saida['anotacoes_das_sessoes'] = psi_notas_para_exportar();
     psi_auditar('exportar', 'conta', $c);
-    header('Content-Disposition: attachment; filename="portal-clincm-dados-' . gmdate('Y-m-d') . '.json"');
+    header('Content-Disposition: attachment; filename="axis-dados-' . gmdate('Y-m-d') . '.json"');
     return $saida;
   }, 'login_sempre');
 

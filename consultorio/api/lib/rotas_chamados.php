@@ -79,8 +79,10 @@ function psi_chamado_avisar_equipe(array $c, string $evento, string $texto = '')
       . 'Tela: ' . ($c['tela'] ?: '-') . "\n\n"
       . ($texto !== '' ? psi_chamado_limpo($texto, 1500) . "\n\n" : '')
       . "Responda pelo painel administrativo, na seção Chamados: https://cmfinanceiro.com/admin/#chamados";
-    $headers = "From: Portal CLINCM <nao-responda@cmfinanceiro.com>\r\nContent-Type: text/plain; charset=UTF-8";
-    cmEnviarEmail($para, 'Chamado CLINCM #' . (int)$c['id'] . ': ' . psi_chamado_limpo((string)$c['titulo'], 60), $corpo, $headers);
+    // Nome do remetente e assunto com acento vão codificados (cabeçalho de e-mail só aceita ASCII puro).
+    $enc = fn($v) => '=?UTF-8?B?' . base64_encode($v) . '?=';
+    $headers = "From: {$enc('Áxis')} <nao-responda@cmfinanceiro.com>\r\nContent-Type: text/plain; charset=UTF-8";
+    cmEnviarEmail($para, $enc('Chamado Áxis #' . (int)$c['id'] . ': ' . psi_chamado_limpo((string)$c['titulo'], 60)), $corpo, $headers);
   } catch (Throwable $e) { /* sem alarde */ }
 }
 /** Aviso ao profissional que abriu o chamado (sem o texto da resposta: ela só aparece dentro do portal, atrás do login). */
@@ -134,7 +136,7 @@ function psi_registrar_rotas_chamados(PsiRoteador $r): void {
     psi_registrar_tentativa('chamado', $chave); psi_registrar_tentativa('chamado_dia', $chave);
     psi_auditar('criar', 'chamado', $id, ['tipo' => $tipo]);
     $c = psi_carregar_chamado($id);
-    psi_chamado_avisar_equipe($c, 'Novo chamado aberto no Portal CLINCM.', $descricao);
+    psi_chamado_avisar_equipe($c, 'Novo chamado aberto no Áxis.', $descricao);
     return ['item' => psi_chamado_json($c) + ['mensagens' => []]];
   }, 'login_sempre');
 
@@ -217,8 +219,8 @@ function psi_registrar_rotas_chamados(PsiRoteador $r): void {
         ->execute([$novo, 'cm', $agora, in_array($novo, PSI_CHAMADO_ENCERRADOS, true) ? ($c['resolvido_em'] ?: $agora) : null, $id]);
       $db->commit();
     } catch (Throwable $e) { if ($db->inTransaction()) $db->rollBack(); throw $e; }
-    if ($novo === 'resolvido' && $c['status'] !== 'resolvido') psi_chamado_avisar_profissional($id, 'Portal CLINCM: seu chamado foi marcado como resolvido', "A CM marcou o chamado «{titulo}» como resolvido.\n\nAbra o chamado para ler a resposta. Se ainda não resolveu, é só responder ali que ele é reaberto.");
-    elseif ($texto !== null) psi_chamado_avisar_profissional($id, 'Portal CLINCM: a CM respondeu ao seu chamado', "A CM respondeu ao chamado «{titulo}».\n\nPor segurança, a resposta aparece só dentro do portal, depois do login.");
+    if ($novo === 'resolvido' && $c['status'] !== 'resolvido') psi_chamado_avisar_profissional($id, 'Áxis: seu chamado foi marcado como resolvido', "A CM marcou o chamado «{titulo}» como resolvido.\n\nAbra o chamado para ler a resposta. Se ainda não resolveu, é só responder ali que ele é reaberto.");
+    elseif ($texto !== null) psi_chamado_avisar_profissional($id, 'Áxis: a CM respondeu ao seu chamado', "A CM respondeu ao chamado «{titulo}».\n\nPor segurança, a resposta aparece só dentro do portal, depois do login.");
     $q = $db->prepare(PSI_SQL_CHAMADO_ADMIN . ' WHERE c.id = ?'); $q->execute([$id]); $c = $q->fetch();
     return ['item' => psi_chamado_json($c, true) + ['mensagens' => psi_chamado_mensagens($id)]];
   }, 'admin');
@@ -230,7 +232,7 @@ function psi_registrar_rotas_chamados(PsiRoteador $r): void {
     if ($c['status'] !== $status) {
       $agora = psi_agora();
       $db->prepare('UPDATE psi_chamados SET status = ?, cliente_ciente = 0, atualizado_em = ?, resolvido_em = ? WHERE id = ?')->execute([$status, $agora, in_array($status, PSI_CHAMADO_ENCERRADOS, true) ? ($c['resolvido_em'] ?: $agora) : null, $id]);
-      if ($status === 'resolvido') psi_chamado_avisar_profissional($id, 'Portal CLINCM: seu chamado foi marcado como resolvido', "A CM marcou o chamado «{titulo}» como resolvido.\n\nSe ainda não resolveu, é só responder no chamado que ele é reaberto.");
+      if ($status === 'resolvido') psi_chamado_avisar_profissional($id, 'Áxis: seu chamado foi marcado como resolvido', "A CM marcou o chamado «{titulo}» como resolvido.\n\nSe ainda não resolveu, é só responder no chamado que ele é reaberto.");
     }
     $q = $db->prepare(PSI_SQL_CHAMADO_ADMIN . ' WHERE c.id = ?'); $q->execute([$id]);
     return ['item' => psi_chamado_json($q->fetch(), true) + ['mensagens' => psi_chamado_mensagens($id)]];

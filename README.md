@@ -57,7 +57,7 @@ infoprodutos **sem editar código**.
 
 - Acesse `seusite.com/admin/`
 - **Layout (`admin/index.html` + `admin.css` + `painel.css`, `admin.js`, `consultorio.js`):** no computador, menu lateral escuro com as seções agrupadas
-  (Visão geral · Site: Infoprodutos e Conteúdos · Atendimento: Contatos e Diagnósticos · Clientes: Clientes e Usuários · Plataforma: Portal CLINCM e Chamados); no celular, barra do
+  (Visão geral · Site: Infoprodutos e Conteúdos · Atendimento: Contatos e Diagnósticos · Clientes: Clientes e Usuários · Plataforma: Áxis e Chamados); no celular, barra do
   topo + abas de baixo (Início, Contatos, Diagnósticos, Conteúdos e "Mais", que abre uma folha com todas as seções). A seção aberta fica no endereço (`#contatos`),
   então atualizar a página, voltar ou compartilhar o link mantém o lugar. **Visão geral** resume o que chegou (contatos e diagnósticos novos, publicações, infoprodutos,
   clientes) e o selo de "novos" aparece no menu e no título da aba do navegador. Listas têm busca e filtros (Novos, situação, tipo), cada linha é clicável e as ações
@@ -223,7 +223,7 @@ O que o site já entrega aos buscadores, e onde mexer:
 - **Vitrine `/infoprodutos/`:** lista, no servidor, todas as páginas de venda publicadas (antes era um redirecionamento
   para a página inicial). É o caminho que o Google segue até cada material; se não houver nenhum publicado, fica
   `noindex`. A vitrine da página inicial continua como estava.
-- **Portal, painel e CLINCM** ficam com `noindex` (meta e cabeçalho) e fora do sitemap.
+- **Portal, painel e Áxis** ficam com `noindex` (meta e cabeçalho) e fora do sitemap.
 - **O que depende de você** (não está no código): cadastrar o domínio no Google Search Console (verificação por DNS),
   enviar o `https://cmfinanceiro.com/sitemap.xml`, pedir a indexação das páginas principais e criar o Perfil da
   Empresa no Google. Se verificar o Search Console por tag HTML, a tag vai no `<head>` de `index.html`.
@@ -400,7 +400,7 @@ erro com "tentar enviar de novo"). No exemplo (simulação) só há o download, 
   o CDN da Hostinger acrescenta o IP real da conexão no fim). Vale também para os limites do formulário de contato e do
   funil do diagnóstico. Código em `api/index.php` (`autenticarSessao`) e `api/seguranca_http.php` (`cmIpDoCliente`).
 - **Senhas**: mínimo de **10 caracteres** para usuários do painel e na redefinição por e-mail
-  (o Portal CLINCM continua exigindo 8, com bcrypt e limite próprio).
+  (o Áxis continua exigindo 8, com bcrypt e limite próprio).
 - **Cabeçalhos HTTP**: `nosniff`, `X-Frame-Options`, `Content-Security-Policy` (só `frame-ancestors`, `base-uri` e
   `object-src`, para não quebrar scripts de terceiros), `Referrer-Policy`, `Permissions-Policy` e `HSTS` (1 ano,
   sem subdomínios); `X-Powered-By` removido. São enviados por `cmCabecalhosSeguranca()` (`api/seguranca_http.php`)

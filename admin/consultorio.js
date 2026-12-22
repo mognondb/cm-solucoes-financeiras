@@ -1,4 +1,4 @@
-/* Seção "Portal CLINCM" do painel administrativo: abre a plataforma (Portal CLINCM), controla se ela está restrita
+/* Seção "Áxis" do painel administrativo: abre a plataforma (Áxis), controla se ela está restrita
    à equipe ou aberta ao público e acompanha as contas e os testes grátis. Fala com /consultorio/api/admin/* usando a mesma
    credencial (HTTP Basic) que o painel já guarda no navegador. Usa os ajudantes de admin.js (window.CMPainel). */
 (function () {

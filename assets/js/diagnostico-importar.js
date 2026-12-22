@@ -287,7 +287,7 @@
   };
 
   /* ------------------------------------------------------------------ tabela genérica (sem interpretar como extrato) */
-  /* Usada pelo Portal CLINCM para importar cadastros (pacientes, fornecedores, categorias). Devolve { arquivo, abas: [{ nome, linhas }] },
+  /* Usada pelo Áxis para importar cadastros (pacientes, fornecedores, categorias). Devolve { arquivo, abas: [{ nome, linhas }] },
      em que linhas é uma matriz de células (texto ou número; datas do Excel chegam como número serial). Linhas totalmente vazias são descartadas. */
   function matrizLimpa(linhas) {
     return linhas.filter(function (l) { return l.some(function (c) { return c !== null && c !== undefined && String(c).trim() !== ''; }); });

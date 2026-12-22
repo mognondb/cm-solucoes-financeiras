@@ -1,4 +1,4 @@
-/* Seção "Chamados" do painel administrativo: o que os profissionais do Portal CLINCM relatam (problema de funcionamento ou de estrutura, falta de ferramenta).
+/* Seção "Chamados" do painel administrativo: o que os profissionais do Áxis relatam (problema de funcionamento ou de estrutura, falta de ferramenta).
    A equipe responde aqui e muda a situação; o profissional recebe um aviso por e-mail e vê a resposta dentro do portal. Fala com /consultorio/api/admin/chamados*
    usando a mesma credencial (HTTP Basic) do painel. Usa os ajudantes de admin.js (window.CMPainel). */
 (function () {

@@ -1,4 +1,4 @@
-/* Portal CLINCM: ponto de entrada. Decide a primeira tela (acesso restrito, entrar, aplicativo), monta a casca e troca as telas. */
+/* Áxis: ponto de entrada. Decide a primeira tela (acesso restrito, entrar, aplicativo), monta a casca e troca as telas. */
 import { api, aoOcorrer, definirCsrf } from './api.js';
 import { App, defineEu, carregarBase, atualizarSelosChamados } from './estado.js';
 import { html, raw, montar, $, $$, abrirModal, aviso, esc } from './ui.js';
@@ -96,11 +96,11 @@ function montarCasca() {
   const inferior = NAV_INF.map((k) => link(k, ROTULO[k])).join('') + `<button type="button" data-mais>${icone('mais')}<span>Mais</span><i class="ponto-mais" data-mais-ponto hidden></i></button>`;
   const min = menuRecolhido();
   raiz.innerHTML = `<div class="app ${min ? 'menu-min' : ''}">
-    <aside class="lateral" aria-label="Menu"><div class="lateral-topo"><div class="marca-app"><small>Portal</small>CLINCM</div>
+    <aside class="lateral" aria-label="Menu"><div class="lateral-topo"><div class="marca-app"><small>Portal</small>Áxis</div>
       <button type="button" class="lateral-recolher" data-recolher aria-expanded="${!min}" aria-label="${min ? 'Expandir o menu' : 'Recolher o menu'}" title="${min ? 'Expandir o menu' : 'Recolher o menu'}">${icone('voltar', 18)}</button></div>${lateral}
       <div class="rodape"><span class="rodape-txt"><strong>${esc(p.nome)}</strong>${esc(App.eu.conta.nome)}<br></span><div class="rodape-acoes"><button type="button" class="link" data-reportar title="Relatar um problema ou pedir uma ferramenta">${icone('chamados', 18)}<span class="rot">Relatar um problema</span></button>
         <button type="button" class="link" data-sair title="Sair">${icone('sair', 18)}<span class="rot">Sair</span></button></div></div></aside>
-    <div class="coluna"><header class="topo"><div class="marca-app"><small>Portal</small>CLINCM</div></header>
+    <div class="coluna"><header class="topo"><div class="marca-app"><small>Portal</small>Áxis</div></header>
       <div id="faixas"></div><main class="principal" id="conteudo" tabindex="-1"></main></div>
     <nav class="nav-inf" aria-label="Menu principal">${inferior}</nav></div>`;
   raiz.onclick = aoClicar;
@@ -142,7 +142,7 @@ function atualizarNavegacao(seg) {
     a.classList.toggle('ativo', on);
     if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   });
-  document.title = (ROTULO[seg] ? ROTULO[seg] + ' · ' : '') + 'Portal CLINCM';
+  document.title = (ROTULO[seg] ? ROTULO[seg] + ' · ' : '') + 'Áxis';
 }
 
 /** Avisos no topo: modo restrito, teste grátis, e-mail por confirmar. */

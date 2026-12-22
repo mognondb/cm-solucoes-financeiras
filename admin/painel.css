@@ -280,7 +280,7 @@ a.item-corpo:hover .item-titulo-texto, button.item-corpo:hover .item-titulo-text
 .aviso.saindo { opacity: 0; transform: translateY(6px); transition: opacity .25s, transform .25s; }
 @media (min-width: 960px) { .avisos { left: auto; right: 28px; top: auto; bottom: 28px; align-items: flex-end; } }
 
-/* Portal CLINCM */
+/* Áxis */
 .estado-acesso { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
 .estado-acesso h3 { margin: 0 0 4px; font-size: 1.1rem; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .estado-acesso p { margin: 0; font-size: .88rem; color: var(--p-suave); max-width: 60ch; }

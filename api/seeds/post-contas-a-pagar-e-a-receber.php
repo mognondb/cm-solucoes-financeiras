@@ -5,7 +5,7 @@
  * editado o rascunho no painel; se alguém editou, ele fica como está e a publicação é feita no painel: /admin → Conteúdos → Publicar).
  * Em instalações novas ele já nasce publicado, com a data abaixo.
  * Tom igual ao dos outros posts da CM: educativo, sem promessa de resultado e sem "fórmula mágica"; os exemplos são fictícios.
- * O Portal CLINCM não é citado de propósito (ainda não é público). Contas conferidas:
+ * O Áxis não é citado de propósito (ainda não é público). Contas conferidas:
  *   saldo semanal: 8.000 + 5.000 − 11.000 = 2.000; + 4.000 − 3.500 = 2.500; + 3.000 − 7.000 = −1.500; + 14.000 − 4.000 = 8.500
  *   (entram 26.000, saem 25.500, sobra 500); inadimplência: 6.000 ÷ 50.000 = 12% (4.000 + 1.500 + 500 vencidos; 44.000 a vencer = 88%);
  *   prazo médio de recebimento: 50.000 ÷ 60.000 × 30 = 25 dias.

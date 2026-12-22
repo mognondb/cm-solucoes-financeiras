@@ -494,7 +494,7 @@
     diagnosticos: { titulo: 'Diagnósticos', recarregar: () => { carregarDiagnosticos(); document.dispatchEvent(new CustomEvent('cm:recarregar', { detail: 'diagnosticos' })); } },
     clientes: { titulo: 'Clientes', recarregar: () => carregarClientes() },
     usuarios: { titulo: 'Usuários', recarregar: () => carregarUsuarios() },
-    consultorio: { titulo: 'Portal CLINCM', recarregar: () => document.dispatchEvent(new CustomEvent('cm:recarregar', { detail: 'consultorio' })) },
+    consultorio: { titulo: 'Áxis', recarregar: () => document.dispatchEvent(new CustomEvent('cm:recarregar', { detail: 'consultorio' })) },
     chamados: { titulo: 'Chamados', recarregar: () => document.dispatchEvent(new CustomEvent('cm:recarregar', { detail: 'chamados' })) },
   };
   const NAS_ABAS = ['visao', 'contatos', 'diagnosticos', 'conteudos'];
@@ -1486,7 +1486,7 @@
     }
   });
 
-  // Ajudantes para a seção "Portal CLINCM" (consultorio.js, carregado depois).
+  // Ajudantes para a seção "Áxis" (consultorio.js, carregado depois).
   window.CMPainel = { avisar, confirmar, ico, esc: escapeHtml, credencial: () => authHeader, quando, mostrarCarregando, mostrarErro, girar, mostrarVazio, abrirModal, fecharModal, ligarChips, fmtDataHora, tomDe, inicial, slugify, plural,
     definirContador(chave, n) { extras[chave] = Number(n) || 0; atualizarContadores(); } };
 })();

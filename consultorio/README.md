@@ -1,13 +1,18 @@
-# Portal CLINCM
+# Áxis (plataforma do consultório)
 
 Plataforma integrada de gestão para pequenos consultórios de saúde (uma ou poucas pessoas, poucas contas bancárias e um cartão; começou pela psicologia):
 **pacientes, agenda, contas a receber (com inadimplência), contas a pagar, fluxo de caixa, extrato bancário, recibos e relatórios.**
 Pense em um "Conta Azul" feito para essa rotina, com a agenda no centro: o que acontece na agenda gera o que há para receber.
 
-- Endereço: `/consultorio/` (aplicativo) e `/consultorio/api/` (API). O nome do produto é **Portal CLINCM**, mas o endereço continua `/consultorio/` por enquanto
+> **Nome:** o produto se chama **Áxis** desde dezembro de 2026 (antes, "Portal CLINCM"). A troca valeu para o que a pessoa vê (telas, termos,
+> política de privacidade, e-mails, recibo em PDF, aba do painel). **Ficaram com o nome antigo, de propósito:** a chave do navegador `clincm_menu_recolhido`
+> (`app/main.js`, trocar apagaria a preferência de cada usuário), a palavra `CLINCM` na lista de fornecedores de software da sugestão de categoria do extrato
+> (`api/lib/sugestao.php`, serve para reconhecer lançamentos antigos) e o endereço `/consultorio/`. O arquivo de exportação LGPD agora é `axis-dados-AAAA-MM-DD.json`.
+
+- Endereço: `/consultorio/` (aplicativo) e `/consultorio/api/` (API). O nome do produto é **Áxis** (antes "Portal CLINCM"), mas o endereço continua `/consultorio/` por enquanto
   (o cookie de sessão, a API e o deploy dependem dele); trocar o endereço só faz sentido quando a plataforma for aberta ao público, com redirecionamento.
 - **Não é linkada em lugar nenhum do site público** (nem menu, rodapé, sitemap ou robots). Enquanto estiver em desenvolvimento só se entra
-  pela aba **Portal CLINCM** do painel administrativo (`/admin/`), que libera o acesso. Quando estiver pronta, a mesma aba abre ao público.
+  pela aba **Áxis** do painel administrativo (`/admin/`), que libera o acesso. Quando estiver pronta, a mesma aba abre ao público.
 - Administrativo e financeiro, mais um espaço de **anotações das sessões** (G7): observações de apoio do profissional na ficha do paciente, **criptografadas**. **Não é prontuário**
   (os termos e a tela dizem isso) e os campos do cadastro continuam administrativos.
 - **Ajuda e chamados** (G8): o profissional relata problema de funcionamento, de estrutura ou falta de ferramenta e acompanha a resposta da CM dentro do portal.
@@ -24,7 +29,7 @@ Pense em um "Conta Azul" feito para essa rotina, com a agenda no centro: o que a
 | F2 | Contas a pagar, contas bancárias, cartão e fatura, despesas fixas, fluxo de caixa | feito |
 | F3 | Importar extrato (OFX/CSV/Excel) e conciliar | feito |
 | F4 | Recibos em PDF, relatórios, apoio ao carnê-leão, exportar dados, excluir conta (LGPD) | feito |
-| G1 | Portal CLINCM: novo nome, fornecedores, importação de pacientes, fornecedores e categorias por planilha | feito |
+| G1 | Portal (então "CLINCM"): novo nome, fornecedores, importação de pacientes, fornecedores e categorias por planilha | feito |
 | G2 | Extrato: sugestão de categoria pela descrição (fornecedor, paciente, histórico, dicionário) e lançamento em lote | feito |
 | G3 | Preço social: marca no paciente, na sessão e na cobrança, valor social por atendimento e desconto concedido nos relatórios | feito |
 | G4 | Extrato: apagar importação errada, sugestões v2 (categoria, fornecedor, grupos), edição em massa, conciliação manual com busca e seletor de categoria/fornecedor com busca | feito |
@@ -79,7 +84,7 @@ Configuração `acesso` em `psi_ajustes`: `restrito` (padrão) ou `aberto`.
 
 1. Em `restrito`, toda rota que não seja `livre` ou `admin` exige o cookie `psi_adm` (assinado com HMAC, validade de 8 h).
 2. O cookie é emitido por `POST restrito/entrar`, que exige autenticação HTTP Basic de um **administrador** da tabela `usuarios` do site.
-3. A aba **Portal CLINCM** do painel: "Abrir a plataforma" faz essa chamada com a credencial que o painel já guarda e abre `/consultorio/`.
+3. A aba **Áxis** do painel: "Abrir a plataforma" faz essa chamada com a credencial que o painel já guarda e abre `/consultorio/`.
    Também alterna `restrito`/`aberto` (com confirmação), define os dias de teste grátis e lista as contas, podendo mudar o plano de cada uma.
 4. Visitante sem o cookie vê apenas "Plataforma em desenvolvimento".
 
@@ -321,7 +326,7 @@ Requer PHP 8 com `pdo_mysql` e MySQL/MariaDB.
 2. Importe `db/schema.sql` (tabela `usuarios` do site, necessária ao login do admin) e crie um usuário `admin`.
 3. Suba o servidor com um roteador que encaminhe `/consultorio/api/*` para `consultorio/api/index.php` e o resto para arquivos estáticos
    (`php -S 127.0.0.1:8099 router.php`). O envio de e-mail pode ser capturado com um `sendmail` falso.
-4. Abra `/admin/`, entre, aba **Portal CLINCM**, "Abrir a plataforma".
+4. Abra `/admin/`, entre, aba **Áxis**, "Abrir a plataforma".
 
 Os testes de API e de interface usados no desenvolvimento ficam fora do repositório (cliente HTTP com cookies para a API e Playwright para a tela).
 Cada fase nova deve ter os dois: API (isolamento entre contas, CSRF, limites, regras de cobrança) e navegador (desktop e celular de 390 px).
