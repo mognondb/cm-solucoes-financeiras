@@ -317,7 +317,7 @@ parei" segue a mesma visita), caminho, segmento, tela (`q:<id da pergunta>`, `pe
 perguntas foram respondidas, total do percurso e aparelho (celular/computador). **Nunca** vão e-mail, telefone, valores nem o conteúdo das respostas; o
 exemplo (simulação) não registra nada. **Nome da empresa:** o percurso começa pela tela "Conte qual é o seu negócio" (`telaEmpresa` em `assets/js/diagnostico.js`), com o nome da
 empresa **obrigatório** e um aceite **obrigatório** ("a CM guarde o nome da empresa e o andamento do meu diagnóstico, mesmo que eu não chegue ao fim", com link para a política de privacidade),
-além do aviso de que o diagnóstico é para maiores de 18 anos. O nome só vai ao funil **com o aceite** (`empresa` + `aceite: 1`; sem aceite o servidor descarta, e um aviso sem nome nunca
+O nome só vai ao funil **com o aceite** (`empresa` + `aceite: 1`; sem aceite o servidor descarta, e um aviso sem nome nunca
 apaga um nome já guardado), fica em `diagnostico_progresso.empresa` e aparece no painel em "Últimas pessoas que pararam". Também pré-preenche o campo "Empresa" do formulário final.
 Rascunhos salvos antes dessa tela (sem nome) pedem o nome ao serem retomados e voltam à pergunta em que a pessoa parou; voltar ao início e recomeçar cria uma nova visita. A tabela `diagnostico_progresso` é criada sozinha (`garantirTabelaProgressoDiagnostico` em `api/index.php`); o IP vira um
 hash que **muda todo dia** e só limita abuso (30 visitas novas por IP por hora, 600 no site, 400 avisos por visita; o excesso é descartado em silêncio);

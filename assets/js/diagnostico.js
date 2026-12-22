@@ -273,7 +273,7 @@
   function telaEmpresa() {
     return topo(1)
       + '<section class="dg-contato"><p class="dg-eyebrow">Antes de começar</p><h2 id="dg-foco" tabindex="-1">Conte qual é o seu negócio</h2>'
-      + '<p class="dg-ajuda">O nome da empresa personaliza o seu relatório. O CM Diagnóstico é para empresas e profissionais <strong>maiores de 18 anos</strong>.</p>'
+      + '<p class="dg-ajuda">O nome da empresa personaliza o seu relatório.</p>'
       + '<form id="dg-form-empresa" novalidate>'
       + '<div class="dg-campo"><label for="dg-empresa-nome">Nome da empresa *</label><input id="dg-empresa-nome" name="empresa" type="text" autocomplete="organization" required maxlength="120" placeholder="Ex.: Studio Maria Pilates" value="' + esc(estado.empresa) + '">'
       + '<p class="dg-ajuda" style="margin:6px 0 0;font-size:.9rem">Se você é autônomo(a), escreva o seu nome ou a sua atividade.</p></div>'
