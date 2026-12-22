@@ -5,7 +5,8 @@
  *
  * Eventos (aparecem em Relatórios > Engajamento > Eventos do GA4, um por nome):
  *   nav_<item>              clique no menu do topo (nav_sobre, nav_conteudos, nav_painel, nav_servicos, nav_bpo, nav_infoprodutos, nav_contato, nav_portal)
- *   cta_hero_*, cta_diag_*  botões do topo e do bloco do diagnóstico
+ *   cta_hero_diagnostico    botão principal do topo; cta_diag_*: botões do bloco do diagnóstico
+ *   hero_perfil_empresa / _autonomo / _clinica   atalhos "Ou escolha o seu caso", na primeira tela
  *   conteudo_card           clique num dos 3 posts (parâmetro "slug"); conteudo_ver_todos
  *   painel_interagiu        primeira vez que a pessoa mexe no painel de demonstração; painel_ver_relatorio
  *   servico_bpo_*           links dentro do cartão de BPO; quero_<servico>: botões "Quero esse serviço"

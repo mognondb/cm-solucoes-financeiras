@@ -29,9 +29,11 @@ legacy-jekyll-boilerplate/  Arquivos antigos do scaffold padrão do GitHub Pages
 
 (ordem na página: Hero, CM Diagnóstico, Conteúdos, Sobre, Instagram, Painel, Serviços, Infoprodutos, Contato)
 
-1. **Hero** — apresentação rápida da CM, com o aviso "Novo · Diagnóstico financeiro gratuito" no alto, o botão principal
-   "Fazer o diagnóstico gratuito" e o microtexto (gratuito · cerca de 6 minutos). O menu tem o item destacado
-   "Diagnóstico grátis" (primeiro da lista, também nas páginas de conteúdo e do diagnóstico).
+1. **Hero** — título que diz para quem é ("Financeiro organizado para *pequenas empresas e profissionais*", com a parte do público em itálico dourado), a frase da marca
+   "Transformamos números em decisões" na linha pequena acima, o botão principal "Fazer o diagnóstico gratuito", três provas rápidas (diagnóstico gratuito em cerca de 6 minutos; painel e relatório mensal fáceis de entender;
+   valores e o que está incluso à vista na página) e os atalhos **"Ou escolha o seu caso"**: empresa → `/bpo-financeiro/`,
+   MEI ou autônomo → cartão de Assistência financeira (`#servico-assistencia`), clínica ou consultório → `/clinicas/`. Se um serviço novo ganhar página própria, é só trocar o destino do atalho
+   (e o `data-evt`, para a medição). O texto do `<title>` da aba continua com "BPO Financeiro" (é o que o Google mostra).
 2. **CM Diagnóstico** (`#plataformas`, faixa escura logo depois do topo) — o diagnóstico como protagonista (selos
    "Plataforma digital" e "Gratuito", benefícios, prévia do painel e botões para `/diagnostico/`). Se o diagnóstico
    deixar de ser gratuito, altere o selo "Gratuito", o aviso do topo, o microtexto e o item do menu. A imagem
@@ -172,7 +174,7 @@ aceite de cookies** e não levam dado pessoal (só o nome do evento e o local). 
 **Relatórios > Engajamento > Eventos**, um por nome (não precisa cadastrar nada):
 
 - `nav_<item>`: cliques no menu do topo (`nav_sobre`, `nav_conteudos`, `nav_painel`, `nav_servicos`, `nav_bpo`, `nav_infoprodutos`, `nav_contato`, `nav_portal`).
-- `cta_hero_diagnostico`, `cta_hero_painel`, `cta_diag_fazer`, `cta_diag_exemplo`: botões do topo e do bloco do diagnóstico.
+- `cta_hero_diagnostico`, `cta_diag_fazer`, `cta_diag_exemplo`: botões do topo e do bloco do diagnóstico. `hero_perfil_empresa`, `hero_perfil_autonomo`, `hero_perfil_clinica`: os atalhos "Ou escolha o seu caso" da primeira tela.
 - `conteudo_card` (com o `slug` do post), `conteudo_ver_todos`, `painel_interagiu` (primeira vez que mexem no painel de demonstração), `painel_ver_relatorio`,
   `servico_bpo_exemplo`, `servico_bpo_saiba_mais`, `quero_<servico>` ("Quero esse serviço"), `infoproduto_detalhes` / `_baixar` / `_comprar` / `_ver_todos`.
 - `form_contato_iniciou`: primeira vez que a pessoa **digita** no formulário (só focar um campo não conta: os botões "Quero esse serviço" focam o formulário sozinhos).

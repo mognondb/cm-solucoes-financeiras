@@ -14,7 +14,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="CM Soluções Financeiras">
 <meta property="og:locale" content="pt_BR">
-<meta property="og:title" content="CM Soluções Financeiras | Transformamos números em decisões">
+<meta property="og:title" content="CM Soluções Financeiras | Financeiro organizado para pequenas empresas e profissionais">
 <meta property="og:description" content="BPO financeiro, emissão de notas fiscais e diagnóstico financeiro gratuito. A CM organiza o financeiro da sua empresa para você decidir com clareza.">
 <meta property="og:url" content="https://cmfinanceiro.com/">
 <meta property="og:image" content="https://cmfinanceiro.com/assets/img/capa-padrao.png">
@@ -22,13 +22,13 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="CM Soluções Financeiras: transformamos números em decisões">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="CM Soluções Financeiras | Transformamos números em decisões">
+<meta name="twitter:title" content="CM Soluções Financeiras | Financeiro organizado para pequenas empresas e profissionais">
 <meta name="twitter:description" content="BPO financeiro, emissão de notas fiscais e diagnóstico financeiro gratuito. A CM organiza o financeiro da sua empresa para você decidir com clareza.">
 <meta name="twitter:image" content="https://cmfinanceiro.com/assets/img/capa-padrao.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/style.css?v=27">
+<link rel="stylesheet" href="assets/css/style.css?v=29">
 <link rel="stylesheet" href="assets/css/dashboard.css?v=5">
 <link rel="stylesheet" href="assets/css/conteudos.css?v=7">
 <script type="application/ld+json">
@@ -198,21 +198,30 @@
 
 <main>
 
-  <!-- HERO -->
+  <!-- HERO: título que diz para quem é, um botão principal, três provas rápidas e atalhos por perfil (cada um leva para um caminho próprio) -->
   <section class="hero">
     <div class="container hero-inner">
-      <p class="eyebrow">Organização financeira · BPO financeiro · Análise · Estratégia · Gestão</p>
-      <h1>Transformamos números em decisões</h1>
+      <p class="eyebrow">Transformamos números em decisões</p>
+      <h1>Financeiro organizado para <em>pequenas empresas e profissionais</em></h1>
       <p class="hero-sub">
-        A CM Soluções Financeiras ajuda empresas e profissionais a terem mais
-        organização, clareza e controle sobre o financeiro — para que cada decisão
-        seja tomada com confiança, não no achismo.
+        A CM organiza o financeiro, mostra os números de um jeito simples e ajuda você a decidir com segurança, não no achismo.
       </p>
       <div class="hero-actions">
         <a href="diagnostico/" class="btn btn-primary" data-evt="cta_hero_diagnostico">Fazer o diagnóstico gratuito</a>
-        <a href="#painel" class="btn btn-outline" data-evt="cta_hero_painel">Ver o painel na prática</a>
       </div>
-      <p class="hero-micro">Gratuito · cerca de 6 minutos · o relatório sai na hora</p>
+      <ul class="hero-provas">
+        <li><svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg>Diagnóstico gratuito em cerca de 6 minutos</li>
+        <li><svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg>Painel e relatório mensal fáceis de entender</li>
+        <li><svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg>Valores e o que está incluso à vista, na página</li>
+      </ul>
+      <div class="hero-perfis">
+        <p class="hero-perfis-tit">Ou escolha o seu caso</p>
+        <ul>
+          <li><a href="bpo-financeiro/" data-evt="hero_perfil_empresa"><small>Tenho uma empresa</small><strong>BPO financeiro <span aria-hidden="true">→</span></strong></a></li>
+          <li><a href="#servico-assistencia" data-evt="hero_perfil_autonomo"><small>Sou MEI ou autônomo</small><strong>Assistência financeira <span aria-hidden="true">→</span></strong></a></li>
+          <li><a href="clinicas/" data-evt="hero_perfil_clinica"><small>Tenho clínica ou consultório</small><strong>Raio-X financeiro grátis <span aria-hidden="true">→</span></strong></a></li>
+        </ul>
+      </div>
     </div>
   </section>
 
@@ -383,7 +392,7 @@
           </div>
         </div>
 
-        <div class="card card-servico" data-interesse="Assistência Financeira">
+        <div class="card card-servico" id="servico-assistencia" data-interesse="Assistência Financeira">
           <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5"/><path d="M5.6 5.6l3.9 3.9M14.5 14.5l3.9 3.9M18.4 5.6l-3.9 3.9M9.5 14.5l-3.9 3.9"/></svg></div>
           <h3>Assistência Financeira</h3>
           <p class="card-preco">A partir de R$ 297</p>

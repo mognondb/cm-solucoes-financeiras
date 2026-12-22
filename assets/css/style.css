@@ -214,7 +214,7 @@ img { max-width: 100%; display: block; }
   position: relative;
   overflow: hidden;
   background: linear-gradient(180deg, var(--h-sage) 0%, var(--h-bg) 100%);
-  padding: 118px 0 64px;
+  padding: 100px 0 64px;
   text-align: center;
 }
 .hero::before,
@@ -250,7 +250,9 @@ img { max-width: 100%; display: block; }
   line-height: 1.1;
   margin: 0 0 24px;
   color: var(--color-olive-dark);
+  text-wrap: balance;
 }
+.hero h1 em { font-family: 'Fraunces', serif; font-style: italic; font-weight: 400; color: var(--h-gold-text, #8f6d38); }
 .hero-sub {
   color: var(--color-text-light);
   font-size: 1.1rem;
@@ -676,3 +678,22 @@ img { max-width: 100%; display: block; }
 /* ---------- Conteúdos na página inicial: os 3 mais recentes em grade ---------- */
 .c-grid.c-grid-home { margin-top: 0; }
 @media (max-width: 700px) { .c-grid.c-grid-home { gap: 16px; } }
+
+/* ---------- Primeira tela: provas rápidas e atalhos por perfil ---------- */
+.hero-provas { list-style: none; margin: 24px auto 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 26px; font-size: .9rem; color: var(--color-text-light); }
+.hero-provas li { display: inline-flex; align-items: center; gap: 8px; text-align: left; }
+.hero-provas svg { flex: none; color: var(--color-gold); }
+.hero-perfis { max-width: 780px; margin: 30px auto 0; }
+.hero-perfis-tit { margin: 0 0 12px; font-size: .74rem; letter-spacing: .16em; text-transform: uppercase; color: var(--color-text-light); }
+.hero-perfis ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.hero-perfis a { display: block; text-align: left; text-decoration: none; background: #fff; border: 1px solid var(--h-line); border-radius: 14px; padding: 13px 16px; box-shadow: var(--h-shadow); transition: border-color .15s, transform .15s; }
+.hero-perfis a:hover, .hero-perfis a:focus-visible { border-color: var(--color-gold); transform: translateY(-2px); }
+.hero-perfis small { display: block; margin-bottom: 2px; font-size: .78rem; color: var(--color-text-light); }
+.hero-perfis strong { font-size: .97rem; font-weight: 500; color: var(--color-olive-dark); }
+.hero-perfis a:hover strong { color: var(--color-gold); }
+.card-servico { scroll-margin-top: 110px; } /* o atalho "Sou MEI ou autônomo" abre o cartão sem ficar escondido pelo cabeçalho */
+@media (max-width: 700px) {
+  .hero-provas { flex-direction: column; align-items: flex-start; width: fit-content; max-width: 100%; margin: 22px auto 0; gap: 8px; }
+  .hero-perfis { margin-top: 28px; }
+  .hero-perfis ul { grid-template-columns: 1fr; }
+}
