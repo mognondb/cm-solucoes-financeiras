@@ -352,6 +352,11 @@ Uma conta pode ter várias pessoas, cada uma com login e **perfil**. Perfis (`ap
 - **Link do convite:** `POST usuarios` e `POST usuarios/{id}/convite` devolvem `conviteLink` a quem convida (só convite pendente, nunca link de nova senha). A tela mostra "Copiar link" e "Enviar pelo WhatsApp" se o e-mail não sair. Cada reenvio invalida o link anterior.
 - Testes (agora em `tests/`, rodam no GitHub antes de cada deploy): `api/acessos_api.mjs` (140), `ui/acessos_ui.mjs` (69).
 
+### Confirmações de sessão e chave Pix (v13)
+- **Confirmações** (`#/confirmacoes`, `GET confirmacoes?data=`): fila de um dia (padrão: amanhã) com as sessões ativas (sem canceladas nem bloqueios). Cada linha tem **Avisar no WhatsApp** (abre o link com a mensagem de Configurações → Agenda e cobrança e marca `psi_agendamentos.confirmacao_enviada_em`), **Confirmou** (situação → confirmada), **Desfazer aviso** e **Avisar o próximo** (pula quem não tem telefone). O envio é manual; o Áxis só prepara a mensagem. **Remarcar** a sessão (mudar o horário) zera o aviso. O Início mostra o cartão "Confirmações de amanhã". Secretária e profissional marcam; o financeiro só consulta (`ler_agenda`).
+- **Chave Pix**: Configurações → Agenda e cobrança → "Sua chave Pix" (`pix_chave`, até 140 caracteres). O marcador `{pix}` das mensagens vira "Chave Pix: ... " (vazio se não houver chave). A mensagem de cobrança padrão já traz `{pix}`; quem salvou uma mensagem própria adiciona o marcador onde quiser.
+- Testes: `tests/api/confirmacoes_api.mjs` (30) e `tests/ui/confirmacoes_ui.mjs` (25).
+
 ### Sigilo das anotações entre profissionais (v12) e histórico de atividades
 - **Quem lê cada anotação:** o **autor** (`psi_notas.autor_id`), o **profissional responsável** (quem tem o login ligado, em Configurações → Profissionais, ao profissional da sessão ou do paciente: `psi_profissionais.usuario_id`) e, se o autor marcar **"Compartilhar com a equipe clínica"** (`compartilhada`), todos os perfis que têm anotações. **Dono e administrador não leem as anotações dos outros** só por serem dono/administrador. Anotação sem autor (muito antiga) continua visível a quem tem acesso às anotações.
 - **Quem altera/apaga/compartilha:** só o autor. A sessão tem uma única anotação: se outra pessoa já escreveu e não compartilhou, a agenda avisa e a ficha do paciente permite a própria anotação avulsa.

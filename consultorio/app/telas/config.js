@@ -52,7 +52,8 @@ function agenda(alvo) {
     <p class="suave peq" style="margin-top:0">Para atender com valor reduzido pessoas em vulnerabilidade socioeconômica. Você marca o paciente ou a sessão como "preço social"; o valor vem do tipo de atendimento (campo "Valor social") ou, se ele não tiver, deste desconto sobre o valor de tabela.</p>
     ${campo({ id: 'social_percentual', rotulo: 'Desconto padrão do preço social (%)', tipo: 'number', valor: cf.social_percentual ?? 50, extra: 'min="0" max="90"', ajuda: 'Ex.: 50 = metade do valor de tabela.' })}
     <h2 style="margin-top:20px">Mensagens prontas (WhatsApp)</h2>
-    <p class="suave peq">Você pode usar: {nome}, {descricao}, {valor}, {vencimento}, {profissional}, {dia}, {hora}.</p>
+    ${campo({ id: 'pix_chave', rotulo: 'Sua chave Pix (opcional)', valor: cf.pix_chave || '', extra: 'maxlength="140" autocomplete="off"', ajuda: 'CPF, CNPJ, e-mail, telefone ou chave aleatória. Vai na mensagem de cobrança onde estiver {pix}.' })}
+    <p class="suave peq">Você pode usar: {nome}, {descricao}, {valor}, {vencimento}, {pix}, {profissional}, {dia}, {hora}.</p>
     ${campo({ id: 'msg_cobranca', rotulo: 'Cobrança de pagamento', tipo: 'textarea', valor: cf.msg_cobranca })}
     ${campo({ id: 'msg_confirmacao', rotulo: 'Confirmação de sessão', tipo: 'textarea', valor: cf.msg_confirmacao })}
     <button class="btn btn-pri" type="submit">Salvar</button></form>`);
@@ -62,7 +63,7 @@ function agenda(alvo) {
     enviar(form, async (d) => {
       const diasSel = DIAS_CURTOS.map((_, i) => (d['dia' + i] ? i : -1)).filter((i) => i >= 0);
       defineEu(await api.put('conta/config', { duracao_padrao: Number(d.duracao_padrao), hora_ini: Number(d.hora_ini), hora_fim: Number(d.hora_fim), dias_semana: diasSel,
-        prazo_padrao_dias: Number(d.prazo_padrao_dias), cobrar_falta: d.cobrar_falta, falta_percentual: Number(d.falta_percentual), social_percentual: Number(d.social_percentual), msg_cobranca: d.msg_cobranca, msg_confirmacao: d.msg_confirmacao }));
+        prazo_padrao_dias: Number(d.prazo_padrao_dias), cobrar_falta: d.cobrar_falta, falta_percentual: Number(d.falta_percentual), social_percentual: Number(d.social_percentual), pix_chave: d.pix_chave || '', msg_cobranca: d.msg_cobranca, msg_confirmacao: d.msg_confirmacao }));
     });
   });
 }

@@ -1,12 +1,12 @@
 /* Início: o painel da rotina. O que acontece hoje (com botões para registrar cada sessão), o que ficou por registrar,
    quanto está atrasado e quem está devendo. Os primeiros passos aparecem só enquanto faltar configurar algo. */
 import { api } from '../api.js';
-import { App, somenteLeitura } from '../estado.js';
+import { App, somenteLeitura, pode } from '../estado.js';
 import { html, montar, brl, selo, primeiroNome, dataLonga, dataBR, dataCurta, hhmm, diasEntre, DIAS_CURTOS, dataDe } from '../ui.js';
 import { mudarSituacaoSessao, cobrarWhatsApp, linkConfirmacao, CANAL_NOME } from '../financeiro.js';
 
 const SESSAO = { agendada: ['Agendada', 'neutro'], confirmada: ['Confirmada', 'info'], realizada: ['Realizada', 'ok'], falta: ['Faltou', 'ruim'], falta_justificada: ['Falta justificada', 'aten'], cancelada: ['Cancelada', 'neutro'] };
-let raiz = null; let dados = null;
+let raiz = null; let dados = null; let conf = null;
 
 export async function abrir(el) {
   raiz = el; await carregar();
@@ -14,7 +14,7 @@ export async function abrir(el) {
 }
 
 async function carregar() {
-  try { dados = await api.get('inicio'); } catch (e) { montar(raiz, html`<div class="cartao vazio"><h2>Não foi possível carregar o painel</h2><p>${e.message}</p></div>`); return; }
+  try { [dados, conf] = await Promise.all([api.get('inicio'), pode('agenda', 'ler_agenda') ? api.get('confirmacoes').catch(() => null) : null]); } catch (e) { montar(raiz, html`<div class="cartao vazio"><h2>Não foi possível carregar o painel</h2><p>${e.message}</p></div>`); return; }
   desenhar();
 }
 
@@ -57,6 +57,8 @@ function desenhar() {
       ${d.aRegistrar.length ? html`<div class="cartao" style="border-color:var(--atencao)"><div class="cartao-t"><h2>Sessões para registrar</h2><span class="selo selo-aten">${d.aRegistrar.length}</span></div>
         <p class="suave peq" style="margin-top:0">Estas sessões já passaram e ainda estão como "agendada". Registrar gera a cobrança.</p>
         <ul class="lista">${d.aRegistrar.slice(0, 8).map((a) => linhaSessao(a, true))}</ul>${d.aRegistrar.length > 8 ? html`<p class="suave peq" style="margin:8px 0 0">E mais ${d.aRegistrar.length - 8} na agenda.</p>` : ''}</div>` : ''}
+      ${conf && conf.resumo.total ? html`<div class="cartao"><div class="cartao-t"><h2>Confirmações de amanhã</h2><a class="link" href="#/confirmacoes">${somenteLeitura() ? 'Ver' : 'Avisar pacientes'}</a></div>
+        <p style="margin:0"><strong>${conf.resumo.total}</strong> ${conf.resumo.total === 1 ? 'sessão' : 'sessões'} amanhã · <span class="${conf.resumo.semAviso ? 'ruim' : ''}"><strong>${conf.resumo.semAviso}</strong> sem aviso</span> · <strong>${conf.resumo.confirmadas}</strong> ${conf.resumo.confirmadas === 1 ? 'confirmada' : 'confirmadas'}</p></div>` : ''}
       <div class="cartao"><div class="cartao-t"><h2>Hoje</h2><span class="suave peq">${d.hoje.length} ${d.hoje.length === 1 ? 'sessão' : 'sessões'}</span></div>
         ${d.hoje.length ? html`<ul class="lista">${d.hoje.map((a) => linhaSessao(a))}</ul>` : html`<p class="suave" style="margin:0">Nenhuma sessão hoje.</p>`}</div>
     </div><div>

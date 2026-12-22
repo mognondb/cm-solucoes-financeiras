@@ -24,6 +24,7 @@ function psi_agendamento_json(array $a): array {
   return [
     'id' => (int)$a['id'], 'tipo' => $a['tipo'], 'titulo' => $a['titulo'], 'pacienteId' => $n($a['paciente_id']), 'profissionalId' => $n($a['profissional_id']), 'servicoId' => $n($a['servico_id']),
     'inicio' => $a['inicio'], 'fim' => $a['fim'], 'status' => $a['status'], 'modalidade' => $a['modalidade'], 'valor' => (int)$a['valor'], 'cobrar' => (bool)$a['cobrar'], 'social' => (bool)($a['social'] ?? 0), 'valorCheio' => (int)($a['valor_cheio'] ?? 0),
+    'avisadoEm' => empty($a['confirmacao_enviada_em']) ? null : str_replace(' ', 'T', (string)$a['confirmacao_enviada_em']) . 'Z',
     'serieId' => $n($a['serie_id']), 'frequencia' => $a['s_freq'] ?? null, 'pacoteId' => $n($a['pacote_id'] ?? null), 'pacoteNome' => $a['k_nome'] ?? null, 'obs' => $a['obs'],
     'pac' => $a['paciente_id'] === null ? null : ['id' => (int)$a['paciente_id'], 'nome' => $a['p_nome'], 'apelido' => $a['p_apelido'], 'telefone' => $a['p_tel'], 'respNome' => $a['p_resp_nome'], 'respTelefone' => $a['p_resp_tel'], 'tipo' => $a['p_tipo'], 'modalidade' => $a['p_modal']],
   ];
@@ -254,8 +255,9 @@ function psi_registrar_rotas_agenda(PsiRoteador $r): void {
     if ($escopo === 'este') {
       if ($a['status'] !== 'cancelada') psi_exigir_sem_conflito($prof, [[$inicio, $fim]], $ignorar, [$id]);
       try {
-        $db->prepare('UPDATE psi_agendamentos SET profissional_id = ?, titulo = ?, inicio = ?, fim = ?, modalidade = ?, valor = ?, cobrar = ?, social = ?, valor_cheio = ?, pacote_id = ?, obs = ?, atualizado_em = ? WHERE id = ? AND conta_id = ?')
-          ->execute([$prof, $titulo, $inicio, $fim, $modal, $valor, $cobrar, $social, $valorCheio, $pacoteNovo, $obs, psi_agora(), $id, $c]);
+        // confirmacao_enviada_em vem primeiro no SET: o MySQL aplica as atribuições da esquerda para a direita e aqui "inicio" ainda é o horário antigo
+        $db->prepare('UPDATE psi_agendamentos SET confirmacao_enviada_em = IF(inicio <> ?, NULL, confirmacao_enviada_em), profissional_id = ?, titulo = ?, inicio = ?, fim = ?, modalidade = ?, valor = ?, cobrar = ?, social = ?, valor_cheio = ?, pacote_id = ?, obs = ?, atualizado_em = ? WHERE id = ? AND conta_id = ?')
+          ->execute([$inicio, $prof, $titulo, $inicio, $fim, $modal, $valor, $cobrar, $social, $valorCheio, $pacoteNovo, $obs, psi_agora(), $id, $c]);
       } catch (PDOException $e) { if ($e->getCode() === '23000') psi_erro('Já existe uma sessão desta série nesse horário.', 409); throw $e; }
       psi_auditar('alterar', 'sessao', $id);
       return ['ok' => true, 'cobranca' => in_array($a['status'], ['realizada', 'falta'], true) ? psi_sincronizar_cobranca($id) : ['acao' => null]];

@@ -8,14 +8,14 @@ import * as acesso from './telas/acesso.js';
 const raiz = document.getElementById('app');
 let NAV_INF = ['inicio', 'agenda', 'pacientes', 'receber'];
 const NAV = [
-  { itens: [['inicio', 'Início'], ['agenda', 'Agenda'], ['pacientes', 'Pacientes'], ['pacotes', 'Pacotes de sessões']] },
+  { itens: [['inicio', 'Início'], ['agenda', 'Agenda'], ['confirmacoes', 'Confirmações'], ['pacientes', 'Pacientes'], ['pacotes', 'Pacotes de sessões']] },
   { titulo: 'Financeiro', itens: [['receber', 'A receber'], ['pagar', 'A pagar'], ['caixa', 'Fluxo de caixa'], ['contas', 'Contas e cartões'], ['movimentacoes', 'Movimentações bancárias'], ['extrato', 'Extrato bancário']] },
   { titulo: 'Documentos', itens: [['recibos', 'Recibos'], ['relatorios', 'Relatórios']] },
   { titulo: 'Cadastros', itens: [['fornecedores', 'Fornecedores'], ['importar', 'Importar planilha']] },
   { itens: [['chamados', 'Ajuda e chamados'], ['acessos', 'Equipe e acessos'], ['atividades', 'Histórico de atividades'], ['config', 'Configurações']] },
 ];
 /* O que cada tela exige do perfil da pessoa (basta uma das capacidades). Sem regra = todos veem. O servidor confere de novo em cada pedido (papeis.php). */
-const CAPS_TELA = { agenda: ['agenda', 'ler_agenda'], pacientes: ['pacientes', 'ler_pacientes'], pacotes: ['receber'], receber: ['receber', 'financeiro'], pagar: ['financeiro'], caixa: ['financeiro'], contas: ['financeiro'], movimentacoes: ['financeiro'],
+const CAPS_TELA = { agenda: ['agenda', 'ler_agenda'], confirmacoes: ['agenda', 'ler_agenda'], pacientes: ['pacientes', 'ler_pacientes'], pacotes: ['receber'], receber: ['receber', 'financeiro'], pagar: ['financeiro'], caixa: ['financeiro'], contas: ['financeiro'], movimentacoes: ['financeiro'],
   extrato: ['financeiro'], recibos: ['receber'], relatorios: ['financeiro', 'agenda', 'ler_agenda'], fornecedores: ['financeiro'], importar: ['pacientes', 'financeiro'], acessos: ['acessos'], atividades: ['acessos'] };
 const visivel = (k) => !CAPS_TELA[k] || pode(...CAPS_TELA[k]);
 const NAV_INF_CAND = ['inicio', 'agenda', 'pacientes', 'receber', 'pagar', 'caixa'];
@@ -23,7 +23,7 @@ const NAV_INF_CAND = ['inicio', 'agenda', 'pacientes', 'receber', 'pagar', 'caix
 const ROTULO = Object.fromEntries(NAV.flatMap((g) => g.itens));
 /* Telas já construídas (cada uma é um módulo em telas/). As demais mostram "Em construção" sem fazer pedido ao servidor;
    ao construir uma tela, acrescente-a aqui. Se uma tela listada falhar ao carregar, o erro aparece de verdade (não vira "em construção"). */
-const PRONTAS = new Set(['inicio', 'config', 'pacientes', 'agenda', 'receber', 'pagar', 'contas', 'caixa', 'extrato', 'recibos', 'relatorios', 'fornecedores', 'importar', 'pacotes', 'movimentacoes', 'chamados', 'acessos', 'atividades']);
+const PRONTAS = new Set(['inicio', 'config', 'pacientes', 'agenda', 'receber', 'pagar', 'contas', 'caixa', 'extrato', 'recibos', 'relatorios', 'fornecedores', 'importar', 'pacotes', 'movimentacoes', 'chamados', 'acessos', 'atividades', 'confirmacoes']);
 const PUBLICAS = new Set(['entrar', 'cadastro', 'esqueci', 'redefinir', 'verificar', 'convite']);
 let limpar = null;
 let casca = false;

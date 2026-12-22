@@ -152,7 +152,7 @@ ok(r.d.itens.some((i) => i.texto === 'entrou no sistema'), 'entradas no sistema 
 r = await A.get('atividades?sensiveis=1'); ok(r.s === 200 && r.d.itens.length > 0 && r.d.itens.every((i) => i.sensivel), 'o filtro de sensíveis só traz sensíveis', r.d.itens.length);
 r = await A.get(`atividades?pessoa=${idSocia}`); ok(r.d.itens.length > 0 && r.d.itens.every((i) => i.usuarioId === idSocia), 'filtro por pessoa', r.d.itens.length);
 r = await A.get('atividades'); const pag1 = r.d;
-sql(`INSERT INTO psi_auditoria (conta_id, usuario_id, acao, entidade, entidade_id, criado_em) SELECT ${A.contaId}, NULL, 'entrar', 'sessao', NULL, UTC_TIMESTAMP() FROM psi_usuarios LIMIT 50`);
+sql(`INSERT INTO psi_auditoria (conta_id, usuario_id, acao, entidade, entidade_id, criado_em) SELECT ${A.contaId}, NULL, 'entrar', 'sessao', NULL, UTC_TIMESTAMP() FROM information_schema.COLUMNS LIMIT 50`);
 r = await A.get('atividades'); ok(r.d.mais === true && r.d.itens.length === 40 && r.d.proximo, 'paginação: 40 por vez e indica que há mais', [r.d.mais, r.d.itens.length]);
 const r2 = await A.get(`atividades?antes=${r.d.proximo}`); ok(r2.s === 200 && r2.d.itens.length > 0 && r2.d.itens[0].id < r.d.proximo, 'a próxima página continua de onde parou', r2.d.itens.slice(0, 1));
 r = await S.get('atividades'); ok(r.s === 200, 'a sócia (administradora) também vê o histórico');

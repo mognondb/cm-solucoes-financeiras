@@ -40,13 +40,16 @@ export async function mudarSituacaoSessao(id, status, escopo = 'este') {
 }
 
 /* ================================================================= WhatsApp e contatos */
+/** "Chave Pix: ..." para o marcador {pix} das mensagens (vazio se a chave não foi cadastrada em Configurações). */
+export const textoPix = () => { const k = String(App.eu.config.pix_chave || '').trim(); return k ? `Chave Pix: ${k}. ` : ''; };
+
 /** Quem recebe a cobrança (o responsável financeiro, quando há) e a mensagem pronta. */
 export function mensagemCobranca(pac, itens) {
   const venc = itens.filter((l) => l.vencimento < App.hoje); const base = venc.length ? venc : itens;
   const total = base.reduce((a, l) => a + (l.restante ?? l.valor - (l.pago || 0)), 0); const maisAntiga = base.map((l) => l.vencimento).sort()[0];
   const paraResp = pac.respTelefone && (pac.respNome || pac.tipo === 'infantil'); const tel = paraResp ? pac.respTelefone : pac.telefone;
   const nome = paraResp && pac.respNome ? pac.respNome : (pac.apelido || pac.nome); const prof = profissionalPorId(pac.profissionalId) || (App.eu.profissionais || [])[0];
-  const msg = preencher(App.eu.config.msg_cobranca, { nome: primeiroNome(nome), descricao: base.length === 1 ? base[0].descricao : `${base.length} atendimentos`, valor: brl(total), vencimento: dataBR(maisAntiga), profissional: prof ? prof.nome : (App.eu.conta.nome || '') });
+  const msg = preencher(App.eu.config.msg_cobranca, { nome: primeiroNome(nome), descricao: base.length === 1 ? base[0].descricao : `${base.length} atendimentos`, valor: brl(total), vencimento: dataBR(maisAntiga), pix: textoPix(), profissional: prof ? prof.nome : (App.eu.conta.nome || '') });
   return { url: linkWhats(tel, msg), total };
 }
 /** Abre o WhatsApp e registra que o paciente foi cobrado (assim o "último contato" fica visível). */

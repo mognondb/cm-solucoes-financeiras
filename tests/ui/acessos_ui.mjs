@@ -67,8 +67,8 @@ console.log('== aceitar o convite pela tela ==');
 
 const ROTAS = ['inicio', 'agenda', 'pacientes', 'pacotes', 'receber', 'pagar', 'caixa', 'contas', 'movimentacoes', 'extrato', 'recibos', 'relatorios', 'fornecedores', 'importar', 'chamados', 'acessos', 'config'];
 const VISIVEIS = {
-  secretaria: ['inicio', 'agenda', 'pacientes', 'pacotes', 'receber', 'recibos', 'relatorios', 'importar', 'chamados', 'config'],
-  financeiro: ['inicio', 'agenda', 'pacientes', 'pacotes', 'receber', 'pagar', 'caixa', 'contas', 'movimentacoes', 'extrato', 'recibos', 'relatorios', 'fornecedores', 'importar', 'chamados', 'config'],
+  secretaria: ['inicio', 'agenda', 'confirmacoes', 'pacientes', 'pacotes', 'receber', 'recibos', 'relatorios', 'importar', 'chamados', 'config'],
+  financeiro: ['inicio', 'agenda', 'confirmacoes', 'pacientes', 'pacotes', 'receber', 'pagar', 'caixa', 'contas', 'movimentacoes', 'extrato', 'recibos', 'relatorios', 'fornecedores', 'importar', 'chamados', 'config'],
 };
 for (const [papel, e] of [['secretaria', sec.email], ['financeiro', fin.email]]) {
   console.log(`== menu e telas: ${papel} ==`);

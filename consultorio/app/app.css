@@ -295,3 +295,8 @@ button.tit-btn { display: block; max-width: 100%; background: none; border: 0; p
 /* Histórico de atividades */
 .ativs .dia-sep { list-style: none; padding: 14px 4px 4px; border: 0; } .ativs .dia-sep span { text-transform: capitalize; font-weight: 600; color: var(--oliva-esc); }
 .ativ-sensivel .tit { font-weight: 400; }
+
+/* Confirmações */
+.conf-dia { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; } .conf-titulo { display: flex; flex-direction: column; align-items: center; text-align: center; flex: 1; min-width: 160px; }
+.conf-resumo { margin: 12px 0; }
+@media (max-width: 640px) { .conf-dia > .btn { flex: 1 1 auto; } }

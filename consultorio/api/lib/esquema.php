@@ -251,6 +251,10 @@ function psi_migracoes(): array {
       "UPDATE psi_profissionais p JOIN (SELECT conta_id, MIN(id) AS pid FROM psi_profissionais GROUP BY conta_id) m ON m.pid = p.id
          JOIN psi_usuarios u ON u.conta_id = p.conta_id AND u.papel = 'dono' SET p.usuario_id = u.id WHERE p.usuario_id IS NULL",
     ],
+    /* v13 (confirmações): quando o aviso de confirmação da sessão foi mandado (fila "Confirmações" do dia seguinte). Remarcar a sessão zera o aviso. */
+    13 => [
+      fn(PDO $db) => psi_add_coluna($db, 'psi_agendamentos', 'confirmacao_enviada_em', 'DATETIME NULL'),
+    ],
   ];
 }
 

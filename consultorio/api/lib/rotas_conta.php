@@ -48,6 +48,7 @@ function psi_registrar_rotas_conta(PsiRoteador $r): void {
     if (isset($d['falta_percentual'])) $novo['falta_percentual'] = psi_int($d['falta_percentual'], 0, 100, 'percentual da falta');
     if (isset($d['prazo_padrao_dias'])) $novo['prazo_padrao_dias'] = psi_int($d['prazo_padrao_dias'], 0, 365, 'prazo padrão');
     if (isset($d['social_percentual'])) $novo['social_percentual'] = psi_int($d['social_percentual'], 0, 90, 'desconto do preço social');
+    if (array_key_exists('pix_chave', $d)) $novo['pix_chave'] = (string)(psi_txt($d['pix_chave'], 140) ?? '');   // a chave Pix vai na mensagem de cobrança ({pix})
     foreach (['msg_cobranca', 'msg_confirmacao'] as $k) if (isset($d[$k])) $novo[$k] = psi_txt($d[$k], 600, true, 'mensagem');
     psi_db()->prepare('UPDATE psi_contas SET config_json = ?, atualizado_em = ? WHERE id = ?')->execute([json_encode($novo, JSON_UNESCAPED_UNICODE), psi_agora(), psi_conta_id()]);
     PsiSessao::$conta['config_json'] = json_encode($novo, JSON_UNESCAPED_UNICODE);

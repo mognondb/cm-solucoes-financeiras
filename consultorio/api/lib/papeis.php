@@ -107,6 +107,8 @@ function psi_caps_da_rota(string $metodo, string $caminho, array $params): ?arra
       if ($sub === 'anotacoes') return ['anotacoes'];
       if ($sub === 'cobrancas') return ['receber'];
       return $leitura ? ['pacientes', 'ler_pacientes'] : ['pacientes'];
+    case 'confirmacoes':
+      return $leitura ? ['agenda', 'ler_agenda'] : ['agenda'];
     case 'pacotes': case 'recibos':
       return ['receber'];
     case 'receber': case 'baixas':
