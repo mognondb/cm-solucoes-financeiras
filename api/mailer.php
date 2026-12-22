@@ -40,7 +40,7 @@ function cmSmtpConfigurado(array $e): bool {
  * Envia por SMTP autenticado. Devolve true se o servidor aceitou a mensagem; em caso de falha, $erro explica (nunca inclui a senha).
  * $cabecalhos são cabeçalhos extras no formato do mail() (From/To/Subject daqui são ignorados e refeitos).
  */
-function cmEmailPorSmtp(array $e, string $para, string $assunto, string $corpo, string $cabecalhos, &$erro): bool {
+function cmEmailPorSmtp(array $e, string $para, string $assunto, string $corpo, string $cabecalhos, &$erro, ?string $nomeDe = null): bool {
   $erro = '';
   $ctx = stream_context_create(['ssl' => ['verify_peer' => $e['verificar'], 'verify_peer_name' => $e['verificar'], 'peer_name' => $e['host']]]);
   $alvo = ($e['seguranca'] === 'ssl' ? 'ssl://' : 'tcp://') . $e['host'] . ':' . $e['porta'];
@@ -95,7 +95,7 @@ function cmEmailPorSmtp(array $e, string $para, string $assunto, string $corpo, 
     if (!preg_match('/^MIME-Version:/im', $todos)) $mantidos[] = 'MIME-Version: 1.0';
     $assuntoHdr = preg_match('/[^\x20-\x7E]/', $assunto) ? '=?UTF-8?B?' . base64_encode($assunto) . '?=' : $assunto;
     $dominio = substr(strrchr($e['de'], '@') ?: '@localhost', 1);
-    $cab = ['Date: ' . date('r'), 'From: =?UTF-8?B?' . base64_encode('CM Soluções Financeiras') . '?= <' . $e['de'] . '>', 'To: <' . $para . '>',
+    $cab = ['Date: ' . date('r'), 'From: =?UTF-8?B?' . base64_encode($nomeDe !== null && $nomeDe !== '' ? $nomeDe : 'CM Soluções Financeiras') . '?= <' . $e['de'] . '>', 'To: <' . $para . '>',
             'Subject: ' . $assuntoHdr, 'Message-ID: <' . bin2hex(random_bytes(12)) . '@' . $dominio . '>'];
     $msg = implode("\r\n", array_merge($cab, $mantidos)) . "\r\n\r\n" . preg_replace('/\r\n|\n|\r/', "\r\n", $corpo);
     $msg = preg_replace('/^\./m', '..', $msg);                // "dot-stuffing": linha que começa com ponto
@@ -114,13 +114,13 @@ function cmEmailPorSmtp(array $e, string $para, string $assunto, string $corpo, 
  * Devolve true se o servidor aceitou a mensagem (isso não garante a entrega na caixa do destinatário).
  * $detalhe diz qual caminho foi usado e, em caso de falha, o motivo (para o botão de teste do painel).
  */
-function cmEnviarEmail(string $para, string $assunto, string $corpo, string $cabecalhos = '', ?string &$detalhe = null): bool {
+function cmEnviarEmail(string $para, string $assunto, string $corpo, string $cabecalhos = '', ?string &$detalhe = null, ?string $nomeDe = null): bool {
   $detalhe = '';
   $e = null;
   try { $e = cmEmailConfig(); } catch (Throwable $x) { $e = null; }
   if ($e && cmSmtpConfigurado($e)) {
     $erro = '';
-    $ok = cmEmailPorSmtp($e, $para, $assunto, $corpo, $cabecalhos, $erro);
+    $ok = cmEmailPorSmtp($e, $para, $assunto, $corpo, $cabecalhos, $erro, $nomeDe);
     $detalhe = $ok ? 'SMTP (' . $e['host'] . '): aceito pelo servidor de e-mail' : 'SMTP (' . $e['host'] . '): ' . $erro;
     return $ok;
   }

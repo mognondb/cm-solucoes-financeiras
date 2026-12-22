@@ -2,7 +2,7 @@
    O limite de acessos e o valor dos extras vêm do servidor; quem libera mais acessos é a CM (pelo painel administrativo). */
 import { api } from '../api.js';
 import { App, somenteLeitura } from '../estado.js';
-import { html, raw, montar, $, abrirModal, confirmar, aviso, campo, dadosForm, brl, selo, dataBR } from '../ui.js';
+import { html, raw, montar, $, abrirModal, confirmar, aviso, campo, dadosForm, brl, selo, dataBR, copiarTexto } from '../ui.js';
 
 let raiz = null; let dados = null;
 
@@ -68,9 +68,25 @@ function convidar() {
     const d = dadosForm(f); b.disabled = true; $('.erro-form', f).hidden = true;
     try {
       const r = await api.post('usuarios', { nome: d.nome, email: d.email, papel: d.papel });
-      m.fechar(); aviso(r.emailEnviado ? `Convite enviado para ${d.email}.` : 'O acesso foi criado, mas não conseguimos enviar o e-mail. Use “Reenviar convite”.', r.emailEnviado ? 'ok' : 'aviso');
-      await carregar();
+      m.fechar(); await carregar(); mostrarConvite(r, d.nome, d.email);
     } catch (er) { erroEm(f, er.message); b.disabled = false; }
+  });
+}
+
+/* Depois de convidar (ou reenviar): diz se o e-mail saiu e deixa o link à mão, para mandar pelo WhatsApp se o e-mail não chegar.
+   O link é pessoal: quem o abrir cria a senha desse acesso. Por isso ele só aparece aqui, para quem convidou, e vale 7 dias. */
+function mostrarConvite(r, nome, email) {
+  const msg = `Olá, ${String(nome).split(' ')[0]}! Você foi convidado(a) para o Áxis. Crie a sua senha por este link (vale por 7 dias): ${r.conviteLink}`;
+  const m = abrirModal({ titulo: 'Convite criado', largo: true, corpo: html`<div>
+      <p style="margin-top:0">${r.emailEnviado ? html`Enviamos o convite para <strong>${email}</strong>. Se a pessoa não achar o e-mail, peça para olhar o spam ou mande o link abaixo.` : html`<strong>Não conseguimos enviar o e-mail agora.</strong> Sem problema: copie o link abaixo e mande para ${nome} pelo WhatsApp.`}</p>
+      <label class="campo"><span class="rot">Link do convite de ${nome}</span><input type="text" readonly value="${r.conviteLink}" data-link style="font-size:.85rem"></label>
+      <p class="suave peq" style="margin:8px 0 0">Este link é pessoal: quem abrir cria a senha deste acesso. Envie só para ${nome}. Vale por 7 dias.</p></div>`,
+    acoes: [{ id: 'fechar', rotulo: 'Fechar' }, { id: 'whats', rotulo: 'Enviar pelo WhatsApp' }, { id: 'copiar', rotulo: 'Copiar link', classe: 'btn-pri' }] });
+  m.el.addEventListener('click', async (e) => {
+    const b = e.target.closest('[data-acao]'); if (!b) return; const ac = b.dataset.acao;
+    if (ac === 'fechar') return m.fechar();
+    if (ac === 'copiar') { const ok = await copiarTexto(r.conviteLink); if (!ok) $('[data-link]', m.el).select(); aviso(ok ? 'Link copiado.' : 'Não consegui copiar sozinho: o link está selecionado, use Ctrl+C.', ok ? 'ok' : 'aviso'); }
+    if (ac === 'whats') window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank', 'noopener');
   });
 }
 
@@ -94,7 +110,7 @@ function editar(id) {
       b.disabled = true;
       if (ac === 'salvar') { await api.put('usuarios/' + id, { nome: d.nome, papel: d.papel }); aviso('Acesso atualizado.'); }
       else if (ac === 'desativar' || ac === 'reativar') { await api.put('usuarios/' + id, { ativo: ac === 'reativar' }); aviso(ac === 'reativar' ? 'Acesso reativado.' : 'Acesso desativado.'); }
-      else if (ac === 'convite') { const r = await api.post(`usuarios/${id}/convite`); aviso(r.emailEnviado ? 'Convite reenviado.' : 'Não foi possível enviar o e-mail agora.', r.emailEnviado ? 'ok' : 'aviso'); }
+      else if (ac === 'convite') { const r = await api.post(`usuarios/${id}/convite`); m.fechar(); await carregar(); mostrarConvite(r, u.nome, u.email); return; }
       else if (ac === 'senha') { const r = await api.post(`usuarios/${id}/senha`); aviso(r.emailEnviado ? 'Enviamos o link de nova senha para a pessoa.' : 'Não foi possível enviar o e-mail agora.', r.emailEnviado ? 'ok' : 'aviso'); }
       m.fechar(); await carregar();
     } catch (er) { erroEm(f, er.message); b.disabled = false; }

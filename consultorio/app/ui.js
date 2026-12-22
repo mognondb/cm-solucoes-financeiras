@@ -86,6 +86,14 @@ export function aviso(msg, tipo = 'ok', ms = 3800) {
    abrirModal({ titulo, corpo, acoes, largo, guarda }) → { fechar, tentarFechar, el }. Fecha com ESC e clique fora; devolve o <dialog> para ligar eventos.
    guarda (opcional): função que diz se há algo digitado por salvar; com ela, ESC, clique fora e × pedem confirmação antes de descartar (o botão Cancelar da própria tela deve chamar tentarFechar()). */
 let contModal = 0;
+/** Copia um texto para a área de transferência (com plano B para navegadores antigos). Devolve true se copiou. */
+export async function copiarTexto(texto) {
+  try { if (navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(texto); return true; } } catch { /* tenta o plano B */ }
+  try {
+    const t = document.createElement('textarea'); t.value = texto; t.setAttribute('readonly', ''); t.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+    document.body.appendChild(t); t.select(); const ok = document.execCommand('copy'); t.remove(); return ok;
+  } catch { return false; }
+}
 export function abrirModal({ titulo, corpo, acoes = [], largo = false, aoFechar, guarda }) {
   const dlg = document.createElement('dialog'); dlg.className = 'modal' + (largo ? ' modal-largo' : '');
   const idTitulo = 'mdl-t-' + (++contModal); dlg.setAttribute('aria-labelledby', idTitulo);   // o leitor de tela anuncia o nome da janela

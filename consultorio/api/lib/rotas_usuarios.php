@@ -39,11 +39,13 @@ function psi_exigir_vaga(): void {
     psi_erro('O limite de acessos da conta foi atingido (' . $a['usados'] . ' de ' . $a['limite'] . '). Para liberar mais acessos, fale com a CM pelo campo Ajuda e chamados.' . $preco, 409, ['limiteAcessos' => true]);
   }
 }
-function psi_enviar_convite(array $u, string $nomeQuem): bool {
+/** Cria o link do convite e tenta mandá-lo por e-mail. Devolve se o e-mail saiu e o link (para quem convidou copiar e mandar pelo WhatsApp se precisar). */
+function psi_enviar_convite(array $u, string $nomeQuem): array {
   $tok = psi_token_criar((int)$u['id'], 'convite', PSI_CONVITE_VALIDADE);
   $consultorio = (string)(PsiSessao::$conta['nome'] ?? 'consultório');
   $texto = 'Olá, ' . explode(' ', trim((string)$u['nome']))[0] . "!\n\n" . $nomeQuem . ' convidou você para acessar o Áxis do ' . $consultorio . ', com o perfil de ' . mb_strtolower(psi_papel_rotulo((string)$u['papel'])) . ".\n\nPara entrar, crie a sua senha pelo botão abaixo. O link vale por 7 dias.";
-  return psi_enviar_email((string)$u['email'], 'Você foi convidado(a) para o Áxis', $texto, 'Criar minha senha', psi_url_base() . '#/convite/' . $tok);
+  $link = psi_url_base() . '#/convite/' . $tok;
+  return ['enviado' => psi_enviar_email((string)$u['email'], 'Você foi convidado(a) para o Áxis', $texto, 'Criar minha senha', $link), 'link' => $link];
 }
 
 function psi_registrar_rotas_usuarios(PsiRoteador $r): void {
@@ -74,8 +76,8 @@ function psi_registrar_rotas_usuarios(PsiRoteador $r): void {
     $id = (int)$db->lastInsertId();
     psi_auditar('convidar', 'usuario', $id, ['papel' => $papel]);
     $novo = psi_usuario_da_conta($id);
-    $enviado = psi_enviar_convite($novo, (string)$eu['nome']);
-    return ['ok' => true, 'item' => psi_usuario_item($novo, (int)$eu['id']), 'emailEnviado' => $enviado, 'acessos' => psi_acessos_info()];
+    $cv = psi_enviar_convite($novo, (string)$eu['nome']);
+    return ['ok' => true, 'item' => psi_usuario_item($novo, (int)$eu['id']), 'emailEnviado' => $cv['enviado'], 'conviteLink' => $cv['link'], 'acessos' => psi_acessos_info()];
   });
 
   /** Muda nome, papel ou liga/desliga o acesso. Desligar encerra as sessões da pessoa na hora. */
@@ -105,7 +107,9 @@ function psi_registrar_rotas_usuarios(PsiRoteador $r): void {
     if (psi_limite_excedido('convite', 'conv|' . psi_conta_id(), 20, 3600)) psi_erro('Muitos convites em pouco tempo. Tente de novo mais tarde.', 429);
     psi_registrar_tentativa('convite', 'conv|' . psi_conta_id());
     psi_db()->prepare('UPDATE psi_usuarios SET convite_em = ? WHERE id = ?')->execute([psi_agora(), $alvo['id']]);
-    return ['ok' => true, 'emailEnviado' => psi_enviar_convite($alvo, (string)PsiSessao::$usuario['nome'])];
+    $cv = psi_enviar_convite($alvo, (string)PsiSessao::$usuario['nome']);
+    psi_auditar('reenviar_convite', 'usuario', (int)$alvo['id']);
+    return ['ok' => true, 'emailEnviado' => $cv['enviado'], 'conviteLink' => $cv['link']];
   });
 
   /** Manda para a pessoa um link para criar uma nova senha (esqueceu a senha). */

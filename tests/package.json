@@ -1,0 +1,8 @@
+{
+  "name": "axis-testes",
+  "private": true,
+  "type": "module",
+  "description": "Testes de API e de tela do Áxis (portal do consultório). Não vai para a hospedagem.",
+  "scripts": { "api": "node executar.mjs api", "ui": "node executar.mjs ui", "tudo": "node executar.mjs" },
+  "devDependencies": { "playwright": "1.63.0", "axe-core": "4.10.2" }
+}

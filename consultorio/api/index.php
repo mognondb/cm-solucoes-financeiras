@@ -30,6 +30,7 @@ require __DIR__ . '/lib/rotas_pacotes.php';
 require __DIR__ . '/lib/rotas_movimentacoes.php';
 require __DIR__ . '/lib/rotas_importar.php';
 require __DIR__ . '/lib/rotas_admin.php';
+require __DIR__ . '/lib/rotas_saude.php';
 
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
@@ -44,6 +45,7 @@ set_exception_handler(function (Throwable $e) {
   error_log('[consultorio] ' . get_class($e) . ': ' . $e->getMessage() . ' em ' . basename($e->getFile()) . ':' . $e->getLine());
   if (!headers_sent()) http_response_code(500);
   echo json_encode(['erro' => true, 'message' => 'Algo deu errado do nosso lado. Tente de novo em instantes.'], JSON_UNESCAPED_UNICODE);
+  if (function_exists('psi_alertar_erro')) psi_alertar_erro($e, (string)($_SERVER['REQUEST_METHOD'] ?? ''), (string)parse_url((string)($_SERVER['REQUEST_URI'] ?? ''), PHP_URL_PATH));
 });
 
 $metodo = $_SERVER['REQUEST_METHOD'] ?? 'GET';
@@ -72,4 +74,5 @@ psi_registrar_rotas_pacotes($roteador);
 psi_registrar_rotas_movimentacoes($roteador);
 psi_registrar_rotas_importar($roteador);
 psi_registrar_rotas_admin($roteador);
+psi_registrar_rotas_saude($roteador);
 $roteador->despachar($metodo, $caminho);

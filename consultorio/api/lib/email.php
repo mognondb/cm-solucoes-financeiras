@@ -30,7 +30,14 @@ function psi_enviar_email(string $para, string $assunto, string $texto, string $
     $cab = "From: {$enc('Áxis')} <nao-responda@cmfinanceiro.com>\r\nMIME-Version: 1.0\r\nContent-Type: multipart/alternative; boundary=\"$b\"";
     $corpo = "--$b\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n" . chunk_split(base64_encode($textoFinal)) . "\r\n"
       . "--$b\r\nContent-Type: text/html; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n" . chunk_split(base64_encode($html)) . "\r\n--$b--\r\n";
-    return (bool)@mail($para, $enc($assunto), $corpo, $cab);
+    // SMTP autenticado do site quando configurado (chega muito mais do que o mail() da hospedagem); sem SMTP, ou se ele falhar, tenta o mail()
+    require_once __DIR__ . '/../../../api/mailer.php';
+    $assuntoEnc = $enc($assunto); $detalhe = '';
+    $smtp = false; try { $smtp = cmSmtpConfigurado(cmEmailConfig()); } catch (Throwable $x) { $smtp = false; }
+    $ok = cmEnviarEmail($para, $assuntoEnc, $corpo, $cab, $detalhe, 'Áxis');
+    if (!$ok && $smtp) { $ok = (bool)@mail($para, $assuntoEnc, $corpo, $cab); $detalhe .= $ok ? ' → reenviado por mail()' : ' → mail() também falhou'; }
+    if (!$ok) error_log('[axis-email] envio falhou: ' . $detalhe);   // sem o endereço do destinatário: o log não guarda dado pessoal
+    return $ok;
   } catch (Throwable $e) { return false; }
 }
 

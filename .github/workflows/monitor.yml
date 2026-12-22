@@ -1,0 +1,21 @@
+name: Monitor do site e do Áxis
+
+# A cada 30 minutos confere se o site, o Áxis e o banco de dados estão respondendo (e se o certificado HTTPS está em dia).
+# Se algo falhar, esta execução fica vermelha e o GitHub avisa por e-mail quem mantém o repositório.
+on:
+  schedule:
+    - cron: '7,37 * * * *'
+  workflow_dispatch:
+
+jobs:
+  no-ar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Baixar o script de verificação
+        uses: actions/checkout@v4
+        with:
+          sparse-checkout: tests/verificar-no-ar.sh
+          sparse-checkout-cone-mode: false
+      - name: Site e Áxis no ar?
+        run: bash tests/verificar-no-ar.sh https://cmfinanceiro.com

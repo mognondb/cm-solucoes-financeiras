@@ -1,18 +1,97 @@
-name: Deploy to Hostinger
+name: Testar e publicar na Hostinger
 
+# Todo envio para o master roda a verificação de sintaxe e os testes (API + telas). Só se tudo passar o site é publicado por FTP,
+# e depois do envio uma verificação confere se o site e o Áxis estão mesmo no ar.
 on:
   push:
     branches: [master]
   workflow_dispatch:
 
+concurrency:
+  group: publicar-hostinger
+  cancel-in-progress: false
+
 jobs:
-  deploy:
+  testes:
+    name: Testes
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    services:
+      mariadb:
+        image: mariadb:10.11
+        env:
+          MARIADB_ROOT_PASSWORD: root
+          MARIADB_DATABASE: cm
+          MARIADB_USER: cm
+          MARIADB_PASSWORD: cm
+        ports:
+          - 3307:3306
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=5s --health-timeout=5s --health-retries=20
+    env:
+      AXIS_SQL_BIN: mariadb
+    steps:
+      - name: Baixar código
+        uses: actions/checkout@v4
+
+      - name: PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: pdo_mysql, mbstring
+          tools: none
+
+      - name: Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: tests/package-lock.json
+
+      - name: Cliente do banco de dados
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq mariadb-client
+
+      - name: Sintaxe de PHP e JavaScript
+        run: tests/lint.sh
+
+      - name: Dependências dos testes
+        working-directory: tests
+        run: |
+          npm ci --no-audit --no-fund
+          npx playwright install --with-deps chromium
+
+      - name: Preparar banco e servidor de teste
+        run: |
+          cat > api/config.php <<'PHP'
+          <?php
+          return ['db_host' => '127.0.0.1;port=3307', 'db_name' => 'cm', 'db_user' => 'cm', 'db_pass' => 'cm'];
+          PHP
+          mariadb --no-defaults -h127.0.0.1 -P3307 -ucm -pcm cm < db/schema.sql
+          nohup php -S 127.0.0.1:8128 -t . tests/servidor/router.php > /tmp/php-servidor.log 2>&1 &
+          for i in $(seq 1 30); do curl -sf http://127.0.0.1:8128/consultorio/api/saude > /dev/null && break; sleep 1; done
+          curl -sf http://127.0.0.1:8128/consultorio/api/saude
+
+      - name: Testes de API e de tela
+        working-directory: tests
+        run: node executar.mjs
+
+      - name: Log do servidor (se algo falhou)
+        if: failure()
+        run: tail -n 80 /tmp/php-servidor.log || true
+
+  publicar:
+    name: Publicar por FTP
+    needs: testes
     runs-on: ubuntu-latest
     steps:
       - name: Baixar código
         uses: actions/checkout@v4
 
+      # A conexão FTP da Hostinger às vezes cai no primeiro envio ("Timeout (control socket)"): uma segunda tentativa resolve.
       - name: Enviar via FTP para a Hostinger
+        id: ftp1
+        continue-on-error: true
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
           server: ${{ secrets.FTP_SERVER }}
@@ -28,3 +107,33 @@ jobs:
             **/*.md
             admin/worker.js
             db/**
+            tests/**
+
+      - name: Enviar via FTP (segunda tentativa)
+        if: steps.ftp1.outcome == 'failure'
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          server-dir: ./
+          exclude: |
+            **/.git*
+            **/.git*/**
+            **/.github/**
+            **/legacy-jekyll-boilerplate/**
+            **/tools/**
+            **/*.md
+            admin/worker.js
+            db/**
+            tests/**
+
+  verificar:
+    name: Verificar o site no ar
+    needs: publicar
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar código
+        uses: actions/checkout@v4
+      - name: Site e Áxis no ar?
+        run: tests/verificar-no-ar.sh https://cmfinanceiro.com
