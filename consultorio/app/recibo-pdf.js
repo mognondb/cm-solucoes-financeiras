@@ -46,15 +46,15 @@ const FORMA = { pix: 'PIX', dinheiro: 'dinheiro', debito: 'cartão de débito', 
 export async function montarReciboPdf(r) {
   const JsPdf = await carregarJsPdf(); const doc = new JsPdf({ unit: 'mm', format: 'a4' }); const L = 20; const W = 170; let y = 24;
   const txt = (t, x, yy, o = {}) => doc.text(String(t), x, yy, o);
-  doc.setDrawColor(177, 138, 82); doc.setLineWidth(0.6); doc.line(L, 18, L + W, 18);
-  doc.setFont('helvetica', 'bold'); doc.setFontSize(15); doc.setTextColor(63, 76, 57); txt(r.consultorio || r.emitenteNome, L, y); y += 6;
+  doc.setDrawColor(194, 154, 61); doc.setLineWidth(0.6); doc.line(L, 18, L + W, 18);
+  doc.setFont('helvetica', 'bold'); doc.setFontSize(15); doc.setTextColor(23, 71, 76); txt(r.consultorio || r.emitenteNome, L, y); y += 6;
   doc.setFont('helvetica', 'normal'); doc.setFontSize(9.5); doc.setTextColor(107, 107, 99);
   const linhaEmit = [r.emitenteNome !== r.consultorio ? r.emitenteNome : null, r.emitenteCrp ? `CRP ${r.emitenteCrp}` : null, r.emitenteDoc ? `${r.emitenteDoc.length === 14 ? 'CNPJ' : 'CPF'} ${fmtCPF(r.emitenteDoc)}` : null].filter(Boolean).join('  ·  ');
   if (linhaEmit) { txt(linhaEmit, L, y); y += 5; }
   y += 8; doc.setFont('helvetica', 'bold'); doc.setFontSize(24); doc.setTextColor(46, 46, 46); txt('RECIBO', L, y);
   doc.setFontSize(12); doc.setFont('helvetica', 'normal'); doc.setTextColor(107, 107, 99); txt(`Nº ${String(r.numero).padStart(4, '0')}`, L + W, y - 1, { align: 'right' });
-  y += 9; doc.setFillColor(246, 241, 232); doc.roundedRect(L, y, W, 18, 2, 2, 'F'); doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor(107, 107, 99); txt('VALOR', L + 6, y + 6.5);
-  doc.setFont('helvetica', 'bold'); doc.setFontSize(20); doc.setTextColor(63, 76, 57); txt(brl(r.valor).replace(/ /g, ' '), L + 6, y + 14.5);
+  y += 9; doc.setFillColor(233, 241, 240); doc.roundedRect(L, y, W, 18, 2, 2, 'F'); doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor(107, 107, 99); txt('VALOR', L + 6, y + 6.5);
+  doc.setFont('helvetica', 'bold'); doc.setFontSize(20); doc.setTextColor(23, 71, 76); txt(brl(r.valor).replace(/ /g, ' '), L + 6, y + 14.5);
   y += 30; doc.setFont('helvetica', 'normal'); doc.setFontSize(12); doc.setTextColor(46, 46, 46);
   const pagador = `${r.pagadorNome}${r.pagadorCpf ? `, ${r.pagadorCpf.length === 14 ? 'CNPJ' : 'CPF'} ${fmtCPF(r.pagadorCpf)}` : ''}`;
   const corpo = `Recebi de ${pagador}, a importância de ${brl(r.valor)} (${valorPorExtenso(r.valor)}), referente a ${r.referencia}.`;
@@ -75,8 +75,8 @@ export async function baixarReciboPdf(r) { const doc = await montarReciboPdf(r);
 export async function montarDeclaracaoPdf(d) {
   const JsPdf = await carregarJsPdf(); const doc = new JsPdf({ unit: 'mm', format: 'a4' }); const L = 20; const W = 170; let y = 24;
   const txt = (t, x, yy, o = {}) => doc.text(String(t), x, yy, o);
-  doc.setDrawColor(177, 138, 82); doc.setLineWidth(0.6); doc.line(L, 18, L + W, 18);
-  doc.setFont('helvetica', 'bold'); doc.setFontSize(15); doc.setTextColor(63, 76, 57); txt(d.consultorio || d.emitenteNome, L, y); y += 6;
+  doc.setDrawColor(194, 154, 61); doc.setLineWidth(0.6); doc.line(L, 18, L + W, 18);
+  doc.setFont('helvetica', 'bold'); doc.setFontSize(15); doc.setTextColor(23, 71, 76); txt(d.consultorio || d.emitenteNome, L, y); y += 6;
   doc.setFont('helvetica', 'normal'); doc.setFontSize(9.5); doc.setTextColor(107, 107, 99);
   const linhaEmit = [d.emitenteNome !== d.consultorio ? d.emitenteNome : null, d.emitenteCrp ? `CRP ${d.emitenteCrp}` : null, d.emitenteDoc ? `${d.emitenteDoc.length === 14 ? 'CNPJ' : 'CPF'} ${fmtCPF(d.emitenteDoc)}` : null].filter(Boolean).join('  ·  ');
   if (linhaEmit) { txt(linhaEmit, L, y); y += 5; }

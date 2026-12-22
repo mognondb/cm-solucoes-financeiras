@@ -15,13 +15,14 @@ function psi_enviar_email(string $para, string $assunto, string $texto, string $
     if ($para === '') return false;
     $h = fn($v) => htmlspecialchars((string)$v, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
     $paragrafos = array_map(fn($p) => '<p style="margin:0 0 14px;font-size:15px;line-height:1.6">' . nl2br($h($p)) . '</p>', preg_split('/\n{2,}/', trim($texto)));
-    $html = '<!doctype html><html lang="pt-BR"><body style="margin:0;background:#f8f6f1;font-family:Arial,Helvetica,sans-serif;color:#2e2e2e">'
+    $logo = psi_url_base() . 'app/img/marca-nome-escura.png';
+    $html = '<!doctype html><html lang="pt-BR"><body style="margin:0;background:#f5f4ee;font-family:Arial,Helvetica,sans-serif;color:#2e2e2e">'
       . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:24px 12px">'
-      . '<table role="presentation" width="560" cellpadding="0" cellspacing="0" style="max-width:560px;width:100%;background:#fff;border:1px solid #ebe6dc;border-radius:14px">'
-      . '<tr><td style="padding:20px 28px;border-bottom:1px solid #ebe6dc;font-size:13px;letter-spacing:1.5px;text-transform:uppercase;color:#8f6d38">Áxis</td></tr>'
+      . '<table role="presentation" width="560" cellpadding="0" cellspacing="0" style="max-width:560px;width:100%;background:#fff;border:1px solid #e1e0d6;border-radius:14px">'
+      . '<tr><td bgcolor="#17474c" style="padding:18px 28px;background:#17474c;border-radius:13px 13px 0 0;border-bottom:3px solid #c29a3d"><img src="' . $h($logo) . '" alt="Áxis" width="150" style="display:block;border:0;font-family:Georgia,serif;font-size:26px;color:#f5f4ee"></td></tr>'
       . '<tr><td style="padding:24px 28px 8px">' . implode('', $paragrafos) . '</td></tr>'
-      . ($botaoLink !== '' ? '<tr><td style="padding:4px 28px 24px"><a href="' . $h($botaoLink) . '" style="display:inline-block;background:#b18a52;color:#fff;text-decoration:none;font-weight:600;font-size:15px;padding:12px 24px;border-radius:999px">' . $h($botaoRotulo) . '</a></td></tr>' : '')
-      . '<tr><td style="padding:16px 28px;border-top:1px solid #ebe6dc;font-size:12px;line-height:1.5;color:#6b6b63">CM Soluções Financeiras · É um e-mail automático, não precisa responder.</td></tr>'
+      . ($botaoLink !== '' ? '<tr><td style="padding:4px 28px 24px"><a href="' . $h($botaoLink) . '" style="display:inline-block;background:#17474c;color:#fff;text-decoration:none;font-weight:600;font-size:15px;padding:12px 24px;border-radius:999px">' . $h($botaoRotulo) . '</a></td></tr>' : '')
+      . '<tr><td style="padding:16px 28px;border-top:1px solid #e1e0d6;font-size:12px;line-height:1.5;color:#6b6b63">CM Soluções Financeiras · É um e-mail automático, não precisa responder.</td></tr>'
       . '</table></td></tr></table></body></html>';
     $textoFinal = $texto . ($botaoLink !== '' ? "\n\n$botaoRotulo: $botaoLink" : '') . "\n\n--\nCM Soluções Financeiras · e-mail automático, não precisa responder.";
     $b = 'cm_alt_' . bin2hex(random_bytes(8));

@@ -74,7 +74,7 @@ async function profissionais(alvo) {
   const abrirForm = (p) => {
     const m = abrirModal({ titulo: p ? 'Editar profissional' : 'Novo profissional', corpo: html`<form novalidate><p class="erro-form" role="alert" hidden></p>
       ${campo({ id: 'nome', rotulo: 'Nome', valor: p?.nome || '', obrig: true })}${campo({ id: 'crp', rotulo: 'CRP', valor: p?.crp || '' })}
-      <div class="campo"><label for="cor">Cor na agenda</label><input id="cor" name="cor" type="color" value="${p?.cor || '#b18a52'}" style="height:44px;padding:4px"></div>
+      <div class="campo"><label for="cor">Cor na agenda</label><input id="cor" name="cor" type="color" value="${p?.cor || '#c29a3d'}" style="height:44px;padding:4px"></div>
       ${p ? html`<label class="marca"><input type="checkbox" name="ativo" ${p.ativo ? raw('checked') : ''}><span>Ativo</span></label>` : ''}</form>`,
       acoes: [{ id: 'cancelar', rotulo: 'Cancelar' }, { id: 'salvar', rotulo: 'Salvar', classe: 'btn-pri' }] });
     m.el.addEventListener('click', async (e) => {

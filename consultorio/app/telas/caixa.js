@@ -30,8 +30,8 @@ function grafico(proj) {
   const rotMin = iMin === 0 ? '' : html`<text x="${x(iMin).toFixed(1)}" y="${(y(menor) + (menor - lo < span * 0.2 ? -10 : 18)).toFixed(1)}" text-anchor="${iMin > 50 ? 'end' : 'middle'}" class="cx-eixo cx-menor">menor: ${brl(menor)}</text>`;
   return html`<svg viewBox="0 0 ${W} ${H}" class="cx-grafico" role="img" aria-label="Saldo projetado dos próximos 60 dias: hoje ${brl(hoje)}, menor saldo previsto ${brl(menor)}">
     ${lo < 0 ? html`<rect x="${pad.l}" y="${y(0).toFixed(1)}" width="${W - pad.l - pad.r}" height="${(H - pad.b - y(0)).toFixed(1)}" fill="#f8e6e0"></rect><line x1="${pad.l}" x2="${W - pad.r}" y1="${y(0).toFixed(1)}" y2="${y(0).toFixed(1)}" stroke="#a8472f" stroke-dasharray="3 3"></line>` : ''}
-    ${grade}<polygon points="${area}" fill="#5f6f52" opacity=".12"></polygon><polyline points="${pts}" fill="none" stroke="#3f4c39" stroke-width="2.2" stroke-linejoin="round"></polyline>
-    <circle cx="${x(0).toFixed(1)}" cy="${y(hoje).toFixed(1)}" r="4" fill="#3f4c39"></circle><circle cx="${x(iMin).toFixed(1)}" cy="${y(menor).toFixed(1)}" r="4.5" fill="#fff" stroke="${menor < 0 ? '#a8472f' : '#3f4c39'}" stroke-width="2"></circle>${rotMin}${marcas}</svg>`;
+    ${grade}<polygon points="${area}" fill="#3f7f80" opacity=".12"></polygon><polyline points="${pts}" fill="none" stroke="#17474c" stroke-width="2.2" stroke-linejoin="round"></polyline>
+    <circle cx="${x(0).toFixed(1)}" cy="${y(hoje).toFixed(1)}" r="4" fill="#17474c"></circle><circle cx="${x(iMin).toFixed(1)}" cy="${y(menor).toFixed(1)}" r="4.5" fill="#fff" stroke="${menor < 0 ? '#a8472f' : '#17474c'}" stroke-width="2"></circle>${rotMin}${marcas}</svg>`;
 }
 
 function desenhar(d) {

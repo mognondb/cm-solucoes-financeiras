@@ -53,7 +53,7 @@ function psi_migracoes(): array {
       ) $t",
       "CREATE TABLE IF NOT EXISTS psi_profissionais (
         id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY, conta_id BIGINT UNSIGNED NOT NULL, nome VARCHAR(120) NOT NULL, crp VARCHAR(30) NULL,
-        cor CHAR(7) NOT NULL DEFAULT '#5f6f52', ativo TINYINT(1) NOT NULL DEFAULT 1, criado_em DATETIME NOT NULL, KEY k_conta (conta_id)
+        cor CHAR(7) NOT NULL DEFAULT '#3f7f80', ativo TINYINT(1) NOT NULL DEFAULT 1, criado_em DATETIME NOT NULL, KEY k_conta (conta_id)
       ) $t",
       "CREATE TABLE IF NOT EXISTS psi_categorias (
         id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY, conta_id BIGINT UNSIGNED NOT NULL, tipo ENUM('receita','despesa') NOT NULL,
