@@ -2,6 +2,7 @@
 import { execFileSync } from 'node:child_process';
 import { createHash, pbkdf2Sync, randomBytes } from 'node:crypto';
 import { API, sql } from '../lib/ambiente.mjs';
+sql('DELETE FROM psi_chamado_msgs'); sql('DELETE FROM psi_chamados');   // a contagem de chamados da CM precisa começar do zero
 
 const BASE = API;
 let falhas = 0, total = 0;

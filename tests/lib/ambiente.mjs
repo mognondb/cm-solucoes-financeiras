@@ -14,9 +14,10 @@ export const SAIDA = process.env.AXIS_SAIDA || path.join(RAIZ, 'tests', '.saida'
 
 const BD = { host: process.env.AXIS_BD_HOST || '127.0.0.1', porta: process.env.AXIS_BD_PORTA || '3307', usuario: process.env.AXIS_BD_USUARIO || 'cm', senha: process.env.AXIS_BD_SENHA || 'cm', nome: process.env.AXIS_BD_NOME || 'cm' };
 const CLIENTE = process.env.AXIS_SQL_BIN || 'mariadb';
+const OPCOES = (process.env.AXIS_SQL_OPCOES || '').split(' ').filter(Boolean);   // ex.: --skip-ssl (cliente novo + servidor de teste sem TLS)
 
 /** Roda um comando SQL no banco de teste e devolve o texto (colunas separadas por tab). */
-export const sql = (q) => execFileSync(CLIENTE, ['--no-defaults', `-h${BD.host}`, `-P${BD.porta}`, `-u${BD.usuario}`, `-p${BD.senha}`, BD.nome, '-N', '-B', '-e', q], { encoding: 'utf8' }).trim();
+export const sql = (q) => execFileSync(CLIENTE, ['--no-defaults', ...OPCOES, `-h${BD.host}`, `-P${BD.porta}`, `-u${BD.usuario}`, `-p${BD.senha}`, BD.nome, '-N', '-B', '-e', q], { encoding: 'utf8' }).trim();
 
 /** Biblioteca do axe-core (acessibilidade), instalada pelo npm em tests/node_modules. */
 export const axeFonte = () => { const req = createRequire(import.meta.url); return execFileSync('cat', [req.resolve('axe-core/axe.min.js')], { encoding: 'utf8', maxBuffer: 1 << 26 }); };

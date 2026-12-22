@@ -31,6 +31,7 @@ jobs:
           --health-interval=5s --health-timeout=5s --health-retries=20
     env:
       AXIS_SQL_BIN: mariadb
+      AXIS_SQL_OPCOES: --skip-ssl
     steps:
       - name: Baixar código
         uses: actions/checkout@v4
@@ -67,7 +68,7 @@ jobs:
           <?php
           return ['db_host' => '127.0.0.1;port=3307', 'db_name' => 'cm', 'db_user' => 'cm', 'db_pass' => 'cm'];
           PHP
-          mariadb --no-defaults -h127.0.0.1 -P3307 -ucm -pcm cm < db/schema.sql
+          mariadb --no-defaults --skip-ssl -h127.0.0.1 -P3307 -ucm -pcm cm < db/schema.sql
           nohup php -S 127.0.0.1:8128 -t . tests/servidor/router.php > /tmp/php-servidor.log 2>&1 &
           for i in $(seq 1 30); do curl -sf http://127.0.0.1:8128/consultorio/api/saude > /dev/null && break; sleep 1; done
           curl -sf http://127.0.0.1:8128/consultorio/api/saude

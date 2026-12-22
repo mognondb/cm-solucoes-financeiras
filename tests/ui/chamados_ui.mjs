@@ -4,6 +4,7 @@ import { execFileSync } from 'node:child_process';
 import { pbkdf2Sync, randomBytes } from 'node:crypto';
 const { chromium } = createRequire(import.meta.url)('playwright');
 import { API, BASE, SAIDA, sql } from '../lib/ambiente.mjs';
+sql('DELETE FROM psi_chamado_msgs'); sql('DELETE FROM psi_chamados');   // a contagem de chamados da CM precisa começar do zero
 import { mkdirSync } from 'node:fs'; mkdirSync(SAIDA, { recursive: true });
 const OUT = SAIDA;
 let falhas = 0, total = 0;

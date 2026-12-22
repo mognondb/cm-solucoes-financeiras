@@ -19,7 +19,7 @@ Precisa de PHP 8.x, Node 22, um MariaDB/MySQL e o cliente `mariadb` (ou `mysql`,
 ```bash
 # 1) banco de teste (porta 3307, usuário/senha/banco "cm"; troque com AXIS_BD_*)
 docker run -d --name axis-bd -p 3307:3306 -e MARIADB_ROOT_PASSWORD=root -e MARIADB_DATABASE=cm -e MARIADB_USER=cm -e MARIADB_PASSWORD=cm mariadb:10.11
-mariadb --no-defaults -h127.0.0.1 -P3307 -ucm -pcm cm < db/schema.sql
+mariadb --no-defaults --skip-ssl -h127.0.0.1 -P3307 -ucm -pcm cm < db/schema.sql
 
 # 2) configuração de teste (o arquivo api/config.php nunca vai para o GitHub)
 cat > api/config.php <<'PHP'
