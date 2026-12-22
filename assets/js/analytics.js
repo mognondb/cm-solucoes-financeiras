@@ -9,6 +9,7 @@
  *   (no rodapé) reabre o aviso para mudar de ideia.
  * - Eventos (window.cmTrack): 'lead' (formulário de contato enviado), 'whatsapp' (clique em wa.me),
  *   'diagnostico_iniciado' e 'diagnostico_concluido' (CM Diagnóstico) e 'instagram_click' (clique que leva ao Instagram; vem de main.js, com o local do clique).
+ * - Página inicial: cliques no menu/botões/cartões, seções vistas e rolagem (nav_*, cta_*, vista_*, rolagem_*...), em assets/js/home-eventos.js.
  * - Para conferir sem os códigos: abra qualquer página com ?cm_debug=1 e olhe o console do navegador.
  */
 (function () {
@@ -136,8 +137,8 @@
       '#cm-cookies .cm-ck-bt{display:flex;gap:10px;flex:0 0 auto}#cm-cookies button{font:500 14px Inter,system-ui,sans-serif;border-radius:999px;padding:10px 20px;cursor:pointer;border:1.5px solid #b18a52}' +
       '#cm-cookies .cm-ck-ok{background:#b18a52;color:#2e382a}#cm-cookies .cm-ck-no{background:transparent;color:#5f6f52;border-color:#5f6f52}' +
       '#cm-cookies .cm-ck-m{display:none}' +
-      '@media(max-width:560px){#cm-cookies{left:10px;right:10px;bottom:10px;padding:12px 14px;gap:10px;font-size:13px;line-height:1.4;border-radius:14px}' +
-      '#cm-cookies .cm-ck-d{display:none}#cm-cookies .cm-ck-m{display:inline}#cm-cookies .cm-ck-bt{width:100%;gap:8px}#cm-cookies button{flex:1;padding:8px 14px;font-size:13px}}';
+      '@media(max-width:560px){#cm-cookies{left:8px;right:8px;bottom:8px;padding:9px 12px;gap:7px;font-size:12.5px;line-height:1.35;border-radius:14px}' +
+      '#cm-cookies .cm-ck-d{display:none}#cm-cookies .cm-ck-m{display:inline}#cm-cookies .cm-ck-bt{width:100%;gap:8px}#cm-cookies button{flex:1;padding:6px 12px;font-size:13px}}';
     document.head.appendChild(st);
   }
 

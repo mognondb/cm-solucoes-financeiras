@@ -27,6 +27,8 @@ legacy-jekyll-boilerplate/  Arquivos antigos do scaffold padrão do GitHub Pages
 
 ## Seções da página
 
+(ordem na página: Hero, CM Diagnóstico, Conteúdos, Sobre, Instagram, Painel, Serviços, Infoprodutos, Contato)
+
 1. **Hero** — apresentação rápida da CM, com o aviso "Novo · Diagnóstico financeiro gratuito" no alto, o botão principal
    "Fazer o diagnóstico gratuito" e o microtexto (gratuito · cerca de 6 minutos). O menu tem o item destacado
    "Diagnóstico grátis" (primeiro da lista, também nas páginas de conteúdo e do diagnóstico).
@@ -35,9 +37,9 @@ legacy-jekyll-boilerplate/  Arquivos antigos do scaffold padrão do GitHub Pages
    deixar de ser gratuito, altere o selo "Gratuito", o aviso do topo, o microtexto e o item do menu. A imagem
    `assets/img/diagnostico-painel.png` é uma captura do relatório de exemplo (dados fictícios); ao mudar o visual do
    painel, gere outra a partir de `/diagnostico/?exemplo=preciso`.
-3. **Sobre** — quem é a CM e como ela trabalha.
-4. **Conteúdos** — o conteúdo mais recente (some enquanto nada foi publicado); a lista completa fica em `/conteudos/`.
-5. **Painel** — dashboard interativo de demonstração.
+3. **Conteúdos** — os **3 conteúdos mais recentes**, logo depois do diagnóstico (some enquanto nada foi publicado); a lista completa fica em `/conteudos/`.
+4. **Sobre** — quem é a CM e como ela trabalha.
+5. **Instagram** — capas das últimas publicações (veja "Instagram na página inicial", abaixo); depois vem o **Painel**, o dashboard interativo de demonstração.
 6. **Serviços** — BPO Financeiro (a partir de R$ 697/mês, com o que está incluso), Emissão de notas fiscais
    (valor por faixa de notas/mês), Assistência Financeira (a partir de R$ 297), Acompanhamento Estratégico (a partir de R$ 397/mês). Um novo serviço também entra na
    opção "Área de interesse" do formulário (`index.html`) e na lista `CONTATO_INTERESSES` de `api/index.php`.
@@ -162,6 +164,26 @@ Detalhes técnicos: tabela `posts` (criada sozinha na primeira chamada, sem pass
 `conteudos/` e `infoprodutos/` (PHP, com `.htaccess` para os endereços bonitos); fotos e arquivos
 enviados ficam em `uploads/midia/` no servidor (não vão para o Git). Qualquer pessoa com o endereço
 consegue baixar um arquivo enviado: para produtos pagos, entregue o arquivo pela plataforma de venda.
+
+### Medição da página inicial (para onde as pessoas vão e até onde rolam)
+
+`assets/js/home-eventos.js` (carregado depois do `analytics.js`) manda eventos pelo `window.cmTrack`. Como todo o resto da medição, **só chegam ao Google Analytics depois do
+aceite de cookies** e não levam dado pessoal (só o nome do evento e o local). Para conferir sem os códigos, abra a página com `?cm_debug=1` e olhe o console. No GA4 eles aparecem em
+**Relatórios > Engajamento > Eventos**, um por nome (não precisa cadastrar nada):
+
+- `nav_<item>`: cliques no menu do topo (`nav_sobre`, `nav_conteudos`, `nav_painel`, `nav_servicos`, `nav_bpo`, `nav_infoprodutos`, `nav_contato`, `nav_portal`).
+- `cta_hero_diagnostico`, `cta_hero_painel`, `cta_diag_fazer`, `cta_diag_exemplo`: botões do topo e do bloco do diagnóstico.
+- `conteudo_card` (com o `slug` do post), `conteudo_ver_todos`, `painel_interagiu` (primeira vez que mexem no painel de demonstração), `painel_ver_relatorio`,
+  `servico_bpo_exemplo`, `servico_bpo_saiba_mais`, `quero_<servico>` ("Quero esse serviço"), `infoproduto_detalhes` / `_baixar` / `_comprar` / `_ver_todos`.
+- `form_contato_iniciou`: primeira vez que a pessoa **digita** no formulário (só focar um campo não conta: os botões "Quero esse serviço" focam o formulário sozinhos).
+- `vista_<secao>`: a seção chegou à metade da tela (`vista_plataformas`, `vista_conteudos`, `vista_sobre`, `vista_instagram`, `vista_painel`, `vista_servicos`, `vista_infoprodutos`, `vista_contato`).
+- `rolagem_25`, `rolagem_50`, `rolagem_75`, `rolagem_90`: quanto da página foi rolado. `vista_*` e `rolagem_*` contam uma vez por visita.
+- `instagram_click` (em `main.js`): qualquer clique que leva ao Instagram, com o local no parâmetro.
+
+Para marcar um botão novo, basta `data-evt="nome_do_evento"` no link (nomes com letras minúsculas, números e `_`, até 40 caracteres). Os números do GA4 só incluem quem aceitou os cookies.
+
+**Peso das imagens:** os cartões de infoprodutos da página inicial usam a miniatura `capa-card.png` (720 x 378, cerca de 25 KB) que fica ao lado de cada `capa.png` em `assets/img/produtos/<produto>/`;
+a capa inteira (200 a 300 KB) continua sendo a da página do produto e a do compartilhamento. Ao trocar uma capa, gere a miniatura de novo (o cartão volta sozinho para a capa inteira se ela não existir).
 
 ### Instagram na página inicial (aba "Instagram" do painel)
 

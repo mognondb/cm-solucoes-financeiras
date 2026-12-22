@@ -28,7 +28,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/style.css?v=26">
+<link rel="stylesheet" href="assets/css/style.css?v=27">
 <link rel="stylesheet" href="assets/css/dashboard.css?v=5">
 <link rel="stylesheet" href="assets/css/conteudos.css?v=7">
 <script type="application/ld+json">
@@ -178,17 +178,17 @@
     </a>
 
     <nav class="nav" id="nav">
-      <a href="#sobre">Sobre</a>
-      <a href="conteudos/" data-conteudos-link>Conteúdos</a>
-      <a href="#painel">Painel</a>
-      <a href="#servicos">Serviços</a>
-      <a href="bpo-financeiro/">BPO Financeiro</a>
-      <a href="#infoprodutos">Infoprodutos</a>
-      <a href="#contato">Contato</a>
-      <a href="portal/index.html" class="btn btn-primary nav-cta-m">Portal do Cliente</a>
+      <a href="#sobre" data-evt="nav_sobre">Sobre</a>
+      <a href="conteudos/" data-conteudos-link data-evt="nav_conteudos">Conteúdos</a>
+      <a href="#painel" data-evt="nav_painel">Painel</a>
+      <a href="#servicos" data-evt="nav_servicos">Serviços</a>
+      <a href="bpo-financeiro/" data-evt="nav_bpo">BPO Financeiro</a>
+      <a href="#infoprodutos" data-evt="nav_infoprodutos">Infoprodutos</a>
+      <a href="#contato" data-evt="nav_contato">Contato</a>
+      <a href="portal/index.html" class="btn btn-primary nav-cta-m" data-evt="nav_portal">Portal do Cliente</a>
     </nav>
 
-    <a href="portal/index.html" class="btn btn-primary nav-cta">Portal do Cliente</a>
+    <a href="portal/index.html" class="btn btn-primary nav-cta" data-evt="nav_portal">Portal do Cliente</a>
 
     <button class="nav-toggle" id="navToggle" aria-label="Abrir menu" aria-expanded="false">
       <span></span><span></span><span></span>
@@ -209,8 +209,8 @@
         seja tomada com confiança, não no achismo.
       </p>
       <div class="hero-actions">
-        <a href="diagnostico/" class="btn btn-primary">Fazer o diagnóstico gratuito</a>
-        <a href="#painel" class="btn btn-outline">Ver o painel na prática</a>
+        <a href="diagnostico/" class="btn btn-primary" data-evt="cta_hero_diagnostico">Fazer o diagnóstico gratuito</a>
+        <a href="#painel" class="btn btn-outline" data-evt="cta_hero_painel">Ver o painel na prática</a>
       </div>
       <p class="hero-micro">Gratuito · cerca de 6 minutos · o relatório sai na hora</p>
     </div>
@@ -234,8 +234,8 @@
             <li>O extrato é lido no seu navegador: o arquivo não é enviado, só os totais da análise</li>
           </ul>
           <div class="plat-acoes">
-            <a href="diagnostico/" class="btn btn-primary">Fazer o meu diagnóstico</a>
-            <a href="diagnostico/?exemplo=preciso" class="btn btn-outline">Ver um exemplo</a>
+            <a href="diagnostico/" class="btn btn-primary" data-evt="cta_diag_fazer">Fazer o meu diagnóstico</a>
+            <a href="diagnostico/?exemplo=preciso" class="btn btn-outline" data-evt="cta_diag_exemplo">Ver um exemplo</a>
           </div>
           <p class="plat-nota">Modo rápido (cerca de 6 min) ou preciso (cerca de 12 min).</p>
         </div>
@@ -246,6 +246,19 @@
         </figure>
       </div>
 
+    </div>
+  </section>
+
+  <!-- CONTEÚDOS (os 3 mais recentes, logo depois do diagnóstico; a lista completa fica em /conteudos/). Só aparece depois da primeira publicação. -->
+  <section id="conteudos" class="section section-conteudos" hidden>
+    <div class="container">
+      <p class="section-eyebrow">Conteúdos</p>
+      <h2 class="section-title">Para entender melhor o financeiro do seu negócio</h2>
+      <p class="section-sub">
+        Os conteúdos mais recentes do blog da CM, sobre gestão financeira para o dia a dia da empresa.
+      </p>
+      <div id="conteudoDestaque" class="c-grid c-grid-home"></div>
+      <p class="conteudos-mais"><a href="conteudos/" class="btn btn-outline" data-evt="conteudo_ver_todos">Ver todos os conteúdos</a></p>
     </div>
   </section>
 
@@ -299,21 +312,8 @@
     </div>
   </section>
 
-  <!-- CONTEÚDOS (o mais recente; a lista completa fica em /conteudos/). Só aparece depois da primeira publicação. -->
-  <section id="conteudos" class="section section-conteudos" hidden>
-    <div class="container">
-      <p class="section-eyebrow">Conteúdos</p>
-      <h2 class="section-title">Para entender melhor o financeiro do seu negócio</h2>
-      <p class="section-sub">
-        Manuais de planilhas, apresentações de painéis e boas práticas de gestão, direto da rotina da CM.
-      </p>
-      <div id="conteudoDestaque"></div>
-      <p class="conteudos-mais"><a href="conteudos/" class="btn btn-outline">Ver todos os conteúdos</a></p>
-    </div>
-  </section>
-
   <!-- INSTAGRAM: capas das últimas publicações, cadastradas na aba "Instagram" do painel (/api/instagram). Só aparece se houver capas. Nenhum script do Instagram é carregado. -->
-  <section id="instagram" class="section section-alt ig-mural" hidden>
+  <section id="instagram" class="section ig-mural" hidden>
     <div class="container">
       <div class="ig-topo">
         <div>
@@ -345,7 +345,7 @@
         <noscript><p class="dash-noscript">Ative o JavaScript para explorar o painel interativo.</p></noscript>
       </div>
       <p class="dash-note">Painel ilustrativo, com dados fictícios de uma empresa modelo.</p>
-      <p class="conteudos-mais"><a href="relatorio-exemplo/" class="btn btn-outline">Ver um relatório completo de exemplo</a></p>
+      <p class="conteudos-mais"><a href="relatorio-exemplo/" class="btn btn-outline" data-evt="painel_ver_relatorio">Ver um relatório completo de exemplo</a></p>
     </div>
   </section>
 
@@ -364,8 +364,8 @@
           <h3>BPO Financeiro</h3>
           <p class="card-preco">A partir de R$ 697/mês</p>
           <p class="card-obs">Orçamento personalizado conforme a demanda de cada cliente (volume de lançamentos, contas, cartões e notas).</p>
-          <p class="card-exemplo"><a href="relatorio-exemplo/">Veja um relatório de exemplo →</a></p>
-          <p class="card-exemplo"><a href="bpo-financeiro/">Saiba mais sobre o BPO Financeiro →</a></p>
+          <p class="card-exemplo"><a href="relatorio-exemplo/" data-evt="servico_bpo_exemplo">Veja um relatório de exemplo →</a></p>
+          <p class="card-exemplo"><a href="bpo-financeiro/" data-evt="servico_bpo_saiba_mais">Saiba mais sobre o BPO Financeiro →</a></p>
           <button class="btn btn-primary card-btn">Quero esse serviço</button>
           </div>
           <div class="servico-lista">
@@ -441,7 +441,7 @@
       <div class="cards-grid cards-grid-info" id="infoprodutosGrid">
         <p class="loading-placeholder">Carregando produtos...</p>
       </div>
-      <p class="conteudos-mais"><a href="infoprodutos/" class="btn btn-outline">Ver todos os materiais</a></p>
+      <p class="conteudos-mais"><a href="infoprodutos/" class="btn btn-outline" data-evt="infoproduto_ver_todos">Ver todos os materiais</a></p>
 
       <p class="info-nota">
         Os produtos pagos são processados por uma plataforma de pagamento externa.
@@ -576,8 +576,9 @@
   <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16.001 2.667C8.64 2.667 2.667 8.64 2.667 16c0 2.52.697 4.878 1.908 6.889L2.667 29.333l6.61-1.866a13.26 13.26 0 0 0 6.724 1.826c7.36 0 13.333-5.973 13.333-13.333S23.361 2.667 16.001 2.667zm0 24.228a11.11 11.11 0 0 1-5.98-1.74l-.429-.26-4.278 1.208 1.19-4.223-.28-.432a11.09 11.09 0 0 1-1.79-6.048c0-6.144 5.001-11.145 11.147-11.145 6.144 0 11.145 5.001 11.145 11.145 0 6.145-5.001 11.145-11.145 11.145zm6.122-8.321c-.335-.168-1.983-.978-2.29-1.09-.307-.112-.531-.168-.754.168-.223.335-.865 1.09-1.06 1.313-.195.224-.39.252-.726.084-.335-.168-1.415-.522-2.695-1.663-.996-.889-1.669-1.987-1.864-2.322-.195-.335-.021-.516.147-.683.15-.15.335-.39.502-.586.168-.195.223-.335.335-.558.112-.224.056-.419-.028-.586-.084-.168-.754-1.818-1.034-2.49-.272-.654-.548-.565-.754-.576l-.642-.012c-.223 0-.586.084-.893.419-.307.335-1.172 1.146-1.172 2.795s1.2 3.24 1.367 3.464c.168.224 2.362 3.605 5.722 5.055.8.345 1.424.551 1.911.705.803.255 1.534.219 2.112.133.644-.096 1.983-.811 2.263-1.595.28-.783.28-1.455.195-1.595-.084-.14-.307-.224-.642-.391z"/></svg>
 </a>
 
-<script src="assets/js/main.js?v=9"></script>
-<script src="assets/js/analytics.js?v=4"></script>
+<script src="assets/js/main.js?v=10"></script>
+<script src="assets/js/analytics.js?v=5"></script>
+<script src="assets/js/home-eventos.js?v=1"></script>
 <script src="assets/js/contato.js?v=1"></script>
 <script src="assets/js/dashboard.js?v=4"></script>
 </body>

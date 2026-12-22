@@ -672,3 +672,7 @@ img { max-width: 100%; display: block; }
   .ig-perfil { width: 100%; }
   .ig-perfil-txt span { font-size: .78rem; }
 }
+
+/* ---------- Conteúdos na página inicial: os 3 mais recentes em grade ---------- */
+.c-grid.c-grid-home { margin-top: 0; }
+@media (max-width: 700px) { .c-grid.c-grid-home { gap: 16px; } }

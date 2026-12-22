@@ -82,12 +82,17 @@ async function buscarPosts(tipo, limite) {
   }
 }
 
-function dataLonga(iso) {
+// Data curta para os cartões ("14 dez 2026"): cabe numa linha só, mesmo nos cartões estreitos
+function dataCurta(iso) {
   const d = new Date(iso);
-  return isNaN(d) ? '' : d.toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'America/Sao_Paulo' });
+  if (isNaN(d)) return '';
+  const partes = new Intl.DateTimeFormat('pt-BR', { day: 'numeric', month: 'numeric', year: 'numeric', timeZone: 'America/Sao_Paulo' }).formatToParts(d);
+  const v = (tipo) => (partes.find((x) => x.type === tipo) || {}).value;
+  const meses = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+  return `${v('day')} ${meses[Number(v('month')) - 1]} ${v('year')}`;
 }
 
-// Cartão do conteúdo mais recente (mesmo visual da lista em /conteudos/)
+// Cartão de conteúdo (mesmo visual da lista em /conteudos/). Os 3 mais recentes ficam logo depois do bloco do diagnóstico.
 // Sem imagem de capa o cartão fica só com texto (a categoria já aparece acima do título): nada de bloco decorativo vazio.
 function cartaoConteudo(p) {
   const capa = p.capa
@@ -95,11 +100,11 @@ function cartaoConteudo(p) {
     : '';
   const meta = [
     p.categoria ? `<span class="c-categoria">${escapeHtml(p.categoria)}</span>` : '',
-    p.publicadoEm ? `<span>${escapeHtml(dataLonga(p.publicadoEm))}</span>` : '',
+    p.publicadoEm ? `<span>${escapeHtml(dataCurta(p.publicadoEm))}</span>` : '',
     `<span>${Number(p.tempoLeitura) || 1} min de leitura</span>`,
   ].join('');
   return `
-    <a class="c-card c-destaque${p.capa ? '' : ' sem-capa'}" href="${escapeHtml(p.url)}">
+    <a class="c-card${p.capa ? '' : ' sem-capa'}" href="${escapeHtml(p.url)}" data-evt="conteudo_card" data-slug="${escapeHtml(p.slug || '')}">
       ${capa}
       <span class="c-corpo">
         <span class="c-meta">${meta}</span>
@@ -113,9 +118,9 @@ function cartaoConteudo(p) {
 async function carregarUltimoConteudo() {
   const secao = document.getElementById('conteudos');
   if (!secao) return;
-  const [ultimo] = await buscarPosts('blog', 1);
-  if (!ultimo) return; // sem publicações: a seção e os links ficam escondidos
-  document.getElementById('conteudoDestaque').innerHTML = cartaoConteudo(ultimo);
+  const posts = await buscarPosts('blog', 3);
+  if (!posts.length) return; // sem publicações: a seção e os links ficam escondidos
+  document.getElementById('conteudoDestaque').innerHTML = posts.map(cartaoConteudo).join('');
   secao.hidden = false;
   document.querySelectorAll('[data-conteudos-link]').forEach((a) => { a.hidden = false; });
 }
@@ -173,6 +178,11 @@ function linhaAcao(preco, gratis, botao) {
   return `<div class="card-acao">${valor ? `<span class="card-valor${gratis ? ' gratis' : ''}">${escapeHtml(valor)}</span>` : ''}${botao}</div>`;
 }
 
+// Os cartões são pequenos: usam a miniatura leve (capa-card.png, ~25 KB) em vez da capa inteira (200 a 300 KB), que continua sendo a da página do produto.
+function miniaturaCapa(url) {
+  return /^\/assets\/img\/produtos\/[^/]+\/capa\.png$/.test(url || '') ? url.replace(/capa\.png$/, 'capa-card.png') : url;
+}
+
 async function carregarInfoprodutos() {
   const grid = document.getElementById('infoprodutosGrid');
   if (!grid) return;
@@ -191,8 +201,8 @@ async function carregarInfoprodutos() {
     const cartoesLista = itens.map((item) => {
       const gratis = item.tipo === 'gratis';
       const botao = gratis
-        ? `<a href="${escapeHtml(item.link)}" class="btn btn-outline card-btn" download>Baixar grátis</a>`
-        : `<a href="${escapeHtml(item.link)}" class="btn btn-primary card-btn" target="_blank" rel="noopener">Comprar agora</a>`;
+        ? `<a href="${escapeHtml(item.link)}" class="btn btn-outline card-btn" download data-evt="infoproduto_baixar">Baixar grátis</a>`
+        : `<a href="${escapeHtml(item.link)}" class="btn btn-primary card-btn" target="_blank" rel="noopener" data-evt="infoproduto_comprar">Comprar agora</a>`;
 
       return `
         <div class="card card-info">
@@ -203,19 +213,21 @@ async function carregarInfoprodutos() {
     });
 
     const cartoesPagina = paginas.map((p) => {
-      const capa = p.capa ? `<a class="card-capa" href="${escapeHtml(p.url)}" tabindex="-1" aria-hidden="true"><img src="${escapeHtml(p.capa)}" alt="" loading="lazy" decoding="async"></a>` : '';
+      const capa = p.capa ? `<a class="card-capa" href="${escapeHtml(p.url)}" tabindex="-1" aria-hidden="true" data-evt="infoproduto_detalhes"><img src="${escapeHtml(miniaturaCapa(p.capa))}" data-orig="${escapeHtml(p.capa)}" alt="" loading="lazy" decoding="async"></a>` : '';
       return `
         <div class="card ${p.capa ? 'card-pagina' : 'card-info'}">
           ${capa}
           <div class="${p.capa ? 'card-corpo' : 'card-corpo-simples'}">
             <h3>${escapeHtml(p.titulo)}</h3>
             <p>${escapeHtml(p.resumo)}</p>
-            ${linhaAcao(p.gratuito ? 'Grátis' : p.precoLabel, p.gratuito, `<a href="${escapeHtml(p.url)}" class="btn ${p.gratuito ? 'btn-outline' : 'btn-primary'} card-btn">Ver detalhes</a>`)}
+            ${linhaAcao(p.gratuito ? 'Grátis' : p.precoLabel, p.gratuito, `<a href="${escapeHtml(p.url)}" class="btn ${p.gratuito ? 'btn-outline' : 'btn-primary'} card-btn" data-evt="infoproduto_detalhes">Ver detalhes</a>`)}
           </div>
         </div>`;
     });
 
     grid.innerHTML = [...cartoesLista, ...cartoesPagina].join('');
+    // se a miniatura não existir, o cartão volta para a imagem original
+    grid.querySelectorAll('img[data-orig]').forEach((img) => img.addEventListener('error', () => { if (img.dataset.orig && img.getAttribute('src') !== img.dataset.orig) img.src = img.dataset.orig; }, { once: true }));
   } catch (err) {
     grid.innerHTML = '<p class="loading-placeholder">Não foi possível carregar os produtos agora.</p>';
   }
