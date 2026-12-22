@@ -217,7 +217,7 @@ function psi_imp_planejar_pacientes(array $linhas, bool $atualizar, bool $semCpf
   $c = psi_conta_id(); $db = psi_db();
   $s = $db->prepare('SELECT * FROM psi_pacientes WHERE conta_id = ?'); $s->execute([$c]);
   $porCpf = []; $porNome = []; $existentes = [];
-  foreach ($s->fetchAll() as $p) { $existentes[(int)$p['id']] = $p; if ($p['cpf'] !== null) $porCpf[$p['cpf']] = (int)$p['id']; $porNome[psi_imp_chave($p['nome'])][] = (int)$p['id']; }
+  foreach ($s->fetchAll() as $p) { $existentes[(int)$p['id']] = $p; $cpfAberto = psi_cpf_abrir($p['cpf'], $c, 'cpf'); if ($cpfAberto !== null && $cpfAberto !== '') $porCpf[$cpfAberto] = (int)$p['id']; $porNome[psi_imp_chave($p['nome'])][] = (int)$p['id']; }
   $vistoCpf = []; $vistoNome = []; $plano = [];
   foreach (array_values($linhas) as $i => $r) {
     $n = psi_imp_numero_linha($r, $i);
@@ -261,7 +261,7 @@ function psi_imp_planejar_pacientes(array $linhas, bool $atualizar, bool $semCpf
       [$val, $er] = psi_tentar(fn() => psi_ler_paciente($mesclado));
       if ($er !== null) { $plano[] = psi_imp_item($n, $rotulo, 'erro', $er); continue; }
       $aceitar();
-      $cols = []; foreach (array_keys($dados) as $k) { if ($k === 'nome') continue; $col = PSI_IMP_COLUNAS_PAC[$k] ?? null; if ($col) $cols[$col] = $val[$col]; }
+      $cols = []; foreach (array_keys($dados) as $k) { if ($k === 'nome') continue; $col = PSI_IMP_COLUNAS_PAC[$k] ?? null; if ($col) { $cols[$col] = $val[$col]; if ($col === 'cpf' || $col === 'resp_cpf') $cols[$col . '_idx'] = $val[$col . '_idx']; } }
       if (isset($dados['modalidade'])) foreach (['valor_mensal', 'dia_vencimento', 'convenio_nome', 'convenio_prazo_dias'] as $col) $cols[$col] = $val[$col];
       if (!$cols) { $plano[] = psi_imp_item($n, $rotulo, 'ignorado', 'Já cadastrado e sem dados novos para atualizar.'); continue; }
       $plano[] = psi_imp_item($n, $rotulo, 'atualizar', 'Atualiza o cadastro existente (' . count($cols) . ' campo' . (count($cols) === 1 ? '' : 's') . ').', ['id' => $achou, 'colunas' => $cols, 'avisos' => $avisos]);

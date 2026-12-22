@@ -19,6 +19,7 @@ async function chamar(metodo, rota, corpo, opcoes = {}) {
     if (r.status === 401 && !opcoes.silencioso) emitir('sessao-expirou', dados);
     if (r.status === 403 && dados.restrito) emitir('restrito', dados);
     if (r.status === 402) emitir('assinatura', dados);
+    if (r.status === 403 && dados.doisFatores) emitir('doisfatores', dados);   // a conta exige a verificação em duas etapas e esta pessoa ainda não ativou
     throw new ErroApi(dados.message || 'Algo deu errado. Tente de novo.', r.status, dados);
   }
   return dados;

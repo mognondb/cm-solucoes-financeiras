@@ -29,8 +29,21 @@ function ligarFormulario(raiz, enviar, rotuloEnvio) {
 }
 
 async function entrouComSucesso(eu) {
-  defineEu(eu); definirCsrf(eu.csrf); await carregarBase();
+  defineEu(eu); definirCsrf(eu.csrf);
+  if (!eu.doisFatores?.pendente) await carregarBase();   // quem ainda precisa ativar a verificação em duas etapas vai direto para "Minha conta"
   location.hash = '#/inicio'; // a mudança de endereço já aciona o roteador
+}
+
+/** Segundo passo do login (a conta tem verificação em duas etapas): código do app autenticador ou um código de recuperação. */
+function pedirCodigo(raiz, desafio) {
+  montar(raiz, moldura(html`<h1>Verificação em duas etapas</h1>
+    <p class="suave">Abra o app autenticador do seu celular e digite o código de 6 dígitos do Áxis. Se perdeu o celular, use um dos seus códigos de recuperação.</p>
+    <form novalidate><p class="erro-form" role="alert" hidden></p>
+      <div class="campo"><label for="codigo">Código do app ou de recuperação</label><input id="codigo" name="codigo" inputmode="text" autocomplete="one-time-code" autocapitalize="characters" spellcheck="false" maxlength="14" required></div>
+      <button class="btn btn-pri btn-bloco" type="submit">Verificar e entrar</button></form>
+    <p class="rodape-links"><a href="#/entrar" id="voltar-entrar">Voltar</a></p>`));
+  $('#voltar-entrar', raiz).addEventListener('click', (e) => { e.preventDefault(); entrar(raiz); });
+  ligarFormulario(raiz, async (d) => { await entrouComSucesso(await api.post('auth/entrar/2fa', { desafio, codigo: d.codigo })); }, 'Verificando…');
 }
 
 function entrar(raiz) {
@@ -41,7 +54,8 @@ function entrar(raiz) {
       <button class="btn btn-pri btn-bloco" type="submit">Entrar</button></form>
     <p class="rodape-links"><a href="#/esqueci">Esqueci minha senha</a></p>
     <p class="rodape-links">Ainda não tem conta? <a href="#/cadastro"><strong>Teste grátis por ${App.estado?.trialDias || 30} dias</strong></a></p>`));
-  ligarFormulario(raiz, async (d) => { await entrouComSucesso(await api.post('auth/entrar', d)); }, 'Entrando…');
+  // (o login completo também traz "doisFatores", mas como objeto de estado: o desafio é o que indica o segundo passo)
+  ligarFormulario(raiz, async (d) => { const r = await api.post('auth/entrar', d); if (r.desafio) return pedirCodigo(raiz, r.desafio); await entrouComSucesso(r); }, 'Entrando…');
 }
 
 function cadastro(raiz) {

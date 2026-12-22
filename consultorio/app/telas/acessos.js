@@ -35,6 +35,9 @@ function desenhar() {
       <p class="suave peq" style="margin:10px 0 0">${textoLimite(a)}</p>
       ${cheio ? html`<p style="margin:10px 0 0"><strong>Todos os acessos estão em uso.</strong> Para convidar mais gente, peça à CM: <a href="#/chamados?novo=1&de=acessos">Pedir mais acessos</a>.</p>` : ''}</div>
     <div class="cartao" style="padding:6px 14px"><ul class="lista">${dados.itens.map(linha)}</ul></div>
+    ${dados.seguranca.souDono ? html`<div class="cartao"><h2>Segurança da equipe</h2>
+      <label class="marca"><input type="checkbox" id="exigir-2fa" ${dados.seguranca.exigir2fa ? raw('checked') : ''} ${pode ? '' : raw('disabled')}><span><strong>Exigir verificação em duas etapas</strong> de quem acessa anotações de pacientes (dono, administradores e profissionais)</span></label>
+      <p class="suave peq" style="margin:8px 0 0">${dados.seguranca.eu2fa ? 'Quem ainda não ativou será levado direto a Minha conta, na próxima vez que usar o sistema. Secretária e financeiro não são afetados.' : html`Para exigir da equipe, ative primeiro a sua própria verificação em <a href="#/config/conta">Configurações → Minha conta</a>.`}</p></div>` : ''}
     <div class="cartao"><h2>O que cada perfil vê</h2><dl class="detalhes">${dados.perfis.map((p) => html`<dt>${p.rotulo}</dt><dd>${p.descricao}</dd>`)}</dl>
       <p class="suave peq" style="margin:10px 0 0">As anotações das sessões são dados de saúde: só os perfis que atendem (dono, administrador e profissional) têm anotações, e cada anotação só é lida por quem a escreveu, pelo profissional responsável ou por quem o autor compartilhar. Ser dono ou administrador não abre as anotações dos outros. A mudança de perfil vale na hora.</p></div>`);
 }
@@ -45,7 +48,7 @@ function linha(u) {
   return html`<li class="linha ${u.ativo ? '' : 'inativa'}" data-id="${u.id}">
     <div class="corpo">${gerencia ? html`<button type="button" class="tit tit-btn" data-editar="${u.id}">${nome}</button>` : html`<span class="tit">${nome}</span>`}
       <span class="sub">${u.email}${u.ativo && !u.pendente && u.ultimoAcesso ? ` · último acesso em ${quando(u.ultimoAcesso)}` : ''}</span></div>
-    <span class="dir">${selo(u.papelRotulo, TOM[u.papel] || 'neutro')}${u.pendente && u.ativo ? selo('Convite pendente', 'aten') : ''}${!u.ativo ? selo('Desativado', 'neutro') : ''}</span></li>`;
+    <span class="dir">${selo(u.papelRotulo, TOM[u.papel] || 'neutro')}${u.doisFatores ? selo('2FA ativo', 'ok') : ''}${u.pendente && u.ativo ? selo('Convite pendente', 'aten') : ''}${!u.ativo ? selo('Desativado', 'neutro') : ''}</span></li>`;
 }
 /* o dono mexe em qualquer pessoa (menos nele mesmo); o administrador só em quem não é administrador (o servidor confere de novo) */
 const podeGerenciar = (u) => App.eu.usuario.papel === 'dono' || u.papel !== 'administrador';
@@ -95,6 +98,7 @@ function editar(id) {
   const acoes = [{ id: 'fechar', rotulo: 'Cancelar' }];
   if (u.ativo && u.pendente) acoes.push({ id: 'convite', rotulo: 'Reenviar convite' });
   if (u.ativo && !u.pendente) acoes.push({ id: 'senha', rotulo: 'Enviar link de nova senha' });
+  if (u.doisFatores) acoes.push({ id: 'zerar2fa', rotulo: 'Zerar verificação em 2 etapas' });
   acoes.push({ id: u.ativo ? 'desativar' : 'reativar', rotulo: u.ativo ? 'Desativar acesso' : 'Reativar acesso', classe: u.ativo ? 'btn-ghost' : '' });
   acoes.push({ id: 'salvar', rotulo: 'Salvar', classe: 'btn-pri' });
   const m = abrirModal({ titulo: `Acesso de ${u.nome}`, largo: true, corpo: html`<div><p class="erro-form" role="alert" hidden></p>
@@ -107,8 +111,10 @@ function editar(id) {
     const d = dadosForm(f); $('.erro-form', f).hidden = true;
     try {
       if (ac === 'desativar' && !(await confirmar(`Desativar o acesso de ${u.nome}? A pessoa sai do sistema na hora e a vaga fica livre. Você pode reativar depois.`, { titulo: 'Desativar acesso', ok: 'Desativar', perigo: true }))) return;
+      if (ac === 'zerar2fa' && !(await confirmar(`Zerar a verificação em duas etapas de ${u.nome}? Use quando a pessoa perdeu o celular e os códigos de recuperação. Ela sai do sistema na hora e poderá ativar de novo ao entrar.`, { titulo: 'Zerar verificação em duas etapas', ok: 'Zerar' }))) return;
       b.disabled = true;
-      if (ac === 'salvar') { await api.put('usuarios/' + id, { nome: d.nome, papel: d.papel }); aviso('Acesso atualizado.'); }
+      if (ac === 'zerar2fa') { await api.post(`usuarios/${id}/2fa/resetar`); aviso('Verificação zerada. A pessoa foi desconectada.'); }
+      else if (ac === 'salvar') { await api.put('usuarios/' + id, { nome: d.nome, papel: d.papel }); aviso('Acesso atualizado.'); }
       else if (ac === 'desativar' || ac === 'reativar') { await api.put('usuarios/' + id, { ativo: ac === 'reativar' }); aviso(ac === 'reativar' ? 'Acesso reativado.' : 'Acesso desativado.'); }
       else if (ac === 'convite') { const r = await api.post(`usuarios/${id}/convite`); m.fechar(); await carregar(); mostrarConvite(r, u.nome, u.email); return; }
       else if (ac === 'senha') { const r = await api.post(`usuarios/${id}/senha`); aviso(r.emailEnviado ? 'Enviamos o link de nova senha para a pessoa.' : 'Não foi possível enviar o e-mail agora.', r.emailEnviado ? 'ok' : 'aviso'); }
@@ -117,7 +123,14 @@ function editar(id) {
   });
 }
 
-function clique(e) {
+async function clique(e) {
+  if (e.target.id === 'exigir-2fa') {
+    const caixa = e.target;
+    if (caixa.checked && !dados.seguranca.eu2fa) { caixa.checked = false; return aviso('Ative a sua própria verificação em duas etapas antes de exigi-la da equipe.', 'aviso', 6000); }
+    try { await api.put('conta/seguranca', { exigir2fa: caixa.checked }); aviso(caixa.checked ? 'Agora a equipe precisa usar a verificação em duas etapas.' : 'A exigência foi desligada.'); await carregar(); }
+    catch (er) { caixa.checked = !caixa.checked; aviso(er.message, 'erro'); }
+    return;
+  }
   if (e.target.closest('[data-convidar]')) return convidar();
   const ed = e.target.closest('[data-editar]'); if (ed) editar(Number(ed.dataset.editar));
 }

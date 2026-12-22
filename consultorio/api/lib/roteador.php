@@ -39,6 +39,8 @@ final class PsiRoteador {
     psi_exigir_liberado();
     if ($acesso === 'publica') return;
     psi_exigir_login();
+    // a conta exige a verificação em duas etapas de quem lê anotações: até ativar, só as rotas de acesso (auth/*) funcionam
+    if (psi_2fa_pendente() && explode('/', trim($caminho, '/'))[0] !== 'auth') psi_erro('O titular da conta exige a verificação em duas etapas. Ative-a em Configurações → Minha conta para continuar.', 403, ['doisFatores' => true]);
     // papel da pessoa: cada rota exige uma capacidade (papeis.php); sem regra, só o dono
     $caps = psi_caps_da_rota($metodo, $caminho, $params);
     if ($caps !== null) psi_exigir_pode(...$caps);

@@ -16,9 +16,9 @@ function psi_eu(): array {
     'logado' => true, 'csrf' => PsiSessao::$csrf,
     'usuario' => ['id' => $u['id'], 'nome' => $u['nome'], 'email' => $u['email'], 'papel' => psi_papel_normalizar((string)$u['papel']), 'papelRotulo' => psi_papel_rotulo((string)$u['papel']), 'verificado' => $u['verificado']],
     'permissoes' => psi_caps_do_papel((string)$u['papel']),
-    'conta' => ['id' => (int)$c['id'], 'nome' => $c['nome'], 'documento' => $c['documento'], 'crp' => $c['crp'], 'telefone' => $c['telefone'], 'cidade' => $c['cidade'], 'uf' => $c['uf'], 'endereco' => $c['endereco'], 'fuso' => $c['fuso']],
+    'conta' => ['id' => (int)$c['id'], 'nome' => $c['nome'], 'exigir2fa' => !empty($c['exigir_2fa']), 'documento' => $c['documento'], 'crp' => $c['crp'], 'telefone' => $c['telefone'], 'cidade' => $c['cidade'], 'uf' => $c['uf'], 'endereco' => $c['endereco'], 'fuso' => $c['fuso']],
     'plano' => psi_plano(), 'config' => psi_config(), 'profissionais' => array_map(fn($p) => ['id' => (int)$p['id'], 'nome' => $p['nome'], 'crp' => $p['crp'], 'cor' => $p['cor'], 'ativo' => true], $s->fetchAll()),
-    'hoje' => psi_hoje(), 'chamadosNovos' => psi_chamados_novos(),
+    'doisFatores' => psi_2fa_estado(), 'hoje' => psi_hoje(), 'chamadosNovos' => psi_chamados_novos(),
   ];
 }
 
@@ -85,13 +85,10 @@ function psi_registrar_rotas_auth(PsiRoteador $r): void {
     $ok = password_verify($senha, $u ? $u['senha_hash'] : '$2y$10$.K5Zu2iwxoJRGBXcmTw/Zex7UGxyfJid2VV8DHCjmxSuoayhUbiGC');
     if (!$u || !$ok) { psi_registrar_tentativa('login', $chaveEmail); psi_registrar_tentativa('login', $chaveIp); psi_erro('E-mail ou senha incorretos.', 401); }
     if (password_needs_rehash($u['senha_hash'], PASSWORD_DEFAULT)) $db->prepare('UPDATE psi_usuarios SET senha_hash = ? WHERE id = ?')->execute([password_hash($senha, PASSWORD_DEFAULT), $u['id']]);
-    $db->prepare('UPDATE psi_usuarios SET ultimo_acesso = ? WHERE id = ?')->execute([psi_agora(), $u['id']]);
-    $c = $db->prepare('SELECT * FROM psi_contas WHERE id = ?'); $c->execute([$u['conta_id']]);
-    PsiSessao::$conta = $c->fetch();
-    PsiSessao::$usuario = ['id' => (int)$u['id'], 'nome' => $u['nome'], 'email' => $u['email'], 'papel' => $u['papel'], 'verificado' => $u['email_verificado_em'] !== null];
-    psi_sessao_criar((int)$u['id'], (int)$u['conta_id']);
-    psi_auditar('entrar', 'sessao');
-    return psi_eu();
+    if ($u['totp_ativo_em'] !== null) {   // verificação em duas etapas: a senha está certa, falta o código do app (auth/entrar/2fa)
+      return ['doisFatores' => true, 'desafio' => psi_token_criar((int)$u['id'], 'login2fa', PSI_2FA_DESAFIO_SEG)];
+    }
+    return psi_concluir_login($u);
   }, 'publica');
 
   /** Dados do convite (para a tela de criar senha mostrar quem convidou). Não consome o link. */
@@ -191,6 +188,7 @@ function psi_registrar_rotas_auth(PsiRoteador $r): void {
     $s = $db->prepare('SELECT senha_hash FROM psi_usuarios WHERE id = ?'); $s->execute([$u['id']]);
     if (!password_verify((string)($d['atual'] ?? ''), (string)$s->fetchColumn())) psi_erro('A senha atual está incorreta.', 422);
     $db->prepare('UPDATE psi_usuarios SET senha_hash = ? WHERE id = ?')->execute([password_hash($nova, PASSWORD_DEFAULT), $u['id']]);
+    $db->prepare('DELETE FROM psi_sessoes WHERE usuario_id = ? AND token_hash <> ?')->execute([$u['id'], PsiSessao::$tokenHash]);   // quem estava com a senha antiga em outro aparelho é desconectado
     psi_auditar('senha_alterada', 'usuario', $u['id']);
     return ['ok' => true];
   }, 'login_sempre');

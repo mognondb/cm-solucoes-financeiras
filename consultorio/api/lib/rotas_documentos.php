@@ -6,7 +6,7 @@
 declare(strict_types=1);
 
 function psi_recibo_json(array $r): array {
-  return ['id' => (int)$r['id'], 'numero' => (int)$r['numero'], 'pacienteId' => $r['paciente_id'] === null ? null : (int)$r['paciente_id'], 'pagadorNome' => $r['pagador_nome'], 'pagadorCpf' => $r['pagador_cpf'],
+  return ['id' => (int)$r['id'], 'numero' => (int)$r['numero'], 'pacienteId' => $r['paciente_id'] === null ? null : (int)$r['paciente_id'], 'pagadorNome' => $r['pagador_nome'], 'pagadorCpf' => psi_cpf_abrir($r['pagador_cpf'], (int)$r['conta_id'], 'pagador_cpf'),
     'valor' => (int)$r['valor'], 'data' => $r['data'], 'referencia' => $r['referencia'], 'forma' => $r['forma'], 'emitenteNome' => $r['emitente_nome'], 'emitenteCrp' => $r['emitente_crp'], 'emitenteDoc' => $r['emitente_doc'],
     'consultorio' => $r['consultorio'], 'local' => $r['local'], 'cancelado' => (bool)$r['cancelado'], 'canceladoMotivo' => $r['cancelado_motivo'], 'criadoEm' => $r['criado_em']];
 }
@@ -55,7 +55,7 @@ function psi_registrar_rotas_documentos(PsiRoteador $r): void {
   $r->add('POST', 'recibos', function () {
     $d = psi_corpo(); $db = psi_db(); $c = psi_conta_id(); $conta = PsiSessao::$conta;
     $pacId = psi_da_conta('psi_pacientes', $d['pacienteId'] ?? null, 'Paciente'); $pac = null;
-    if ($pacId !== null) { $q = $db->prepare('SELECT * FROM psi_pacientes WHERE id = ? AND conta_id = ?'); $q->execute([$pacId, $c]); $pac = $q->fetch(); }
+    if ($pacId !== null) { $q = $db->prepare('SELECT * FROM psi_pacientes WHERE id = ? AND conta_id = ?'); $q->execute([$pacId, $c]); $pac = $q->fetch(); if ($pac) $pac = psi_paciente_abrir_cpfs($pac); }
     $baixaIds = array_values(array_unique(array_map('intval', is_array($d['baixaIds'] ?? null) ? $d['baixaIds'] : []))); $valor = 0; $data = null; $forma = null; $refs = [];
     if ($baixaIds) {
       if ($pac === null) psi_erro('Escolha o paciente dos pagamentos.', 422); if (count($baixaIds) > 100) psi_erro('Muitos pagamentos em um só recibo (máximo de 100).', 422);
@@ -85,7 +85,7 @@ function psi_registrar_rotas_documentos(PsiRoteador $r): void {
       try {
         $n = $db->prepare('SELECT COALESCE(MAX(numero), 0) + 1 FROM psi_recibos WHERE conta_id = ? FOR UPDATE'); $n->execute([$c]); $numero = (int)$n->fetchColumn();
         $db->prepare('INSERT INTO psi_recibos (conta_id, numero, paciente_id, pagador_nome, pagador_cpf, valor, data, referencia, forma, emitente_nome, emitente_crp, emitente_doc, consultorio, local, criado_em) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)')
-          ->execute([$c, $numero, $pacId, $pNome, $pCpf, $valor, $data, $referencia, $forma, $emitNome, $emitCrp, $conta['documento'] ?? null, $conta['nome'] ?? null, $local, $agora]);
+          ->execute([$c, $numero, $pacId, $pNome, psi_cpf_proteger($pCpf, $c, 'pagador_cpf'), $valor, $data, $referencia, $forma, $emitNome, $emitCrp, $conta['documento'] ?? null, $conta['nome'] ?? null, $local, $agora]);
         $id = (int)$db->lastInsertId();
         if ($baixaIds) { $v = $db->prepare('INSERT INTO psi_recibo_baixas (recibo_id, baixa_id, conta_id) VALUES (?,?,?)'); foreach ($baixaIds as $bid) $v->execute([$id, $bid, $c]); }
         $db->commit(); psi_auditar('emitir', 'recibo', $id, ['numero' => $numero, 'valor' => $valor]);
@@ -114,7 +114,7 @@ function psi_registrar_rotas_documentos(PsiRoteador $r): void {
     $emit = null; if ($a['profissional_id'] !== null) { $e = $db->prepare('SELECT nome, crp FROM psi_profissionais WHERE id = ? AND conta_id = ?'); $e->execute([$a['profissional_id'], $c]); $emit = $e->fetch() ?: null; }
     $local = trim(($conta['cidade'] ?? '') . (($conta['cidade'] ?? '') && ($conta['uf'] ?? '') ? '/' : '') . ($conta['uf'] ?? '')) ?: null;
     psi_auditar('declaracao', 'sessao', $id);
-    return ['pacienteNome' => $a['paciente'], 'pacienteCpf' => $a['cpf'], 'inicio' => $a['inicio'], 'fim' => $a['fim'], 'consultorio' => $conta['nome'] ?? null, 'local' => $local,
+    return ['pacienteNome' => $a['paciente'], 'pacienteCpf' => psi_cpf_abrir($a['cpf'], $c, 'cpf'), 'inicio' => $a['inicio'], 'fim' => $a['fim'], 'consultorio' => $conta['nome'] ?? null, 'local' => $local,
       'emitenteNome' => $emit['nome'] ?? (PsiSessao::$usuario['nome'] ?? $conta['nome']), 'emitenteCrp' => ($emit['crp'] ?? null) ?: ($conta['crp'] ?? null), 'emitenteDoc' => $conta['documento'] ?? null];
   });
 
@@ -179,6 +179,7 @@ function psi_registrar_rotas_documentos(PsiRoteador $r): void {
       $v = (int)$b['valor'];
       if ($b['origem'] === 'convenio' || $b['modalidade_cobranca'] === 'convenio' || ($b['contraparte'] !== null && $b['paciente_id'] === null)) { $convenio += $v; continue; }   // retido na fonte pela operadora: fora do carnê-leão
       if ($b['paciente_id'] === null) { $semPaciente += $v; continue; }
+      $b['cpf'] = psi_cpf_abrir($b['cpf'], $c, 'cpf'); $b['resp_cpf'] = psi_cpf_abrir($b['resp_cpf'], $c, 'resp_cpf');
       $comResp = $b['resp_nome'] && $b['resp_cpf']; $nome = $comResp ? $b['resp_nome'] : $b['nome']; $cpf = $comResp ? $b['resp_cpf'] : $b['cpf']; $k = ($cpf ?: 'sem:' . $b['paciente_id']) . '|' . $nome;
       if (!isset($pf[$k])) $pf[$k] = ['pagador' => $nome, 'cpf' => $cpf, 'valor' => 0, 'pagamentos' => 0]; $pf[$k]['valor'] += $v; $pf[$k]['pagamentos']++; if (!$cpf) $semCpf += $v;
     }

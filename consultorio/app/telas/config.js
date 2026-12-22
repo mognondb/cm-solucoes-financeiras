@@ -1,6 +1,7 @@
 /* Configurações: consultório, agenda e cobrança, profissionais, tipos de atendimento, categorias e minha conta. */
 import { api } from '../api.js';
 import { App, defineEu, carregarBase, categoriasDe, pode } from '../estado.js';
+import { montarSeguranca } from '../seguranca.js';
 import { html, raw, montar, $, $$, abrirModal, confirmar, aviso, campo, dadosForm, lerReais, num2, brl, selo, DIAS_CURTOS, fmtCPF, fmtTel, dataBR } from '../ui.js';
 
 const ABAS_TODAS = [['consultorio', 'Consultório'], ['agenda', 'Agenda e cobrança'], ['profissionais', 'Profissionais'], ['atendimentos', 'Atendimentos'], ['categorias', 'Categorias'], ['conta', 'Minha conta']];
@@ -158,11 +159,13 @@ function conta(alvo) {
     <form class="cartao" novalidate><p class="erro-form" role="alert" hidden></p><h2>Trocar senha</h2>
       ${campo({ id: 'atual', rotulo: 'Senha atual', tipo: 'password', extra: 'autocomplete="current-password"' })}${campo({ id: 'nova', rotulo: 'Nova senha', tipo: 'password', extra: 'autocomplete="new-password" minlength="8"', ajuda: 'Pelo menos 8 caracteres.' })}
       <button class="btn btn-pri" type="submit">Trocar senha</button></form>
+    <div id="seguranca"></div>
     ${pode('conta') ? html`<div class="cartao"><h2>Seus dados</h2><p class="suave">Os dados do consultório e dos pacientes são seus. Você pode levar tudo embora ou apagar a conta quando quiser.</p>
       <div class="pac-acoes" style="margin-top:0"><button class="btn btn-sec" id="baixar-dados">Baixar todos os meus dados</button><button class="btn btn-ghost" id="excluir-conta" style="color:var(--perigo)">Excluir minha conta</button></div>
       <p class="suave peq" style="margin:10px 0 0">O arquivo (JSON) inclui pacientes, agenda, cobranças, pagamentos, contas, extratos e recibos. Mesmo com o teste grátis encerrado, você pode baixar seus dados.</p></div>` : ''}`);
   const form = $('form', alvo);
   form.addEventListener('submit', (e) => { e.preventDefault(); enviar(form, async (d) => { await api.post('auth/senha', d); form.reset(); }, 'Senha alterada.'); });
+  montarSeguranca($('#seguranca', alvo));
   if (pode('conta')) $('#baixar-dados', alvo).addEventListener('click', async (e) => {
     const b = e.currentTarget; b.disabled = true;
     try { const dados = await api.get('conta/exportar'); const url = URL.createObjectURL(new Blob([JSON.stringify(dados, null, 2)], { type: 'application/json' })); const a = document.createElement('a'); a.href = url; a.download = `axis-dados-${App.hoje}.json`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 2000); aviso('Arquivo gerado.'); }

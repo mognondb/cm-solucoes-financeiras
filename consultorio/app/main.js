@@ -41,6 +41,7 @@ const rota = () => {
 async function iniciar() {
   aoOcorrer('sessao-expirou', () => { if (App.eu) { App.eu = null; casca = false; aviso('Sua sessão terminou. Entre de novo.', 'aviso'); location.hash = '#/entrar'; } });
   aoOcorrer('restrito', () => { App.eu = null; casca = false; acesso.restrito(raiz); });
+  aoOcorrer('doisfatores', async () => { try { defineEu(await api.get('auth/eu')); } catch { /* segue */ } if (App.eu?.doisFatores?.pendente) location.hash = '#/config/conta'; });
   aoOcorrer('assinatura', async () => { try { defineEu(await api.get('auth/eu')); faixas(); } catch { /* segue */ } });
   window.addEventListener('hashchange', rotear);
   try { App.estado = await api.get('estado'); } catch (e) {
@@ -50,7 +51,7 @@ async function iniciar() {
   if (!App.estado.liberado) return acesso.restrito(raiz);
   try {
     const eu = await api.get('auth/eu');
-    if (eu.logado) { defineEu(eu); definirCsrf(eu.csrf); await carregarBase(); }
+    if (eu.logado) { defineEu(eu); definirCsrf(eu.csrf); if (!eu.doisFatores?.pendente) await carregarBase(); }
   } catch (e) { if (e.dados?.restrito) return acesso.restrito(raiz); }
   rotear();
 }
@@ -67,6 +68,8 @@ async function rotear() {
     return acesso.mostrar(raiz, seg, resto);
   }
   if (PUBLICAS.has(seg) || seg === '') { location.replace('#/inicio'); return; }
+  /* a conta exige a verificação em duas etapas e esta pessoa ainda não a ativou: só "Minha conta" fica disponível até ativar */
+  if (App.eu.doisFatores?.pendente && !(seg === 'config' && (resto[0] || 'conta') === 'conta')) { location.replace('#/config/conta'); return; }
   if (!casca) montarCasca();
   atualizarNavegacao(seg);
   /* Cada navegação ganha um "#conteudo" novo: uma tela que ainda esperava o servidor quando a pessoa trocou de página termina escrevendo num elemento

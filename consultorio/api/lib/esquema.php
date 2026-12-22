@@ -255,6 +255,32 @@ function psi_migracoes(): array {
     13 => [
       fn(PDO $db) => psi_add_coluna($db, 'psi_agendamentos', 'confirmacao_enviada_em', 'DATETIME NULL'),
     ],
+    /* v14 (segurança do acesso): dispositivos conectados (a sessão guarda o navegador e o IP mascarado) e verificação em duas etapas (TOTP) opcional.
+       O segredo do TOTP fica CIFRADO (cripto.php); os códigos de recuperação ficam só como hash. A conta pode exigir a verificação de quem lê anotações. */
+    14 => [
+      fn(PDO $db) => psi_add_coluna($db, 'psi_sessoes', 'agente', 'VARCHAR(120) NULL'),
+      fn(PDO $db) => psi_add_coluna($db, 'psi_sessoes', 'ip', 'VARCHAR(45) NULL'),
+      fn(PDO $db) => psi_add_coluna($db, 'psi_usuarios', 'totp_segredo', 'VARCHAR(255) NULL'),
+      fn(PDO $db) => psi_add_coluna($db, 'psi_usuarios', 'totp_pendente', 'VARCHAR(255) NULL'),
+      fn(PDO $db) => psi_add_coluna($db, 'psi_usuarios', 'totp_ativo_em', 'DATETIME NULL'),
+      fn(PDO $db) => psi_add_coluna($db, 'psi_usuarios', 'totp_ultimo_passo', 'BIGINT UNSIGNED NOT NULL DEFAULT 0'),
+      fn(PDO $db) => psi_add_coluna($db, 'psi_usuarios', 'totp_recuperacao', 'TEXT NULL'),
+      fn(PDO $db) => psi_add_coluna($db, 'psi_contas', 'exigir_2fa', 'TINYINT(1) NOT NULL DEFAULT 0'),
+    ],
+    /* v15 (CPF protegido): o CPF dos pacientes, dos responsáveis e dos pagadores de recibo passa a ser guardado CIFRADO (cripto.php). As colunas ganham espaço para o texto cifrado e os
+       pacientes ganham um índice cego (cpf_idx, resp_cpf_idx) para achar "este CPF exato" sem abrir tudo. Os CPFs já cadastrados são cifrados aqui, em lotes; o que falhar continua
+       legível (texto antigo é aceito) e é cifrado na próxima gravação. */
+    15 => [
+      "ALTER TABLE psi_pacientes MODIFY cpf VARCHAR(120) NULL, MODIFY resp_cpf VARCHAR(120) NULL",
+      "ALTER TABLE psi_recibos MODIFY pagador_cpf VARCHAR(120) NULL",
+      fn(PDO $db) => psi_add_coluna($db, 'psi_pacientes', 'cpf_idx', 'VARCHAR(48) NULL'),
+      fn(PDO $db) => psi_add_coluna($db, 'psi_pacientes', 'resp_cpf_idx', 'VARCHAR(48) NULL'),
+      function (PDO $db): void {
+        $s = $db->query("SELECT COUNT(*) FROM information_schema.STATISTICS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'psi_pacientes' AND INDEX_NAME = 'k_cpf_idx'");
+        if ((int)$s->fetchColumn() === 0) $db->exec('ALTER TABLE psi_pacientes ADD KEY k_cpf_idx (conta_id, cpf_idx), ADD KEY k_resp_cpf_idx (conta_id, resp_cpf_idx)');
+      },
+      function (PDO $db): void { psi_cifrar_cpfs_existentes($db); },
+    ],
   ];
 }
 

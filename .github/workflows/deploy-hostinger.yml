@@ -89,7 +89,7 @@ jobs:
       - name: Baixar código
         uses: actions/checkout@v4
 
-      # A conexão FTP da Hostinger às vezes cai no primeiro envio ("Timeout (control socket)"): uma segunda tentativa resolve.
+      # A conexão FTP da Hostinger às vezes cai ("Timeout (control socket)") sem ter feito nada de errado: até 3 tentativas, com uma pausa entre elas.
       - name: Enviar via FTP para a Hostinger
         id: ftp1
         continue-on-error: true
@@ -99,6 +99,7 @@ jobs:
           username: ${{ secrets.FTP_USERNAME }}
           password: ${{ secrets.FTP_PASSWORD }}
           server-dir: ./
+          timeout: 120000
           exclude: |
             **/.git*
             **/.git*/**
@@ -110,14 +111,21 @@ jobs:
             db/**
             tests/**
 
-      - name: Enviar via FTP (segunda tentativa)
+      - name: Pausa antes da segunda tentativa
         if: steps.ftp1.outcome == 'failure'
+        run: sleep 45
+
+      - name: Enviar via FTP (segunda tentativa)
+        id: ftp2
+        if: steps.ftp1.outcome == 'failure'
+        continue-on-error: true
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
           server: ${{ secrets.FTP_SERVER }}
           username: ${{ secrets.FTP_USERNAME }}
           password: ${{ secrets.FTP_PASSWORD }}
           server-dir: ./
+          timeout: 120000
           exclude: |
             **/.git*
             **/.git*/**
@@ -128,6 +136,38 @@ jobs:
             admin/worker.js
             db/**
             tests/**
+
+      - name: Pausa antes da terceira tentativa
+        if: steps.ftp1.outcome == 'failure' && steps.ftp2.outcome == 'failure'
+        run: sleep 90
+
+      - name: Enviar via FTP (terceira tentativa)
+        id: ftp3
+        if: steps.ftp1.outcome == 'failure' && steps.ftp2.outcome == 'failure'
+        continue-on-error: true
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          server-dir: ./
+          timeout: 120000
+          exclude: |
+            **/.git*
+            **/.git*/**
+            **/.github/**
+            **/legacy-jekyll-boilerplate/**
+            **/tools/**
+            **/*.md
+            admin/worker.js
+            db/**
+            tests/**
+
+      - name: Confirmar que o envio terminou
+        if: steps.ftp1.outcome != 'success' && steps.ftp2.outcome != 'success' && steps.ftp3.outcome != 'success'
+        run: |
+          echo "As três tentativas de envio por FTP falharam."
+          exit 1
 
   verificar:
     name: Verificar o site no ar

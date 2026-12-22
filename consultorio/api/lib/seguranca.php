@@ -13,6 +13,7 @@ final class PsiSessao {
   public static ?array $usuario = null;
   public static ?array $conta = null;
   public static string $csrf = '';
+  public static string $tokenHash = '';   // identifica a sessão atual (hash do cookie)
 }
 
 /* ------------------------------------------------------------------ ajustes globais */
@@ -85,27 +86,40 @@ function psi_registrar_tentativa(string $tipo, string $chave): void {
 }
 
 /* ------------------------------------------------------------------ sessão do psicólogo */
+/** "Chrome em Windows", "Safari em iPhone"... a partir do navegador informado (só para a pessoa reconhecer os próprios dispositivos). */
+function psi_agente_rotulo(string $ua): string {
+  $nav = 'Navegador'; foreach ([['Edg/', 'Edge'], ['OPR/', 'Opera'], ['Firefox/', 'Firefox'], ['Chrome/', 'Chrome'], ['CriOS/', 'Chrome'], ['Safari/', 'Safari']] as [$k, $n]) if (stripos($ua, $k) !== false) { $nav = $n; break; }
+  $so = 'dispositivo desconhecido'; foreach ([['iPhone', 'iPhone'], ['iPad', 'iPad'], ['Android', 'Android'], ['Windows', 'Windows'], ['Macintosh', 'Mac'], ['Mac OS', 'Mac'], ['CrOS', 'Chromebook'], ['Linux', 'Linux']] as [$k, $n]) if (stripos($ua, $k) !== false) { $so = $n; break; }
+  return $nav . ' em ' . $so;
+}
+/** IP sem os últimos números (189.12.34.x): dá a ideia do lugar sem guardar o endereço completo. */
+function psi_ip_mascarado(string $ip): string {
+  if (filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4)) { $p = explode('.', $ip); return $p[0] . '.' . $p[1] . '.' . $p[2] . '.x'; }
+  if (filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV6)) { $p = explode(':', $ip); return implode(':', array_slice($p, 0, 3)) . '::x'; }
+  return '';
+}
 function psi_sessao_criar(int $usuarioId, int $contaId): void {
   $token = bin2hex(random_bytes(32)); $csrf = bin2hex(random_bytes(16)); $agora = psi_agora();
-  psi_db()->prepare('INSERT INTO psi_sessoes (token_hash, usuario_id, conta_id, csrf, criado_em, expira_em, ultimo_uso) VALUES (?,?,?,?,?,?,?)')
-    ->execute([hash('sha256', $token), $usuarioId, $contaId, $csrf, $agora, gmdate('Y-m-d H:i:s', time() + 14 * 86400), $agora]);
+  psi_db()->prepare('INSERT INTO psi_sessoes (token_hash, usuario_id, conta_id, csrf, criado_em, expira_em, ultimo_uso, agente, ip) VALUES (?,?,?,?,?,?,?,?,?)')
+    ->execute([hash('sha256', $token), $usuarioId, $contaId, $csrf, $agora, gmdate('Y-m-d H:i:s', time() + 14 * 86400), $agora,
+      mb_substr(psi_agente_rotulo((string)($_SERVER['HTTP_USER_AGENT'] ?? '')), 0, 120), psi_ip_mascarado((string)($_SERVER['REMOTE_ADDR'] ?? ''))]);
   psi_cookie('psi_sess', $token, 14 * 86400);
-  PsiSessao::$csrf = $csrf;
+  PsiSessao::$csrf = $csrf; PsiSessao::$tokenHash = hash('sha256', $token);
 }
 function psi_sessao_carregar(): bool {
   $token = $_COOKIE['psi_sess'] ?? '';
   if (!is_string($token) || !preg_match('/^[a-f0-9]{64}$/', $token)) return false;
   $db = psi_db(); $agora = psi_agora();
-  $s = $db->prepare('SELECT s.*, u.nome AS u_nome, u.email AS u_email, u.papel AS u_papel, u.ativo AS u_ativo, u.email_verificado_em AS u_verif FROM psi_sessoes s JOIN psi_usuarios u ON u.id = s.usuario_id WHERE s.token_hash = ? AND s.expira_em > ?');
+  $s = $db->prepare('SELECT s.*, u.nome AS u_nome, u.email AS u_email, u.papel AS u_papel, u.ativo AS u_ativo, u.email_verificado_em AS u_verif, u.totp_ativo_em AS u_totp FROM psi_sessoes s JOIN psi_usuarios u ON u.id = s.usuario_id WHERE s.token_hash = ? AND s.expira_em > ?');
   $s->execute([hash('sha256', $token), $agora]);
   $r = $s->fetch();
   if (!$r || !$r['u_ativo']) return false;
   $c = $db->prepare('SELECT * FROM psi_contas WHERE id = ?'); $c->execute([$r['conta_id']]);
   $conta = $c->fetch();
   if (!$conta) return false;
-  PsiSessao::$usuario = ['id' => (int)$r['usuario_id'], 'nome' => $r['u_nome'], 'email' => $r['u_email'], 'papel' => $r['u_papel'], 'verificado' => $r['u_verif'] !== null];
+  PsiSessao::$usuario = ['id' => (int)$r['usuario_id'], 'nome' => $r['u_nome'], 'email' => $r['u_email'], 'papel' => $r['u_papel'], 'verificado' => $r['u_verif'] !== null, 'totp' => $r['u_totp'] !== null];
   PsiSessao::$conta = $conta;
-  PsiSessao::$csrf = (string)$r['csrf'];
+  PsiSessao::$csrf = (string)$r['csrf']; PsiSessao::$tokenHash = hash('sha256', $token);
   if (strtotime($r['ultimo_uso'] . ' UTC') < time() - 3600) { // sessão deslizante: renova uma vez por hora
     $db->prepare('UPDATE psi_sessoes SET ultimo_uso = ?, expira_em = ? WHERE token_hash = ?')->execute([$agora, gmdate('Y-m-d H:i:s', time() + 14 * 86400), hash('sha256', $token)]);
     psi_cookie('psi_sess', $token, 14 * 86400);

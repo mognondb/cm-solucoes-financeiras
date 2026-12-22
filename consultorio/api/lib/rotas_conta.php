@@ -65,7 +65,14 @@ function psi_registrar_rotas_conta(PsiRoteador $r): void {
     $saida = ['exportado_em' => gmdate('c'), 'aviso' => 'Dados do Áxis. Valores em centavos. Datas e horas da agenda no horário local do consultório.',
       'consultorio' => ['nome' => $conta['nome'], 'documento' => $conta['documento'] ?? null, 'crp' => $conta['crp'] ?? null, 'telefone' => $conta['telefone'] ?? null, 'cidade' => $conta['cidade'] ?? null, 'uf' => $conta['uf'] ?? null, 'endereco' => $conta['endereco'] ?? null, 'configuracoes' => psi_config()],
       'usuario' => ['nome' => PsiSessao::$usuario['nome'], 'email' => PsiSessao::$usuario['email']]];
-    foreach ($tabelas as $nome => $tab) { $s = $db->prepare("SELECT * FROM $tab WHERE conta_id = ?"); $s->execute([$c]); $linhas = $s->fetchAll(); foreach ($linhas as &$l) unset($l['conta_id']); unset($l); $saida[$nome] = $linhas; }
+    foreach ($tabelas as $nome => $tab) {
+      $s = $db->prepare("SELECT * FROM $tab WHERE conta_id = ?"); $s->execute([$c]); $linhas = $s->fetchAll();
+      foreach ($linhas as &$l) {
+        if ($tab === 'psi_pacientes') { $l = psi_paciente_abrir_cpfs($l); unset($l['cpf_idx'], $l['resp_cpf_idx']); }   // o arquivo da pessoa traz os CPFs abertos (sem os índices internos)
+        elseif ($tab === 'psi_recibos') $l['pagador_cpf'] = psi_cpf_abrir($l['pagador_cpf'], $c, 'pagador_cpf');
+        unset($l['conta_id']);
+      } unset($l); $saida[$nome] = $linhas;
+    }
     $eq = $db->prepare('SELECT nome, email, papel, ativo, ultimo_acesso, criado_em FROM psi_usuarios WHERE conta_id = ? ORDER BY id'); $eq->execute([$c]); $saida['equipe'] = $eq->fetchAll();
     $saida['anotacoes_das_sessoes'] = psi_notas_para_exportar();
     $oc = psi_notas_ocultas(); if ($oc > 0) $saida['anotacoes_de_outros_profissionais_nao_incluidas'] = $oc;   // só o autor lê (sigilo entre a equipe)

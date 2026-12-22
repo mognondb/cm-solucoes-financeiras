@@ -18,6 +18,7 @@ function psi_telefone($v, string $campo = 'telefone'): ?string {
 
 function psi_paciente_json(array $p): array {
   $n = fn($v) => $v === null ? null : (int)$v;
+  $p = psi_paciente_abrir_cpfs($p);   // CPF e CPF do responsável ficam cifrados no banco
   return [
     'id' => (int)$p['id'], 'profissionalId' => $n($p['profissional_id']), 'nome' => $p['nome'], 'apelido' => $p['apelido'], 'cpf' => $p['cpf'], 'nascimento' => $p['nascimento'],
     'telefone' => $p['telefone'], 'email' => $p['email'], 'respNome' => $p['resp_nome'], 'respCpf' => $p['resp_cpf'], 'respTelefone' => $p['resp_telefone'],
@@ -43,6 +44,7 @@ function psi_ler_paciente(array $d): array {
     if ($convPrazo === null) $convPrazo = 30;
   } else { $convNome = null; $convPrazo = null; }
   if ($modal !== 'mensal') { $dia = null; $valorMensal = 0; }
+  $cpf = psi_cpf($d['cpf'] ?? null); $respCpf = psi_cpf($d['respCpf'] ?? null);   // dígitos validados; vão cifrados para o banco
   $nasc = psi_data($d['nascimento'] ?? null, false, 'data de nascimento');
   if ($nasc !== null && $nasc > psi_hoje()) psi_erro('A data de nascimento não pode ser no futuro.', 422);
   $forma = psi_txt($d['formaPagamento'] ?? null, 30);
@@ -54,8 +56,8 @@ function psi_ler_paciente(array $d): array {
   }
   return [
     'profissional_id' => $profId, 'nome' => psi_txt($d['nome'] ?? null, 120, true, 'nome do paciente'), 'apelido' => psi_txt($d['apelido'] ?? null, 60),
-    'cpf' => psi_cpf($d['cpf'] ?? null), 'nascimento' => $nasc, 'telefone' => psi_telefone($d['telefone'] ?? null), 'email' => psi_email($d['email'] ?? null, false),
-    'resp_nome' => psi_txt($d['respNome'] ?? null, 120), 'resp_cpf' => psi_cpf($d['respCpf'] ?? null), 'resp_telefone' => psi_telefone($d['respTelefone'] ?? null, 'telefone do responsável'),
+    'cpf' => psi_cpf_proteger($cpf, psi_conta_id(), 'cpf'), 'cpf_idx' => psi_cpf_indice($cpf, psi_conta_id()), 'nascimento' => $nasc, 'telefone' => psi_telefone($d['telefone'] ?? null), 'email' => psi_email($d['email'] ?? null, false),
+    'resp_nome' => psi_txt($d['respNome'] ?? null, 120), 'resp_cpf' => psi_cpf_proteger($respCpf, psi_conta_id(), 'resp_cpf'), 'resp_cpf_idx' => psi_cpf_indice($respCpf, psi_conta_id()), 'resp_telefone' => psi_telefone($d['respTelefone'] ?? null, 'telefone do responsável'),
     'tipo' => psi_opcao($d['tipo'] ?? null, PSI_TIPOS_PACIENTE, 'individual'), 'servico_id' => psi_da_conta('psi_servicos', $d['servicoId'] ?? null, 'Tipo de atendimento'),
     'modalidade_cobranca' => $modal, 'valor_sessao' => psi_cent($d['valorSessao'] ?? 0, 'valor da sessão', false, true) ?? 0, 'valor_mensal' => $valorMensal,
     'dia_vencimento' => $dia, 'prazo_dias' => psi_int($d['prazoDias'] ?? 0, 0, 365, 'prazo de pagamento') ?? 0, 'forma_pagamento' => $forma,
@@ -92,7 +94,9 @@ function psi_registrar_rotas_pacientes(PsiRoteador $r): void {
     if ($busca !== '') {
       $like = '%' . str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], mb_substr($busca, 0, 60)) . '%'; $dig = preg_replace('/\D+/', '', $busca);
       $cond = '(p.nome LIKE ? OR p.apelido LIKE ? OR p.resp_nome LIKE ?'; array_push($par, $like, $like, $like);
-      if (strlen($dig) >= 4) { $cond .= ' OR p.telefone LIKE ? OR p.cpf LIKE ?'; $ld = '%' . $dig . '%'; array_push($par, $ld, $ld); }
+      if (strlen($dig) >= 4) { $cond .= ' OR p.telefone LIKE ?'; array_push($par, '%' . $dig . '%'); }
+      // o CPF é cifrado: só dá para achar o CPF completo (11 dígitos), pelo índice cego
+      if (strlen($dig) === 11) { $ix = psi_cpf_indices_busca($dig, psi_conta_id()); if ($ix) { $cond .= ' OR p.cpf_idx IN (' . psi_marcadores($ix) . ') OR p.resp_cpf_idx IN (' . psi_marcadores($ix) . ')'; array_push($par, ...$ix, ...$ix); } }
       $onde[] = $cond . ')';
     }
     $agora = psi_agora_local();

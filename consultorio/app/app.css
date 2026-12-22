@@ -300,3 +300,8 @@ button.tit-btn { display: block; max-width: 100%; background: none; border: 0; p
 .conf-dia { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; } .conf-titulo { display: flex; flex-direction: column; align-items: center; text-align: center; flex: 1; min-width: 160px; }
 .conf-resumo { margin: 12px 0; }
 @media (max-width: 640px) { .conf-dia > .btn { flex: 1 1 auto; } }
+
+/* Segurança da conta */
+.qr-caixa { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; margin: 12px 0; } .qr { width: 188px; height: 188px; background: #fff; padding: 6px; border: 1px solid var(--borda-in); border-radius: 10px; flex: none; } .qr svg { width: 100%; height: 100%; display: block; }
+.chave-2fa { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 1.05rem; letter-spacing: .08em; margin: 0 0 6px; word-break: break-all; font-weight: 600; }
+.codigos-2fa { list-style: none; margin: 12px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; } .codigos-2fa li { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 1.05rem; font-weight: 600; letter-spacing: .06em; padding: 8px 12px; background: var(--salvia); border-radius: 8px; text-align: center; }

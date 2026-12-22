@@ -11,12 +11,12 @@ const PSI_CONVITE_VALIDADE = 7 * 86400;
 function psi_usuario_item(array $u, int $meuId): array {
   return [
     'id' => (int)$u['id'], 'nome' => $u['nome'], 'email' => $u['email'], 'papel' => psi_papel_normalizar((string)$u['papel']), 'papelRotulo' => psi_papel_rotulo((string)$u['papel']),
-    'ativo' => (bool)$u['ativo'], 'pendente' => $u['termos_aceitos_em'] === null && $u['papel'] !== 'dono', 'conviteEm' => $u['convite_em'], 'ultimoAcesso' => $u['ultimo_acesso'],
+    'doisFatores' => $u['totp_ativo_em'] !== null, 'ativo' => (bool)$u['ativo'], 'pendente' => $u['termos_aceitos_em'] === null && $u['papel'] !== 'dono', 'conviteEm' => $u['convite_em'], 'ultimoAcesso' => $u['ultimo_acesso'],
     'eu' => (int)$u['id'] === $meuId, 'dono' => $u['papel'] === 'dono',
   ];
 }
 function psi_usuarios_da_conta(): array {
-  $s = psi_db()->prepare("SELECT id, nome, email, papel, ativo, termos_aceitos_em, convite_em, ultimo_acesso FROM psi_usuarios WHERE conta_id = ? ORDER BY (papel = 'dono') DESC, ativo DESC, nome");
+  $s = psi_db()->prepare("SELECT id, nome, email, papel, ativo, termos_aceitos_em, convite_em, ultimo_acesso, totp_ativo_em FROM psi_usuarios WHERE conta_id = ? ORDER BY (papel = 'dono') DESC, ativo DESC, nome");
   $s->execute([psi_conta_id()]);
   return array_map(fn($u) => psi_usuario_item($u, (int)PsiSessao::$usuario['id']), $s->fetchAll());
 }
@@ -70,6 +70,9 @@ const PSI_EVENTOS = [
   'convidar|usuario' => ['convidou', 'usuario', true], 'reenviar_convite|usuario' => ['reenviou o convite de', 'usuario', false], 'convite_aceito|usuario' => ['aceitou o convite e criou o acesso', '', true],
   'alterar|usuario' => ['alterou o acesso de', 'usuario', true], 'desativar|usuario' => ['desativou o acesso de', 'usuario', true], 'reativar|usuario' => ['reativou o acesso de', 'usuario', true],
   'link_senha|usuario' => ['enviou um link de nova senha para', 'usuario', true], 'senha_alterada|usuario' => ['trocou a própria senha', '', true],
+  '2fa_ativado|usuario' => ['ativou a verificação em duas etapas', '', true], '2fa_desativado|usuario' => ['desativou a verificação em duas etapas', '', true], '2fa_codigos_novos|usuario' => ['gerou novos códigos de recuperação', '', true],
+  '2fa_codigo_recuperacao_usado|usuario' => ['entrou com um código de recuperação (2FA)', '', true], '2fa_resetado|usuario' => ['zerou a verificação em duas etapas de', 'usuario', true],
+  '2fa_exigido|conta' => ['passou a exigir a verificação em duas etapas', '', true], '2fa_nao_exigido|conta' => ['deixou de exigir a verificação em duas etapas', '', true], 'encerrar_sessoes|usuario' => ['saiu dos outros dispositivos', '', false],
   'vincular_login|profissional' => ['ligou um profissional a um login', '', true],
   'criar|chamado' => ['abriu um chamado para a CM', '', false], 'responder|chamado' => ['respondeu um chamado', '', false],
 ];
@@ -90,7 +93,8 @@ function psi_registrar_rotas_usuarios(PsiRoteador $r): void {
   /** Equipe, uso do limite e papéis que a pessoa logada pode atribuir. */
   $r->add('GET', 'usuarios', function () {
     $perfis = []; foreach (PSI_PAPEIS as $k => $pp) $perfis[] = ['chave' => $k, 'rotulo' => $pp['rotulo'], 'descricao' => $pp['descricao']];
-    return ['itens' => psi_usuarios_da_conta(), 'acessos' => psi_acessos_info(), 'papeis' => psi_papeis_atribuiveis(), 'perfis' => $perfis];
+    return ['itens' => psi_usuarios_da_conta(), 'acessos' => psi_acessos_info(), 'papeis' => psi_papeis_atribuiveis(), 'perfis' => $perfis,
+      'seguranca' => ['exigir2fa' => !empty(PsiSessao::$conta['exigir_2fa']), 'eu2fa' => psi_2fa_estado()['ativo'], 'souDono' => psi_sou_dono()]];
   });
 
   /** Histórico de atividades da conta (trilha de auditoria): quem fez o quê e quando. Só dono e administrador. Nunca mostra o conteúdo de anotações. */
@@ -178,6 +182,16 @@ function psi_registrar_rotas_usuarios(PsiRoteador $r): void {
     $cv = psi_enviar_convite($alvo, (string)PsiSessao::$usuario['nome']);
     psi_auditar('reenviar_convite', 'usuario', (int)$alvo['id']);
     return ['ok' => true, 'emailEnviado' => $cv['enviado'], 'conviteLink' => $cv['link']];
+  });
+
+  /** Zera a verificação em duas etapas de alguém da equipe (perdeu o celular e os códigos). Encerra as sessões da pessoa. */
+  $r->add('POST', 'usuarios/{id}/2fa/resetar', function ($p) {
+    $alvo = psi_usuario_da_conta((int)$p['id']); psi_pode_gerenciar($alvo);
+    if ($alvo['totp_ativo_em'] === null) psi_erro('Esta pessoa não usa a verificação em duas etapas.', 409);
+    psi_2fa_limpar((int)$alvo['id']);
+    psi_db()->prepare('DELETE FROM psi_sessoes WHERE usuario_id = ?')->execute([$alvo['id']]);
+    psi_auditar('2fa_resetado', 'usuario', (int)$alvo['id']);
+    return ['ok' => true, 'item' => psi_usuario_item(psi_usuario_da_conta((int)$alvo['id']), (int)PsiSessao::$usuario['id'])];
   });
 
   /** Manda para a pessoa um link para criar uma nova senha (esqueceu a senha). */

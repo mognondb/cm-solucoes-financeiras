@@ -125,7 +125,7 @@ function psi_caps_da_rota(string $metodo, string $caminho, array $params): ?arra
       return $leitura ? null : ['config'];
     case 'conta': {
       $s1 = $seg[1] ?? '';
-      if ($s1 === 'exportar' || $s1 === 'excluir') return ['conta'];
+      if ($s1 === 'exportar' || $s1 === 'excluir' || $s1 === 'seguranca') return ['conta'];
       if ($s1 === 'config') return ['config'];
       return $leitura ? null : ['config'];
     }
