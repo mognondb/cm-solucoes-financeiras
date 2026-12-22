@@ -92,6 +92,7 @@
 .dg-armadilha { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 .dg-consent { display: flex; gap: 12px; align-items: flex-start; margin: 20px 0 6px; font-size: .88rem; color: var(--color-text-light, #6b6b63); cursor: pointer; }
 .dg-consent input { margin-top: 4px; accent-color: var(--color-olive, #5f6f52); }
+.dg-consent[hidden] { display: none; }
 .dg-erro { margin: 14px 0 0; padding: 12px 14px; border-radius: 10px; background: var(--dg-critico-bg); color: var(--dg-critico); font-size: .9rem; }
 .dg-erro[hidden] { display: none; }
 .dg-erro-alt { margin: 12px 0 0; text-align: right; }

@@ -39,7 +39,7 @@
     if (estado.sim) return;
     try {
       if (estado.vista === 'intro' || estado.vista === 'relatorio') return;
-      localStorage.setItem(CHAVE, JSON.stringify({ r: estado.r, vista: estado.vista, q: estado.q, sid: estado.sid, empresa: estado.empresa || '', aceite: !!estado.aceiteEmpresa, ts: Date.now() }));
+      localStorage.setItem(CHAVE, JSON.stringify({ r: estado.r, vista: estado.vista, q: estado.q, sid: estado.sid, empresa: estado.empresa || '', aceite: !!estado.aceiteEmpresa, pe: !!estado.passouEmpresa, ts: Date.now() }));
     } catch (e) { /* sem armazenamento: segue sem retomada */ }
   }
   function lerSalvo() {
@@ -123,7 +123,7 @@
     ir(alvo[0], alvo[1], false);
   }
 
-  function comecar(modo) { var m = modoValido(modo); if (window.cmTrack) window.cmTrack('diagnostico_iniciado', { caminho: m }); estado = { sid: novoSid(), empresa: '', aceiteEmpresa: false, r: { modo: m }, vista: 'empresa', q: null, sim: false, resultado: null, enviado: false, falhaEnvio: false, imp: null, pularRespondidas: false }; limparSalvo(); ir('empresa'); }
+  function comecar(modo) { var m = modoValido(modo); if (window.cmTrack) window.cmTrack('diagnostico_iniciado', { caminho: m }); estado = { sid: novoSid(), empresa: '', aceiteEmpresa: false, passouEmpresa: false, r: { modo: m }, vista: 'empresa', q: null, sim: false, resultado: null, enviado: false, falhaEnvio: false, imp: null, pularRespondidas: false }; limparSalvo(); ir('empresa'); }
   function iniciarSimulacao(modo) {
     estado = { r: JSON.parse(JSON.stringify(modo === 'preciso' ? D.EXEMPLO_PRECISO : D.EXEMPLO)), vista: 'perfil', q: null, sim: true, resultado: null, enviado: false, falhaEnvio: false };
     ir('perfil');
@@ -136,13 +136,13 @@
   }
   function retomar() {
     var s = lerSalvo(); if (!s) return comecar();
-    estado = { sid: s.sid || novoSid(), empresa: s.empresa || '', aceiteEmpresa: !!s.aceite, r: s.r, vista: s.vista, q: s.q, sim: false, resultado: null, enviado: false, falhaEnvio: false };
+    estado = { sid: s.sid || novoSid(), empresa: s.empresa || '', aceiteEmpresa: !!s.aceite, passouEmpresa: !!(s.pe || s.empresa), r: s.r, vista: s.vista, q: s.q, sim: false, resultado: null, enviado: false, falhaEnvio: false };
     var q = estado.vista === 'q' ? D.pergunta(estado.q) : null;
     if (estado.vista === 'q' && (!q || seq().indexOf(q) === -1)) {
       var primeira = seq().filter(function (x) { return !D.respondida(x, estado.r); })[0];
       estado.q = primeira ? primeira.id : 'segmento';
     }
-    if (!estado.empresa) { estado.apos = { vista: estado.vista, q: estado.q }; return ir('empresa'); }   // rascunho de antes da tela da empresa: pede o nome e volta ao ponto em que parou
+    if (!estado.passouEmpresa) { estado.apos = estado.vista === 'empresa' ? null : { vista: estado.vista, q: estado.q }; return ir('empresa'); }   // rascunho de antes da tela da empresa: mostra a tela e volta ao ponto em que parou
     ir(estado.vista, estado.q);
   }
   function mostrarRelatorio() {
@@ -269,15 +269,15 @@
       + '<div class="dg-acoes"><button type="button" class="btn btn-ghost" data-acao="voltar">Voltar</button><button type="button" class="btn btn-primary" data-acao="continuar-perfil">Continuar</button></div></section>';
   }
 
-  /* tela inicial do percurso: nome da empresa (obrigatório) e aceite para a CM guardar o nome e o andamento mesmo sem concluir */
+  /* tela inicial do percurso: nome da empresa (opcional). O aceite para a CM guardar o nome só aparece, e só é exigido, quando há um nome */
   function telaEmpresa() {
     return topo(1)
       + '<section class="dg-contato"><p class="dg-eyebrow">Antes de começar</p><h2 id="dg-foco" tabindex="-1">Conte qual é o seu negócio</h2>'
-      + '<p class="dg-ajuda">O nome da empresa personaliza o seu relatório.</p>'
+      + '<p class="dg-ajuda">O nome da empresa é opcional e personaliza o seu relatório.</p>'
       + '<form id="dg-form-empresa" novalidate>'
-      + '<div class="dg-campo"><label for="dg-empresa-nome">Nome da empresa *</label><input id="dg-empresa-nome" name="empresa" type="text" autocomplete="organization" required maxlength="120" placeholder="Ex.: Studio Maria Pilates" value="' + esc(estado.empresa) + '">'
+      + '<div class="dg-campo"><label for="dg-empresa-nome">Nome da empresa (opcional)</label><input id="dg-empresa-nome" name="empresa" type="text" autocomplete="organization" maxlength="120" placeholder="Ex.: Studio Maria Pilates" value="' + esc(estado.empresa) + '">'
       + '<p class="dg-ajuda" style="margin:6px 0 0;font-size:.9rem">Se você é autônomo(a), escreva o seu nome ou a sua atividade.</p></div>'
-      + '<label class="dg-consent"><input type="checkbox" name="aceite"' + (estado.aceiteEmpresa ? ' checked' : '') + ' required><span>Concordo que a CM Soluções Financeiras guarde o nome da empresa e o andamento do meu diagnóstico, mesmo que eu não chegue ao fim. <a href="/privacidade/" target="_blank" rel="noopener">Política de privacidade</a>.</span></label>'
+      + '<label class="dg-consent" id="dg-consent-empresa"' + (estado.empresa ? '' : ' hidden') + '><input type="checkbox" name="aceite"' + (estado.aceiteEmpresa ? ' checked' : '') + '><span>Concordo que a CM Soluções Financeiras guarde o nome da empresa e o andamento do meu diagnóstico, mesmo que eu não chegue ao fim. <a href="/privacidade/" target="_blank" rel="noopener">Política de privacidade</a>.</span></label>'
       + '<p class="dg-erro" id="dg-erro" role="alert" hidden></p>'
       + '<div class="dg-acoes"><button type="button" class="btn btn-ghost" data-acao="voltar">Voltar</button>'
       + '<button type="submit" class="btn btn-primary">Continuar</button></div>'
@@ -287,10 +287,10 @@
     var nome = String(new FormData(form).get('empresa') || '').replace(/\s+/g, ' ').trim();
     var erro = document.getElementById('dg-erro'); erro.hidden = true;
     function falha(m, campo) { erro.textContent = m; erro.hidden = false; var el = form.querySelector('[name="' + campo + '"]'); if (el) el.focus(); }
-    if (nome.length < 2) return falha('Informe o nome da sua empresa.', 'empresa');
-    if (!form.querySelector('[name="aceite"]').checked) return falha('Para continuar, é preciso concordar com o registro do nome da empresa e do andamento.', 'aceite');
-    estado.empresa = nome.slice(0, 120); estado.aceiteEmpresa = true;
-    estado.contato = estado.contato || {}; if (!estado.contato.empresa) estado.contato.empresa = estado.empresa;   // já vem preenchido no formulário final
+    if (nome && nome.length < 2) return falha('Escreva o nome da empresa com pelo menos 2 letras ou deixe o campo em branco.', 'empresa');
+    if (nome && !form.querySelector('[name="aceite"]').checked) return falha('Para guardarmos o nome da empresa, marque a concordância abaixo. Se preferir, deixe o campo em branco.', 'aceite');
+    estado.empresa = nome.slice(0, 120); estado.aceiteEmpresa = !!nome; estado.passouEmpresa = true;   // sem nome, segue igual: o registro de andamento é anônimo
+    if (nome) { estado.contato = estado.contato || {}; if (!estado.contato.empresa) estado.contato.empresa = estado.empresa; }   // já vem preenchido no formulário final
     var destino = estado.apos || { vista: 'q', q: 'segmento' }; estado.apos = null;
     ir(destino.vista, destino.q);
   }
@@ -691,6 +691,7 @@
   raiz.addEventListener('input', function (e) {
     var t = e.target;
     if (t.id === 'dg-valor') { var q = qAtual(); if (q) atualizarBotaoValor(q); }
+    else if (t.id === 'dg-empresa-nome') { var cx = document.getElementById('dg-consent-empresa'); if (cx) cx.hidden = !t.value.trim(); }   // o aceite só aparece quando há um nome
     else if (t.id === 'dg-saldo' && estado.imp) { var n = II().numero(t.value); estado.imp.saldo = t.value.trim() && n !== null && n >= 0 ? n : null; atualizarPreviaImp(); }
     else if (t.name === 'dgq' && t.tagName === 'TEXTAREA') responder(t);
   });

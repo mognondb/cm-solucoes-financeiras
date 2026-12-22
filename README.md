@@ -315,9 +315,9 @@ são e onde pararam**, a cada tela do percurso o navegador avisa `POST /api/diag
 via `sendBeacon`; falha silenciosa, nunca atrapalha o percurso): código aleatório da visita (guardado junto com o rascunho local, então "Continuar de onde
 parei" segue a mesma visita), caminho, segmento, tela (`q:<id da pergunta>`, `perfil`, `importar`, `importado`, `contato` ou `relatorio`), etapa, quantas
 perguntas foram respondidas, total do percurso e aparelho (celular/computador). **Nunca** vão e-mail, telefone, valores nem o conteúdo das respostas; o
-exemplo (simulação) não registra nada. **Nome da empresa:** o percurso começa pela tela "Conte qual é o seu negócio" (`telaEmpresa` em `assets/js/diagnostico.js`), com o nome da
-empresa **obrigatório** e um aceite **obrigatório** ("a CM guarde o nome da empresa e o andamento do meu diagnóstico, mesmo que eu não chegue ao fim", com link para a política de privacidade),
-O nome só vai ao funil **com o aceite** (`empresa` + `aceite: 1`; sem aceite o servidor descarta, e um aviso sem nome nunca
+exemplo (simulação) não registra nada. **Nome da empresa (opcional):** o percurso começa pela tela "Conte qual é o seu negócio" (`telaEmpresa` em `assets/js/diagnostico.js`), com o campo do nome da
+empresa **opcional**. O aceite ("a CM guarde o nome da empresa e o andamento do meu diagnóstico, mesmo que eu não chegue ao fim", com link para a política de privacidade) só aparece, e só é exigido, quando a pessoa digita um nome; sem nome, o percurso segue normalmente e o andamento continua sendo registrado de forma anônima.
+O rascunho guarda `pe` (a pessoa já passou por essa tela), para quem pulou o nome não ser levado de volta a ela ao retomar. O nome só vai ao funil **com o aceite** (`empresa` + `aceite: 1`; sem aceite o servidor descarta, e um aviso sem nome nunca
 apaga um nome já guardado), fica em `diagnostico_progresso.empresa` e aparece no painel em "Últimas pessoas que pararam". Também pré-preenche o campo "Empresa" do formulário final.
 Rascunhos salvos antes dessa tela (sem nome) pedem o nome ao serem retomados e voltam à pergunta em que a pessoa parou; voltar ao início e recomeçar cria uma nova visita. A tabela `diagnostico_progresso` é criada sozinha (`garantirTabelaProgressoDiagnostico` em `api/index.php`); o IP vira um
 hash que **muda todo dia** e só limita abuso (30 visitas novas por IP por hora, 600 no site, 400 avisos por visita; o excesso é descartado em silêncio);
