@@ -122,7 +122,7 @@ table.t{border-collapse:collapse;width:100%;font-size:12.5px}
 .t th.asc:after{content:" ▲";font-size:9px}.t th.desc:after{content:" ▼";font-size:9px}
 .t td{padding:5px 8px;border-bottom:1px solid var(--line2);vertical-align:top;white-space:nowrap}
 .t td.wrap{white-space:normal;min-width:180px;max-width:340px}.t .n{text-align:right;font-variant-numeric:tabular-nums}
-.t tbody tr[data-rec]:hover,.t.click tbody tr:hover{background:var(--accentbg);cursor:pointer}
+.t tbody tr[data-rec]:hover,.t tbody tr[data-drill]:hover,.t.click tbody tr:hover{background:var(--accentbg);cursor:pointer}
 .t tfoot td{font-weight:700;border-top:2px solid var(--line)}.t .none{text-align:center;color:var(--ink3);padding:16px}
 .t tr.rowbad td{background:var(--badbg)}
 .t tr.sel td{background:var(--accentbg)}
@@ -2019,6 +2019,10 @@ function catCompareBlock(titulo, cur, prev, cls, opt) {
   opt = opt || {};
   if (!cur.length) return `<p class="small muted-t">Nenhuma ${titulo.toLowerCase()} realizada no mês.</p>`;
   const cmp = compareCat(cur, prev);
+  /* clicar na barra ou na linha da categoria abre a lista dos lançamentos dela no mês escolhido */
+  const mesTxt = U.monthLabel(S.ui.fechMes || fechMonthDefault());
+  const drillDe = x => x.l && x.l.length ? drillId(titulo + ' · ' + x.k + ' · ' + mesTxt, x.l, COLS.base()) : null;
+  cmp.forEach(r => { r._drill = drillDe(r); });
   const cols = [
     { l: 'Categoria', k: 'k' },
     { l: 'Lanç.', n: true, f: r => r.n },
@@ -2026,7 +2030,9 @@ function catCompareBlock(titulo, cur, prev, cls, opt) {
     { l: 'Mês anterior', n: true, f: r => U.money(r.prev) },
     { l: 'Variação', n: true, f: r => U.money(r.cur - r.prev, { sign: 1 }) },
   ].concat(opt.extraCols || []);
-  return hbar2(cur.slice(0, 12).map(x => ({ label: x.k, value: x.v, extra: x.n + ' lanç.', cls })), { valueWidth: 132 }) + collapsibleTable(cols, cmp, { limit: opt.limit || 5 });
+  return hbar2(cur.slice(0, 12).map(x => ({ label: x.k, value: x.v, extra: x.n + ' lanç.', cls, drill: drillDe(x) })), { valueWidth: 190 })
+    + '<p class="small hint">Clique em uma barra ou em uma linha da tabela para ver os lançamentos.</p>'
+    + collapsibleTable(cols, cmp, { limit: opt.limit || 5 });
 }
 function abertoBlock(titulo, aberto) {
   return `<div class="card"><h3>${titulo} em aberto (projeção)</h3>${aberto.length ? hbar2(aberto.slice(0, 12).map(x => ({ label: x.k, value: x.v, extra: x.n + ' lanç.', cls: 'wftot' })), { valueWidth: 132 }) + collapsibleTable([{ l: 'Categoria', k: 'k' }, { l: 'Lanç.', n: true, f: x => x.n }, { l: 'Em aberto', n: true, f: x => U.money(x.v) }], aberto, { limit: 5 }) : '<p class="small muted-t">Nada em aberto.</p>'}</div>`;
