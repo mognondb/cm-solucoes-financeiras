@@ -123,6 +123,10 @@ table.t{border-collapse:collapse;width:100%;font-size:12.5px}
 .t td{padding:5px 8px;border-bottom:1px solid var(--line2);vertical-align:top;white-space:nowrap}
 .t td.wrap{white-space:normal;min-width:180px;max-width:340px}.t .n{text-align:right;font-variant-numeric:tabular-nums}
 .t tbody tr[data-rec]:hover,.t tbody tr[data-drill]:hover,.t.click tbody tr:hover{background:var(--accentbg);cursor:pointer}
+/* tabela "fit": sem barra de rolagem horizontal. O nome da categoria quebra em linhas; os números ficam inteiros e, em tela estreita, a letra e o respiro diminuem */
+.t.fit{width:100%}.t.fit th,.t.fit td{white-space:normal}.t.fit th.n,.t.fit td.n{white-space:nowrap}
+@media (max-width:620px){.t.fit th,.t.fit td{padding:5px 4px;font-size:12px}}
+@media (max-width:440px){.t.fit th,.t.fit td{padding:5px 2px;font-size:10.5px;letter-spacing:-.01em}.t.fit th.n,.t.fit td.n{white-space:normal}}
 .t tfoot td{font-weight:700;border-top:2px solid var(--line)}.t .none{text-align:center;color:var(--ink3);padding:16px}
 .t tr.rowbad td{background:var(--badbg)}
 .t tr.sel td{background:var(--accentbg)}
@@ -1942,13 +1946,14 @@ function hbar2(items, opt) {
   const W = opt.w || 640, lw = opt.labelWidth || 190, rowH = opt.rowH || 26, H = items.length * rowH + 8, vw = opt.valueWidth || 132;
   const fmt = opt.fmt || U.money;
   const max = Math.max(...items.map(i => Math.abs(i.value))) || 1;
-  let s = `<div class="chart"><svg viewBox="0 0 ${W} ${H}" role="img">`;
+  /* data-*: guardam o nome inteiro e a geometria para o fitHBars() refazer o layout com o texto medido na tela */
+  let s = `<div class="chart"><svg viewBox="0 0 ${W} ${H}" role="img" class="hbar" data-max="${max}">`;
   items.forEach((it, i) => {
     const y = i * rowH + 4, bw = Math.max(2, (W - lw - vw) * Math.abs(it.value) / max), h = rowH - 10, r = Math.min(4, h / 2, bw / 2);
     const x0 = lw, y0 = y + 5;
     const lbl = it.label.length > 32 ? it.label.slice(0, 31) + '…' : it.label;
-    s += `<text class="lbl" x="${lw - 8}" y="${y + rowH / 2 + 4}" text-anchor="end">${U.esc(lbl)}</text>`;
-    s += `<path d="M${x0},${y0}H${x0 + bw - r}Q${x0 + bw},${y0} ${x0 + bw},${y0 + r}V${y0 + h - r}Q${x0 + bw},${y0 + h} ${x0 + bw - r},${y0 + h}H${x0}z" class="${it.cls || 'wfneg'}"/>`;
+    s += `<text class="lbl" x="${lw - 8}" y="${y + rowH / 2 + 4}" text-anchor="end" data-full="${U.esc(it.label)}">${U.esc(lbl)}</text>`;
+    s += `<path d="M${x0},${y0}H${x0 + bw - r}Q${x0 + bw},${y0} ${x0 + bw},${y0 + r}V${y0 + h - r}Q${x0 + bw},${y0 + h} ${x0 + bw - r},${y0 + h}H${x0}z" class="${it.cls || 'wfneg'}" data-v="${Math.abs(it.value)}" data-y0="${y0}" data-h="${h}"/>`;
     s += `<text class="val" x="${lw + bw + 6}" y="${y + rowH / 2 + 4}">${fmt(it.value)}${it.extra ? ` <tspan class="lbl">${U.esc(it.extra)}</tspan>` : ''}</text>`;
     s += `<rect x="0" y="${y}" width="${W}" height="${rowH}" fill="transparent" ${it.drill ? `data-drill="${it.drill}" style="cursor:pointer"` : ''} data-tip="<b>${U.esc(it.label)}</b><br>${fmt(it.value)}${it.tip ? '<br>' + U.esc(it.tip) : ''}${it.drill ? '<br>clique para detalhar' : ''}"/>`;
   });
@@ -1963,6 +1968,40 @@ function fitCharts() {
     const vb = svg.viewBox.baseVal, w = svg.getBoundingClientRect().width;
     if (!vb || !vb.width || !w) return;
     svg.style.setProperty('--fs', Math.min(CHART_FS / (w / vb.width), CHART_FS * 1.4).toFixed(2) + 'px');
+    if (svg.classList.contains('hbar')) fitHBars(svg, vb.width);
+  });
+}
+/* gráfico de barras horizontais: mede o texto real (nomes e valores) e reparte a largura entre
+   nomes, barras e valores, para nada ficar cortado em cards estreitos. Só mexe em atributos e no
+   texto dos nomes (nodeValue), que o MutationObserver de childList não vê: não entra em laço. */
+function fitHBars(svg, W) {
+  const labs = [...svg.querySelectorAll('text.lbl[data-full]')];
+  const vals = [...svg.querySelectorAll('text.val')];
+  const bars = [...svg.querySelectorAll('path[data-v]')];
+  if (!labs.length || bars.length !== labs.length) return;
+  const setTxt = (t, s) => { const n = t.firstChild; if (n && n.nodeValue !== s) n.nodeValue = s; };
+  labs.forEach(t => setTxt(t, t.dataset.full));
+  const lens = labs.map(t => t.getComputedTextLength());
+  const vlen = Math.max(0, ...vals.map(t => t.getComputedTextLength()));
+  if (!vlen && !Math.max(...lens)) return;            // oculto (ex.: <details> fechado): refaz quando abrir
+  const max = +svg.dataset.max || 1, minBar = Math.max(60, W * 0.16);
+  const vw = vlen + 10;
+  const lw = Math.max(70, Math.min(Math.max(...lens) + 12, W - vw - minBar));
+  const avail = lw - 12;
+  labs.forEach((t, i) => {
+    const full = t.dataset.full;
+    if (lens[i] > avail) {                           // não cabe: corta com reticências (o nome inteiro segue na dica)
+      let lo = 1, hi = full.length;
+      while (lo < hi) { const mid = (lo + hi + 1) >> 1; setTxt(t, full.slice(0, mid).trimEnd() + '…'); if (t.getComputedTextLength() <= avail) lo = mid; else hi = mid - 1; }
+      setTxt(t, full.slice(0, lo).trimEnd() + '…');
+    }
+    t.setAttribute('x', lw - 8);
+  });
+  bars.forEach((p, i) => {
+    const v = +p.dataset.v, y0 = +p.dataset.y0, h = +p.dataset.h, x0 = lw;
+    const bw = Math.max(2, (W - lw - vw) * v / max), r = Math.min(4, h / 2, bw / 2);
+    p.setAttribute('d', `M${x0},${y0}H${x0 + bw - r}Q${x0 + bw},${y0} ${x0 + bw},${y0 + r}V${y0 + h - r}Q${x0 + bw},${y0 + h} ${x0 + bw - r},${y0 + h}H${x0}z`);
+    if (vals[i]) vals[i].setAttribute('x', x0 + bw + 6);
   });
 }
 function bindChartFit() {
@@ -2032,7 +2071,7 @@ function catCompareBlock(titulo, cur, prev, cls, opt) {
   ].concat(opt.extraCols || []);
   return hbar2(cur.slice(0, 12).map(x => ({ label: x.k, value: x.v, extra: x.n + ' lanç.', cls, drill: drillDe(x) })), { valueWidth: 190 })
     + '<p class="small hint">Clique em uma barra ou em uma linha da tabela para ver os lançamentos.</p>'
-    + collapsibleTable(cols, cmp, { limit: opt.limit || 5 });
+    + collapsibleTable(cols, cmp, { limit: opt.limit || 5, cls: 'fit' });
 }
 function abertoBlock(titulo, aberto) {
   return `<div class="card"><h3>${titulo} em aberto (projeção)</h3>${aberto.length ? hbar2(aberto.slice(0, 12).map(x => ({ label: x.k, value: x.v, extra: x.n + ' lanç.', cls: 'wftot' })), { valueWidth: 132 }) + collapsibleTable([{ l: 'Categoria', k: 'k' }, { l: 'Lanç.', n: true, f: x => x.n }, { l: 'Em aberto', n: true, f: x => U.money(x.v) }], aberto, { limit: 5 }) : '<p class="small muted-t">Nada em aberto.</p>'}</div>`;
@@ -3355,7 +3394,7 @@ function tabPessoal(st, pv, series, trendN, ym, prevYm) {
 function tabComparativo(st, pv, ym, prevYm) {
   const recRows = compareCat(st.porCatReceita, pv.porCatReceita);
   const despRows = compareCat(st.porCat, pv.porCat);
-  const cmpTable = rows => stable([{ l: 'Categoria', k: 'k' }, { l: U.monthLabel(ym), n: true, f: r => U.money(r.cur) }, { l: U.monthLabel(prevYm), n: true, f: r => U.money(r.prev) }, { l: 'Variação', n: true, f: r => U.money(r.cur - r.prev, { sign: 1 }) }], rows.slice(0, 15));
+  const cmpTable = rows => stable([{ l: 'Categoria', k: 'k' }, { l: U.monthLabel(ym), n: true, f: r => U.money(r.cur) }, { l: U.monthLabel(prevYm), n: true, f: r => U.money(r.prev) }, { l: 'Variação', n: true, f: r => U.money(r.cur - r.prev, { sign: 1 }) }], rows.slice(0, 15), { cls: 'fit' });
   let h = `<div class="grid2">
     <div class="card"><h3>Receitas: ${U.monthLabel(ym)} × ${U.monthLabel(prevYm)}</h3>${hbar2([{ label: U.monthLabel(ym), value: st.rec, cls: 'wfpos' }, { label: U.monthLabel(prevYm), value: pv.rec, cls: 'wftot' }])}</div>
     <div class="card"><h3>Despesas: ${U.monthLabel(ym)} × ${U.monthLabel(prevYm)}</h3>${hbar2([{ label: U.monthLabel(ym), value: st.desp, cls: 'wfneg' }, { label: U.monthLabel(prevYm), value: pv.desp, cls: 'wftot' }])}</div>
