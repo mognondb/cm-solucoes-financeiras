@@ -105,6 +105,7 @@ function psi_caps_da_rota(string $metodo, string $caminho, array $params): ?arra
       return ['anotacoes'];
     case 'pacientes':
       if ($sub === 'anotacoes') return ['anotacoes'];
+      if ($sub === 'anonimizar') return ['acessos'];   // eliminação de dados pessoais: só dono e administrador
       if ($sub === 'cobrancas') return ['receber'];
       return $leitura ? ['pacientes', 'ler_pacientes'] : ['pacientes'];
     case 'confirmacoes':

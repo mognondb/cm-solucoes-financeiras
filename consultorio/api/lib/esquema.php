@@ -281,6 +281,10 @@ function psi_migracoes(): array {
       },
       function (PDO $db): void { psi_cifrar_cpfs_existentes($db); },
     ],
+    /* v16 (anonimização, LGPD art. 18): paciente anonimizado perde os dados pessoais e as anotações; a agenda e o financeiro ficam (valores e datas), sem o nome. */
+    16 => [
+      fn(PDO $db) => psi_add_coluna($db, 'psi_pacientes', 'anonimizado_em', 'DATETIME NULL'),
+    ],
   ];
 }
 

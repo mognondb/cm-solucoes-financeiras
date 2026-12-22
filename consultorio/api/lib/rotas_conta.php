@@ -115,11 +115,12 @@ function psi_registrar_rotas_conta(PsiRoteador $r): void {
     return ['id' => (int)psi_db()->lastInsertId()];
   });
   $r->add('PUT', 'profissionais/{id}', function ($p) {
+    $pid = psi_da_conta('psi_profissionais', $p['id'], 'Profissional', true);   // id de outra conta: 422, em vez de "ok" sem ter feito nada
     $d = psi_corpo(); $cor = psi_txt($d['cor'] ?? null, 7); if ($cor !== null && !preg_match('/^#[0-9a-fA-F]{6}$/', $cor)) psi_erro('Cor inválida.', 422);
     [$mexeVinculo, $usuarioId] = psi_ler_vinculo_login($d);
     $s = psi_db()->prepare('UPDATE psi_profissionais SET nome = ?, crp = ?, cor = COALESCE(?, cor), ativo = ?' . ($mexeVinculo ? ', usuario_id = ?' : '') . ' WHERE id = ? AND conta_id = ?');
-    $s->execute(array_merge([psi_txt($d['nome'] ?? null, 120, true, 'nome'), psi_txt($d['crp'] ?? null, 30), $cor, psi_bool($d['ativo'] ?? true)], $mexeVinculo ? [$usuarioId] : [], [(int)$p['id'], psi_conta_id()]));
-    if ($mexeVinculo) psi_auditar('vincular_login', 'profissional', (int)$p['id'], ['usuarioId' => $usuarioId]);
+    $s->execute(array_merge([psi_txt($d['nome'] ?? null, 120, true, 'nome'), psi_txt($d['crp'] ?? null, 30), $cor, psi_bool($d['ativo'] ?? true)], $mexeVinculo ? [$usuarioId] : [], [$pid, psi_conta_id()]));
+    if ($mexeVinculo) psi_auditar('vincular_login', 'profissional', $pid, ['usuarioId' => $usuarioId]);
     return ['ok' => true];
   });
 
@@ -138,6 +139,7 @@ function psi_registrar_rotas_conta(PsiRoteador $r): void {
     return ['id' => (int)psi_db()->lastInsertId()];
   });
   $r->add('PUT', 'categorias/{id}', function ($p) {
+    psi_da_conta('psi_categorias', $p['id'], 'Categoria', true);
     $d = psi_corpo();
     try {
       $s = psi_db()->prepare('UPDATE psi_categorias SET nome = ?, grupo = IF(tipo = \'receita\', \'receita\', ?), dedutivel = ?, descricao = ?, ativo = ? WHERE id = ? AND conta_id = ?');
@@ -159,6 +161,7 @@ function psi_registrar_rotas_conta(PsiRoteador $r): void {
     return ['id' => (int)psi_db()->lastInsertId()];
   });
   $r->add('PUT', 'servicos/{id}', function ($p) {
+    psi_da_conta('psi_servicos', $p['id'], 'Tipo de atendimento', true);
     $d = psi_corpo(); $valor = psi_cent($d['valor'] ?? 0, 'valor', false, true) ?? 0;
     psi_db()->prepare('UPDATE psi_servicos SET nome = ?, duracao_min = ?, valor = ?, valor_social = ?, categoria_id = ?, ativo = ? WHERE id = ? AND conta_id = ?')->execute([
       psi_txt($d['nome'] ?? null, 80, true, 'nome'), psi_int($d['duracaoMin'] ?? 50, 10, 480, 'duração'), $valor, psi_ler_valor_social($d, $valor), psi_categoria_id($d['categoriaId'] ?? null, 'receita'), psi_bool($d['ativo'] ?? true), (int)$p['id'], psi_conta_id(),
@@ -176,10 +179,19 @@ function psi_categoria_id($v, string $tipo): ?int {
   return $id;
 }
 /** Confere que o registro é da conta (nunca confie em um id vindo do navegador). */
+/** Edição simultânea: quem edita manda a "versao" (atualizado_em) que viu; se outra pessoa salvou antes, a gravação é recusada (409) em vez de apagar a alteração dela.
+ *  Sem "versao" no pedido (importações, rotinas internas) não há conferência. */
+function psi_exigir_versao(string $tabela, int $id, array $corpo, string $mensagem): void {
+  if (!array_key_exists('versao', $corpo) || $corpo['versao'] === null || $corpo['versao'] === '') return;
+  if (!in_array($tabela, ['psi_pacientes', 'psi_agendamentos'], true)) throw new LogicException('tabela inválida');
+  $s = psi_db()->prepare("SELECT atualizado_em FROM $tabela WHERE id = ? AND conta_id = ?"); $s->execute([$id, psi_conta_id()]);
+  $atual = $s->fetchColumn();
+  if ($atual !== false && (string)$atual !== (string)$corpo['versao']) psi_erro($mensagem, 409, ['conflito' => true]);
+}
 function psi_da_conta(string $tabela, $id, string $rotulo, bool $obrig = false): ?int {
   $n = psi_int($id, 1, null, $rotulo, $obrig);
   if ($n === null) return null;
-  if (!in_array($tabela, ['psi_pacientes', 'psi_profissionais', 'psi_servicos', 'psi_contas_fin', 'psi_lancamentos', 'psi_agendamentos', 'psi_series', 'psi_fornecedores', 'psi_pacotes'], true)) throw new LogicException('tabela inválida');
+  if (!in_array($tabela, ['psi_pacientes', 'psi_profissionais', 'psi_servicos', 'psi_contas_fin', 'psi_lancamentos', 'psi_agendamentos', 'psi_series', 'psi_fornecedores', 'psi_pacotes', 'psi_categorias'], true)) throw new LogicException('tabela inválida');
   $s = psi_db()->prepare("SELECT 1 FROM $tabela WHERE id = ? AND conta_id = ?"); $s->execute([$n, psi_conta_id()]);
   if (!$s->fetchColumn()) psi_erro("$rotulo não encontrado.", 422);
   return $n;

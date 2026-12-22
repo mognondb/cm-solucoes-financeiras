@@ -24,7 +24,7 @@ function psi_agendamento_json(array $a): array {
   return [
     'id' => (int)$a['id'], 'tipo' => $a['tipo'], 'titulo' => $a['titulo'], 'pacienteId' => $n($a['paciente_id']), 'profissionalId' => $n($a['profissional_id']), 'servicoId' => $n($a['servico_id']),
     'inicio' => $a['inicio'], 'fim' => $a['fim'], 'status' => $a['status'], 'modalidade' => $a['modalidade'], 'valor' => (int)$a['valor'], 'cobrar' => (bool)$a['cobrar'], 'social' => (bool)($a['social'] ?? 0), 'valorCheio' => (int)($a['valor_cheio'] ?? 0),
-    'avisadoEm' => empty($a['confirmacao_enviada_em']) ? null : str_replace(' ', 'T', (string)$a['confirmacao_enviada_em']) . 'Z',
+    'versao' => $a['atualizado_em'] ?? null, 'avisadoEm' => empty($a['confirmacao_enviada_em']) ? null : str_replace(' ', 'T', (string)$a['confirmacao_enviada_em']) . 'Z',
     'serieId' => $n($a['serie_id']), 'frequencia' => $a['s_freq'] ?? null, 'pacoteId' => $n($a['pacote_id'] ?? null), 'pacoteNome' => $a['k_nome'] ?? null, 'obs' => $a['obs'],
     'pac' => $a['paciente_id'] === null ? null : ['id' => (int)$a['paciente_id'], 'nome' => $a['p_nome'], 'apelido' => $a['p_apelido'], 'telefone' => $a['p_tel'], 'respNome' => $a['p_resp_nome'], 'respTelefone' => $a['p_resp_tel'], 'tipo' => $a['p_tipo'], 'modalidade' => $a['p_modal']],
   ];
@@ -220,6 +220,7 @@ function psi_registrar_rotas_agenda(PsiRoteador $r): void {
   $r->add('PUT', 'agenda/{id}', function ($p) {
     $id = psi_da_conta('psi_agendamentos', $p['id'], 'Sessão', true); $d = psi_corpo(); $db = psi_db(); $c = psi_conta_id();
     $a = psi_carregar_agendamento($id);
+    psi_exigir_versao('psi_agendamentos', $id, $d, 'Esta sessão foi alterada por outra pessoa enquanto você editava. Recarregue a agenda para ver a mudança e refaça a sua alteração.');
     $escopo = psi_opcao($d['escopo'] ?? null, PSI_ESCOPOS, 'este'); if ($a['serie_id'] === null) $escopo = 'este';
     $ignorar = ($d['ignorarConflitos'] ?? false) === true;
     $inicio = array_key_exists('inicio', $d) ? psi_datahora($d['inicio'], true, 'data e hora') : $a['inicio']; psi_checar_data_agenda($inicio);

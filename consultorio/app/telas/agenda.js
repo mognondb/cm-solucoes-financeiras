@@ -325,6 +325,7 @@ async function formSessao({ data, hora, pacienteId, editar, pacoteId }) {
         const tirar = !!(a.pacoteId && d.tirarPacote); const ligar = !!(!a.pacoteId && d.usarPacote);
         if (tirar) corpo.pacoteId = null; else if (ligar) corpo.pacoteId = Number(d.pacoteId);
         corpo.escopo = (tirar || ligar) ? 'este' : (d.escopo || 'este');   // ligar ou tirar do pacote vale por sessão
+        if (a.versao) corpo.versao = a.versao;   // se outra pessoa mexeu na sessão antes, o servidor avisa em vez de sobrescrever
         await api.put('agenda/' + a.id, corpo); aviso(ligar ? 'Sessão ligada ao pacote.' : tirar ? 'Sessão tirada do pacote: volta a ser cobrada.' : 'Sessão atualizada.');
       }
       else {
@@ -335,7 +336,9 @@ async function formSessao({ data, hora, pacienteId, editar, pacoteId }) {
       }
       m.fechar(); est.data = d.data; await carregar();
     } catch (er) {
-      if (er.status === 409 && er.dados && er.dados.conflitos) {
+      if (er.status === 409 && er.dados && er.dados.conflito) {
+        if (await confirmar(er.message, { titulo: 'Sessão alterada por outra pessoa', ok: 'Recarregar a agenda' })) { m.fechar(); await carregar(); }
+      } else if (er.status === 409 && er.dados && er.dados.conflitos) {
         const lista = er.dados.conflitos.slice(0, 3).map((c) => `${dataBR(c.inicio.slice(0, 10))} ${hhmm(c.inicio)}: ${c.quem}`).join('; ');
         if (await confirmar(`Já existe algo nesse horário (${lista}${er.dados.conflitos.length > 3 ? '…' : ''}). Marcar mesmo assim?`, { titulo: 'Horário ocupado', ok: 'Marcar mesmo assim' })) return salvar(true);
       } else erro(er.message);

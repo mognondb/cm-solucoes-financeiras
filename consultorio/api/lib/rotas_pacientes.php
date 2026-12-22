@@ -16,6 +16,11 @@ function psi_telefone($v, string $campo = 'telefone'): ?string {
   return $d;
 }
 
+function psi_exigir_nao_anonimizado(int $id): void {
+  $s = psi_db()->prepare('SELECT anonimizado_em FROM psi_pacientes WHERE id = ? AND conta_id = ?'); $s->execute([$id, psi_conta_id()]);
+  if ($s->fetchColumn()) psi_erro('Este cadastro foi anonimizado e não pode mais ser alterado.', 422);
+}
+
 function psi_paciente_json(array $p): array {
   $n = fn($v) => $v === null ? null : (int)$v;
   $p = psi_paciente_abrir_cpfs($p);   // CPF e CPF do responsável ficam cifrados no banco
@@ -23,7 +28,7 @@ function psi_paciente_json(array $p): array {
     'id' => (int)$p['id'], 'profissionalId' => $n($p['profissional_id']), 'nome' => $p['nome'], 'apelido' => $p['apelido'], 'cpf' => $p['cpf'], 'nascimento' => $p['nascimento'],
     'telefone' => $p['telefone'], 'email' => $p['email'], 'respNome' => $p['resp_nome'], 'respCpf' => $p['resp_cpf'], 'respTelefone' => $p['resp_telefone'],
     'tipo' => $p['tipo'], 'servicoId' => $n($p['servico_id']), 'modalidade' => $p['modalidade_cobranca'], 'valorSessao' => (int)$p['valor_sessao'], 'valorMensal' => (int)$p['valor_mensal'],
-    'diaVencimento' => $n($p['dia_vencimento']), 'prazoDias' => (int)$p['prazo_dias'], 'formaPagamento' => $p['forma_pagamento'], 'convenioNome' => $p['convenio_nome'],
+    'versao' => $p['atualizado_em'] ?? null, 'anonimizado' => !empty($p['anonimizado_em']), 'diaVencimento' => $n($p['dia_vencimento']), 'prazoDias' => (int)$p['prazo_dias'], 'formaPagamento' => $p['forma_pagamento'], 'convenioNome' => $p['convenio_nome'],
     'convenioPrazoDias' => $n($p['convenio_prazo_dias']), 'status' => $p['status'], 'obs' => $p['obs'], 'desde' => $p['desde'], 'social' => (bool)($p['social'] ?? 0),
   ];
 }
@@ -114,7 +119,7 @@ function psi_registrar_rotas_pacientes(PsiRoteador $r): void {
     }
     if (!empty($_GET['inadimplentes'])) $itens = array_values(array_filter($itens, fn($i) => $i['vencido'] > 0));
     $cont = $db->prepare('SELECT status, COUNT(*) FROM psi_pacientes WHERE conta_id = ? GROUP BY status'); $cont->execute([$c]);
-    return ['itens' => $itens, 'contagem' => $cont->fetchAll(PDO::FETCH_KEY_PAIR)];
+    return ['itens' => $itens, 'contagem' => $cont->fetchAll(PDO::FETCH_KEY_PAIR), 'limitado' => count($linhas) >= 1000];   // 1000 por vez: acima disso a tela avisa para usar a busca
   });
 
   $r->add('GET', 'pacientes/{id}', function ($p) {
@@ -157,7 +162,8 @@ function psi_registrar_rotas_pacientes(PsiRoteador $r): void {
   });
 
   $r->add('PUT', 'pacientes/{id}', function ($p) {
-    $id = psi_da_conta('psi_pacientes', $p['id'], 'Paciente', true); $v = psi_ler_paciente(psi_corpo());
+    $id = psi_da_conta('psi_pacientes', $p['id'], 'Paciente', true); psi_exigir_nao_anonimizado($id); $corpo = psi_corpo(); $v = psi_ler_paciente($corpo);
+    psi_exigir_versao('psi_pacientes', $id, $corpo, 'Este cadastro foi alterado por outra pessoa enquanto você editava. Para não perder o trabalho dela, recarregue a ficha e refaça a sua alteração.');
     $v['atualizado_em'] = psi_agora();
     $set = implode(', ', array_map(fn($k) => "$k = ?", array_keys($v)));
     psi_db()->prepare("UPDATE psi_pacientes SET $set WHERE id = ? AND conta_id = ?")->execute(array_merge(array_values($v), [$id, psi_conta_id()]));
@@ -166,8 +172,34 @@ function psi_registrar_rotas_pacientes(PsiRoteador $r): void {
   });
 
   /* Mudança rápida de situação (pausar, dar alta, arquivar, reativar) sem reenviar o cadastro inteiro. */
+  /** Anonimização (LGPD, direito de eliminação): apaga os dados pessoais e as anotações do paciente e mantém o que a lei manda guardar (agenda e financeiro, sem o nome).
+   *  Os recibos já emitidos NÃO mudam: são documento fiscal. Só dono e administrador; pede a palavra ANONIMIZAR; não tem volta. */
+  $r->add('POST', 'pacientes/{id}/anonimizar', function ($p) {
+    $id = psi_da_conta('psi_pacientes', $p['id'], 'Paciente', true); $d = psi_corpo(); $db = psi_db(); $c = psi_conta_id();
+    if (trim((string)($d['confirmacao'] ?? '')) !== 'ANONIMIZAR') psi_erro('Digite ANONIMIZAR para confirmar.', 422);
+    psi_exigir_nao_anonimizado($id);
+    $s = $db->prepare('SELECT nome, apelido, resp_nome FROM psi_pacientes WHERE id = ? AND conta_id = ?'); $s->execute([$id, $c]); $ant = $s->fetch();
+    $novo = 'Paciente anonimizado #' . $id; $agora = psi_agora();
+    $db->beginTransaction();
+    try {
+      $db->prepare('UPDATE psi_pacientes SET nome = ?, apelido = NULL, cpf = NULL, cpf_idx = NULL, nascimento = NULL, telefone = NULL, email = NULL, resp_nome = NULL, resp_cpf = NULL, resp_cpf_idx = NULL, resp_telefone = NULL,
+          convenio_nome = NULL, obs = NULL, status = \'arquivado\', anonimizado_em = ?, atualizado_em = ? WHERE id = ? AND conta_id = ?')->execute([$novo, $agora, $agora, $id, $c]);
+      $db->prepare('DELETE FROM psi_notas WHERE paciente_id = ? AND conta_id = ?')->execute([$id, $c]);
+      $db->prepare('UPDATE psi_cobrancas SET obs = NULL WHERE paciente_id = ? AND conta_id = ?')->execute([$id, $c]);
+      $db->prepare('UPDATE psi_agendamentos SET obs = NULL, atualizado_em = ? WHERE paciente_id = ? AND conta_id = ?')->execute([$agora, $id, $c]);
+      // o nome pode ter sido digitado à mão em descrições e observações das cobranças desta pessoa
+      foreach (array_filter([(string)$ant['nome'], (string)$ant['apelido'], (string)$ant['resp_nome']], fn($n) => mb_strlen(trim($n)) >= 3) as $nomeAntigo) {
+        $db->prepare('UPDATE psi_lancamentos SET descricao = REPLACE(descricao, ?, ?), contraparte = REPLACE(contraparte, ?, ?), obs = REPLACE(obs, ?, ?) WHERE paciente_id = ? AND conta_id = ?')
+          ->execute([$nomeAntigo, $novo, $nomeAntigo, $novo, $nomeAntigo, $novo, $id, $c]);
+      }
+      $db->commit();
+    } catch (Throwable $e) { if ($db->inTransaction()) $db->rollBack(); throw $e; }
+    psi_auditar('anonimizar', 'paciente', $id);
+    return ['ok' => true];
+  });
+
   $r->add('POST', 'pacientes/{id}/status', function ($p) {
-    $id = psi_da_conta('psi_pacientes', $p['id'], 'Paciente', true); $d = psi_corpo();
+    $id = psi_da_conta('psi_pacientes', $p['id'], 'Paciente', true); psi_exigir_nao_anonimizado($id); $d = psi_corpo();
     $st = psi_opcao($d['status'] ?? null, PSI_STATUS_PACIENTE, ''); if ($st === '') psi_erro('Situação inválida.', 422);
     psi_db()->prepare('UPDATE psi_pacientes SET status = ?, atualizado_em = ? WHERE id = ? AND conta_id = ?')->execute([$st, psi_agora(), $id, psi_conta_id()]);
     psi_auditar('situacao', 'paciente', $id, ['status' => $st]);

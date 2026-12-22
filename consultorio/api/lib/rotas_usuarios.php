@@ -73,6 +73,7 @@ const PSI_EVENTOS = [
   '2fa_ativado|usuario' => ['ativou a verificação em duas etapas', '', true], '2fa_desativado|usuario' => ['desativou a verificação em duas etapas', '', true], '2fa_codigos_novos|usuario' => ['gerou novos códigos de recuperação', '', true],
   '2fa_codigo_recuperacao_usado|usuario' => ['entrou com um código de recuperação (2FA)', '', true], '2fa_resetado|usuario' => ['zerou a verificação em duas etapas de', 'usuario', true],
   '2fa_exigido|conta' => ['passou a exigir a verificação em duas etapas', '', true], '2fa_nao_exigido|conta' => ['deixou de exigir a verificação em duas etapas', '', true], 'encerrar_sessoes|usuario' => ['saiu dos outros dispositivos', '', false],
+  'anonimizar|paciente' => ['anonimizou o paciente', 'paciente', true],
   'vincular_login|profissional' => ['ligou um profissional a um login', '', true],
   'criar|chamado' => ['abriu um chamado para a CM', '', false], 'responder|chamado' => ['respondeu um chamado', '', false],
 ];

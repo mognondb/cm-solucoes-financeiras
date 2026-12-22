@@ -79,7 +79,7 @@ async function lista(el) {
         : html`<div class="cartao">${vazio(filtro.busca ? 'Ninguém encontrado' : filtro.atraso ? 'Nenhum pagamento em atraso' : 'Nenhum paciente nesta situação', filtro.busca ? 'Confira a grafia ou tente só parte do nome.' : filtro.atraso ? 'Tudo em dia por aqui.' : 'Use os filtros acima para ver os outros.')}</div>`);
       return;
     }
-    montar(alvo, html`<div class="cartao" style="padding:6px 14px"><ul class="lista">${itens.map((p) => html`<li class="linha linha-link" data-id="${p.id}">
+    montar(alvo, html`${ultimo.limitado ? html`<p class="aviso-clinico" role="status" style="margin:0 0 10px">Mostrando os primeiros 1.000 pacientes (em ordem alfabética). Use a busca para encontrar os outros.</p>` : ''}<div class="cartao" style="padding:6px 14px"><ul class="lista">${itens.map((p) => html`<li class="linha linha-link" data-id="${p.id}">
       ${avatar(p)}<div class="corpo"><span class="tit"><a href="#/pacientes/${p.id}">${rotuloNome(p)}</a></span><span class="sub">${p.proxima ? `Próxima: ${quando(p.proxima)}` : p.status === 'ativo' ? 'Sem sessão marcada' : STATUS[p.status]} · ${resumoCobranca(p)}</span></div>
       <span class="dir">${p.vencido > 0 ? selo(`Em atraso ${brl(p.vencido)}`, 'ruim') : p.aberto > 0 ? selo(`A receber ${brl(p.aberto)}`, 'aten') : ''}${p.social ? selo('Preço social', 'info') : ''}${p.status !== 'ativo' && p.status !== 'arquivado' ? selo(STATUS[p.status], 'neutro') : ''}</span></li>`)}</ul></div>`);
   };
@@ -104,7 +104,7 @@ async function ficha(el, id) {
   try { r = await api.get('pacientes/' + id); } catch (e) {
     montar(el, html`<a class="voltar" href="#/pacientes">← Pacientes</a><div class="cartao vazio"><h2>Paciente não encontrado</h2><p>${e.message}</p></div>`); return;
   }
-  const p = r.paciente; const f = r.financeiro; const podeEditar = !somenteLeituraDe('pacientes'); const pacotes = await pacotesDoPaciente(id);
+  const p = r.paciente; const f = r.financeiro; const podeEditar = !somenteLeituraDe('pacientes') && !r.paciente.anonimizado; const pacotes = await pacotesDoPaciente(id);
   const veNotas = podeCap('anotacoes'); let notas = null; let ocultas = 0; if (veNotas) { try { const rn = await api.get(`pacientes/${id}/anotacoes`); notas = rn.itens; ocultas = rn.ocultas || 0; } catch { /* o cartão mostra o aviso */ } }
   const prof = profissionalPorId(p.profissionalId); const servico = servicoPorId(p.servicoId);
   const contato = p.respTelefone && (p.tipo === 'infantil' || p.respNome) ? p.respTelefone : p.telefone;
@@ -118,7 +118,9 @@ async function ficha(el, id) {
       <p class="suave" style="margin:2px 0 0">${(TIPOS.find(([k]) => k === p.tipo) || [])[1]} ${selo(STATUS[p.status], p.status === 'ativo' ? 'ok' : 'neutro')}${p.social ? html` ${selo('Preço social', 'info')}` : ''}${p.desde ? ` · desde ${dataBR(p.desde)}` : ''}${prof && (App.eu.profissionais || []).length > 1 ? ` · ${prof.nome}` : ''}</p></div></div>
       <div class="pac-acoes">${zap ? html`<a class="btn btn-sec btn-peq" href="${zap}" target="_blank" rel="noopener">WhatsApp</a>` : ''}
         ${podeEditar ? html`<button class="btn btn-sec btn-peq" data-editar>Editar cadastro</button>
-          <a class="btn btn-pri btn-peq" href="#/agenda?paciente=${p.id}">Agendar sessão</a><button class="btn btn-sec btn-peq" data-vender-pacote>Vender pacote</button>` : ''}</div></div>
+          <a class="btn btn-pri btn-peq" href="#/agenda?paciente=${p.id}">Agendar sessão</a><button class="btn btn-sec btn-peq" data-vender-pacote>Vender pacote</button>` : ''}
+        ${!p.anonimizado && podeCap('acessos') && !somenteLeituraDe('pacientes') ? html`<button class="btn btn-ghost btn-peq" data-anonimizar>Anonimizar (LGPD)</button>` : ''}</div>
+      ${p.anonimizado ? html`<p class="aviso-clinico" style="margin:12px 0 0"><strong>Cadastro anonimizado.</strong> Os dados pessoais e as anotações foram apagados. A agenda e o financeiro continuam, sem o nome, e os recibos já emitidos não mudam.</p>` : ''}</div>
     <div class="kpis" style="margin-top:16px">
       <div class="kpi ${f.vencido > 0 ? 'alerta' : ''}"><span>Em atraso</span><strong>${brl(f.vencido)}</strong></div>
       <div class="kpi"><span>A receber (total)</span><strong>${brl(f.aberto)}</strong></div>
@@ -164,6 +166,7 @@ async function ficha(el, id) {
   el.onkeydown = (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('li[data-nota]')) { e.preventDefault(); const n = (notas || []).find((x) => x.id === Number(e.target.dataset.nota)); if (n) abrirNotaDaLista(n, p, () => ficha(el, id)); } else if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('li[data-lanc]')) { e.preventDefault(); detalheLancamento(Number(e.target.dataset.lanc), () => ficha(el, id)); } else if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('li[data-pacote]')) { e.preventDefault(); abrirPacote(Number(e.target.dataset.pacote), () => ficha(el, id)); } };
   el.onclick = async (e) => {
     if (e.target.closest('[data-editar]')) return formulario(p, () => ficha(el, id));
+    if (e.target.closest('[data-anonimizar]')) return anonimizar(p);
     if (e.target.closest('[data-nova-nota]')) return abrirAnotacao({ pacienteId: id, titulo: `Nova anotação · ${p.apelido || p.nome}`, depois: () => ficha(el, id) });
     const nt = e.target.closest('[data-nota]'); if (nt) { const n = (notas || []).find((x) => x.id === Number(nt.dataset.nota)); return n && abrirNotaDaLista(n, p, () => ficha(el, id)); }
     const an = e.target.closest('[data-anotar]'); if (an) return abrirAnotacao({ sessaoId: Number(an.dataset.anotar), titulo: `Anotação · ${p.apelido || p.nome}`, sub: `${dataBR(an.dataset.quando.slice(0, 10))}, ${hhmm(an.dataset.quando)}`, depois: () => ficha(el, id) });
@@ -181,6 +184,23 @@ async function ficha(el, id) {
     if (e.target.closest('[data-nova-cobranca]')) return abrirLancamento({ tipo: 'receber', pacienteId: id }, () => ficha(el, id));
     const lc = e.target.closest('[data-lanc]'); if (lc) return detalheLancamento(Number(lc.dataset.lanc), () => ficha(el, id));
   };
+}
+
+/** Anonimização (LGPD): explica o que muda e só segue depois de digitar ANONIMIZAR. Sem volta. */
+function anonimizar(p) {
+  const m = abrirModal({ titulo: 'Anonimizar paciente', corpo: html`<div><p class="erro-form" role="alert" hidden></p>
+      <p style="margin-top:0">Use quando o paciente pedir a eliminação dos dados dele (LGPD). <strong>Não tem volta.</strong></p>
+      <p class="suave peq"><strong>O que é apagado:</strong> nome, apelido, CPF, nascimento, telefone, e-mail, dados do responsável, observações e <strong>todas as anotações das sessões</strong>.<br>
+      <strong>O que fica:</strong> a agenda e os valores financeiros (datas, valores, pagamentos), sem o nome, porque a lei exige guardar registros financeiros. Os <strong>recibos já emitidos não mudam</strong> (são documentos fiscais).</p>
+      ${campo({ id: 'confirmacao', rotulo: 'Digite ANONIMIZAR para confirmar', obrig: true, extra: 'autocomplete="off"' })}</div>`,
+    acoes: [{ id: 'cancelar', rotulo: 'Cancelar' }, { id: 'ok', rotulo: 'Anonimizar para sempre', classe: 'btn-perigo' }] });
+  const f = $('form', m.el);
+  m.el.addEventListener('click', async (e) => {
+    const b = e.target.closest('[data-acao]'); if (!b) return; if (b.dataset.acao === 'cancelar') return m.fechar();
+    const x = $('.erro-form', f); x.hidden = true; b.disabled = true;
+    try { await api.post(`pacientes/${p.id}/anonimizar`, { confirmacao: dadosForm(f).confirmacao }); m.fechar(); aviso('Paciente anonimizado.'); location.hash = '#/pacientes'; }
+    catch (er) { x.textContent = er.message; x.hidden = false; b.disabled = false; }
+  });
 }
 
 /** Abre uma anotação da lista da ficha: a de sessão pelo vínculo com a sessão, a avulsa pelo próprio registro. */
@@ -231,6 +251,7 @@ function formulario(p, depois) {
       formaPagamento: d.formaPagamento || null, profissionalId: d.profissionalId ? Number(d.profissionalId) : (p ? p.profissionalId : null), status: edit ? d.status : 'ativo', obs: d.obs,
     };
     if (confirmarDuplicado) corpo.confirmarDuplicado = true;
+    if (edit && p.versao) corpo.versao = p.versao;   // se outra pessoa salvar antes, o servidor avisa em vez de sobrescrever
     const btn = $('[data-acao="salvar"]', m.el); btn.disabled = true; $('.erro-form', form).hidden = true;
     try {
       let id = p && p.id;
@@ -238,7 +259,9 @@ function formulario(p, depois) {
       m.fechar(); aviso(edit ? 'Cadastro atualizado.' : 'Paciente cadastrado.');
       if (!edit) location.hash = '#/pacientes/' + id; else depois && depois();
     } catch (er) {
-      if (er.status === 409 && er.dados && er.dados.duplicado) {
+      if (er.status === 409 && er.dados && er.dados.conflito) {
+        if (await confirmar(er.message, { titulo: 'Cadastro alterado por outra pessoa', ok: 'Recarregar a ficha' })) { m.fechar(); depois && depois(); }
+      } else if (er.status === 409 && er.dados && er.dados.duplicado) {
         if (await confirmar(`${er.message}`, { titulo: 'Nome repetido', ok: 'Cadastrar mesmo assim' })) return salvar(true);
       } else erro(er.message);
     } finally { btn.disabled = false; }
