@@ -28,7 +28,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/style.css?v=30">
+<link rel="stylesheet" href="assets/css/style.css?v=31">
 <link rel="stylesheet" href="assets/css/conteudos.css?v=7">
 <script type="application/ld+json">
 {
@@ -198,7 +198,7 @@
 
 <main>
 
-  <!-- HERO: título que diz para quem é, um botão principal, três provas rápidas e atalhos por perfil (cada um leva para um caminho próprio) -->
+  <!-- HERO: título que diz para quem é, um botão principal, uma prova rápida e atalhos por perfil em uma linha (cada um leva para um caminho próprio) -->
   <section class="hero">
     <div class="container hero-inner">
       <p class="eyebrow">Transformamos números em decisões</p>
@@ -209,19 +209,11 @@
       <div class="hero-actions">
         <a href="diagnostico/" class="btn btn-primary" data-evt="cta_hero_diagnostico">Fazer o diagnóstico gratuito</a>
       </div>
-      <ul class="hero-provas">
-        <li><svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg>Diagnóstico gratuito em cerca de 6 minutos</li>
-        <li><svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg>Painel e relatório mensal fáceis de entender</li>
-        <li><svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg>Valores e o que está incluso à vista, na página</li>
-      </ul>
-      <div class="hero-perfis">
-        <p class="hero-perfis-tit">Ou escolha o seu caso</p>
-        <ul>
-          <li><a href="bpo-financeiro/" data-evt="hero_perfil_empresa"><small>Tenho uma empresa</small><strong>BPO financeiro <span aria-hidden="true">→</span></strong></a></li>
-          <li><a href="#servico-assistencia" data-evt="hero_perfil_autonomo"><small>Sou MEI ou autônomo</small><strong>Assistência financeira <span aria-hidden="true">→</span></strong></a></li>
-          <li><a href="clinicas/" data-evt="hero_perfil_clinica"><small>Tenho clínica ou consultório</small><strong>Raio-X financeiro grátis <span aria-hidden="true">→</span></strong></a></li>
-        </ul>
-      </div>
+      <p class="hero-prova">Gratuito e leva cerca de 6 minutos.</p>
+      <p class="hero-perfis-linha">Para quem:
+        <a href="bpo-financeiro/" data-evt="hero_perfil_empresa">empresas</a> ·
+        <a href="#servico-assistencia" data-evt="hero_perfil_autonomo">MEI e autônomos</a> ·
+        <a href="clinicas/" data-evt="hero_perfil_clinica">clínicas e consultórios</a></p>
     </div>
   </section>
 
@@ -233,20 +225,17 @@
           <p class="plat-selos"><span class="plat-selo">Plataforma digital</span><span class="plat-selo plat-selo-ouro">Gratuito</span></p>
           <h2>Descubra a saúde financeira do seu negócio</h2>
           <p class="plat-lead">
-            O <strong>CM Diagnóstico</strong> é uma análise que se adapta ao seu segmento e entrega três
-            leituras separadas: saúde financeira, maturidade de gestão e eficiência operacional.
+            O <strong>CM Diagnóstico</strong> analisa o seu negócio em três frentes: saúde financeira, gestão e operação.
           </p>
           <ul class="plat-lista">
-            <li>Perguntas que mudam conforme o segmento e as suas respostas, sem formulário genérico</li>
-            <li>Modo preciso: importe o extrato do banco (OFX, CSV ou Excel) e receba um painel em gráficos</li>
-            <li>Relatório com indicadores, pontos de atenção e por onde começar, em PDF para baixar e receber no seu e-mail</li>
-            <li>O extrato é lido no seu navegador: o arquivo não é enviado, só os totais da análise</li>
+            <li>Perguntas que se adaptam ao seu segmento, sem formulário genérico</li>
+            <li>Se quiser, importe o extrato do banco e receba um painel em gráficos. O arquivo é lido no seu navegador e não é enviado</li>
+            <li>Relatório em PDF com os pontos de atenção e por onde começar</li>
           </ul>
           <div class="plat-acoes">
             <a href="diagnostico/" class="btn btn-primary" data-evt="cta_diag_fazer">Fazer o meu diagnóstico</a>
             <a href="diagnostico/?exemplo=preciso" class="btn btn-outline" data-evt="cta_diag_exemplo">Ver um exemplo</a>
           </div>
-          <p class="plat-nota">Modo rápido (cerca de 6 min) ou preciso (cerca de 12 min).</p>
         </div>
         <figure class="plat-fig">
           <img src="assets/img/diagnostico-painel.png?v=3" width="912" height="887" loading="lazy"
@@ -262,47 +251,46 @@
   <section id="servicos" class="section">
     <div class="container">
       <p class="section-eyebrow">Como podemos ajudar</p>
-      <h2 class="section-title">Nossos serviços e valores</h2>
-      <p class="section-sub">Veja o que cada serviço inclui e quanto custa. O orçamento é montado conforme a demanda da sua empresa.</p>
+      <h2 class="section-title">Serviços e valores</h2>
+      <p class="section-sub">O orçamento é montado conforme a demanda da sua empresa.</p>
 
       <div class="cards-grid servicos-grid">
 
-        <div class="card card-servico card-servico-destaque" data-interesse="BPO Financeiro">
-          <div class="servico-info">
+        <div class="card card-servico" data-interesse="BPO Financeiro">
           <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9z"/><path d="M9 14l2 2 4-4"/></svg></div>
           <h3>BPO Financeiro</h3>
           <p class="card-preco">A partir de R$ 697/mês</p>
-          <p class="card-obs">Orçamento personalizado conforme a demanda de cada cliente (volume de lançamentos, contas, cartões e notas).</p>
-          <p class="card-exemplo"><a href="relatorio-exemplo/" data-evt="servico_bpo_exemplo">Veja um relatório de exemplo →</a></p>
-          <p class="card-exemplo"><a href="bpo-financeiro/" data-evt="servico_bpo_saiba_mais">Saiba mais sobre o BPO Financeiro →</a></p>
+          <p class="card-obs">A CM cuida do dia a dia financeiro da sua empresa: contas, conciliação, notas e fechamento mensal.</p>
+          <details class="card-detalhes">
+            <summary>O que está incluso</summary>
+            <ul class="card-lista">
+              <li>Contas a pagar e a receber (cadastro e provisão)</li>
+              <li>Agendamento dos pagamentos no banco, com aprovação do cliente</li>
+              <li>Conciliação bancária e de cartões</li>
+              <li>Emissão de notas fiscais e envio ao cliente</li>
+              <li>Organização de extratos e comprovantes, e envio à contabilidade</li>
+              <li>Calendário de pagamentos e projeção de caixa</li>
+              <li>Fechamento financeiro mensal por centro de custo, com relatório interativo</li>
+              <li>Reunião mensal de fechamento e suporte por WhatsApp</li>
+            </ul>
+          </details>
+          <p class="card-links"><a href="bpo-financeiro/" data-evt="servico_bpo_saiba_mais">Saiba mais</a><a href="relatorio-exemplo/" data-evt="servico_bpo_exemplo">Ver relatório de exemplo</a></p>
           <button class="btn btn-primary card-btn">Quero esse serviço</button>
-          </div>
-          <div class="servico-lista">
-          <p class="card-incluso">Incluso</p>
-          <ul class="card-lista">
-            <li>Contas a pagar e a receber (cadastro e provisão)</li>
-            <li>Agendamento dos pagamentos no banco, com aprovação do cliente</li>
-            <li>Conciliação bancária e de cartões</li>
-            <li>Emissão de notas fiscais e envio ao cliente</li>
-            <li>Organização de extratos e comprovantes, e envio à contabilidade</li>
-            <li>Calendário de pagamentos e projeção de caixa</li>
-            <li>Fechamento financeiro mensal por centro de custo, com relatório interativo</li>
-            <li>Reunião mensal de fechamento e suporte por WhatsApp</li>
-          </ul>
-          </div>
         </div>
 
         <div class="card card-servico" id="servico-assistencia" data-interesse="Assistência Financeira">
           <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5"/><path d="M5.6 5.6l3.9 3.9M14.5 14.5l3.9 3.9M18.4 5.6l-3.9 3.9M9.5 14.5l-3.9 3.9"/></svg></div>
           <h3>Assistência Financeira</h3>
           <p class="card-preco">A partir de R$ 297</p>
-          <p class="card-obs">Para pequenos empreendedores, empresários e prestadores de serviço que querem o financeiro implantado e organizado.</p>
-          <p class="card-incluso">Incluso</p>
-          <ul class="card-lista">
-            <li>Implantação financeira</li>
-            <li>Separação das contas pessoal e jurídica</li>
-            <li>Organização do financeiro</li>
-          </ul>
+          <p class="card-obs">Para pequenos empreendedores e prestadores de serviço que querem o financeiro implantado e organizado.</p>
+          <details class="card-detalhes">
+            <summary>O que está incluso</summary>
+            <ul class="card-lista">
+              <li>Implantação financeira</li>
+              <li>Separação das contas pessoal e jurídica</li>
+              <li>Organização do financeiro</li>
+            </ul>
+          </details>
           <button class="btn btn-ghost card-btn">Quero esse serviço</button>
         </div>
 
@@ -310,27 +298,33 @@
           <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg></div>
           <h3>Acompanhamento Estratégico</h3>
           <p class="card-preco">A partir de R$ 397/mês</p>
-          <p class="card-obs">Para quem já registra os próprios dados e quer a análise da CM. Pode ser contratado depois do Diagnóstico e/ou da Implantação Financeira.</p>
-          <p class="card-incluso">Incluso</p>
-          <ul class="card-lista">
-            <li>Revisão geral das classificações e dos registros antes do fechamento</li>
-            <li>Consolidação e conferência das informações ao final de cada período</li>
-            <li>Análise das informações disponíveis</li>
-          </ul>
-          <p class="card-obs">Você registra e mantém os seus dados em uma ferramenta validada pela CM (criada pela CM ou que já seja sua). Não inclui a execução diária da rotina financeira, que é feita no BPO Financeiro.</p>
+          <p class="card-obs">Para quem já registra os próprios dados e quer a análise da CM, depois do Diagnóstico e/ou da Implantação Financeira.</p>
+          <details class="card-detalhes">
+            <summary>O que está incluso</summary>
+            <ul class="card-lista">
+              <li>Revisão geral das classificações e dos registros antes do fechamento</li>
+              <li>Consolidação e conferência das informações ao final de cada período</li>
+              <li>Análise das informações disponíveis</li>
+            </ul>
+            <p class="card-obs">Você registra e mantém os seus dados em uma ferramenta validada pela CM (criada pela CM ou que já seja sua). Não inclui a execução diária da rotina financeira, que é feita no BPO Financeiro.</p>
+          </details>
           <button class="btn btn-ghost card-btn">Quero esse serviço</button>
         </div>
 
         <div class="card card-servico" data-interesse="Emissão de notas fiscais">
           <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><line x1="9" y1="13" x2="15" y2="13"/><line x1="9" y1="17" x2="13" y2="17"/></svg></div>
           <h3>Emissão de notas fiscais</h3>
+          <p class="card-preco">A partir de R$ 397/mês</p>
           <p class="card-obs">Emissão das notas fiscais da sua empresa e envio ao cliente. O valor varia conforme a quantidade de notas por mês.</p>
-          <ul class="preco-tabela">
-            <li><span>Até 30 notas/mês</span><strong>R$ 397</strong></li>
-            <li><span>Até 40 notas/mês</span><strong>R$ 497</strong></li>
-            <li><span>Até 50 notas/mês</span><strong>R$ 597</strong></li>
-            <li><span>Acima de 50 notas/mês</span><strong>Sob consulta</strong></li>
-          </ul>
+          <details class="card-detalhes">
+            <summary>Ver valores por faixa</summary>
+            <ul class="preco-tabela">
+              <li><span>Até 30 notas/mês</span><strong>R$ 397</strong></li>
+              <li><span>Até 40 notas/mês</span><strong>R$ 497</strong></li>
+              <li><span>Até 50 notas/mês</span><strong>R$ 597</strong></li>
+              <li><span>Acima de 50 notas/mês</span><strong>Sob consulta</strong></li>
+            </ul>
+          </details>
           <button class="btn btn-ghost card-btn">Quero esse serviço</button>
         </div>
 
@@ -351,20 +345,6 @@
     </div>
   </section>
 
-  <!-- FAIXA: Instagram e loja de infoprodutos, em uma linha cada. Os cartões da loja e o mural de capas do Instagram saíram da página inicial; ficam em /infoprodutos/ e no perfil. -->
-  <section id="infoprodutos" class="section section-faixa">
-    <div class="container faixa-grid">
-      <div class="ig-perfil" id="instagram">
-        <span class="ig-avatar"><img src="assets/img/logo-cm.png" alt="" loading="lazy"></span>
-        <span class="ig-perfil-txt"><strong>@cm.financeiro</strong><span>Dicas curtas de gestão financeira no Instagram</span></span>
-        <a class="btn btn-primary" href="https://www.instagram.com/cm.financeiro" target="_blank" rel="noopener" data-ig="perfil">Seguir</a>
-      </div>
-      <p class="faixa-info">
-        <strong>Planilhas, e-books e cursos</strong> para organizar o financeiro, gratuitos e pagos.
-        <a href="infoprodutos/" data-evt="infoproduto_ver_todos">Ver materiais <span aria-hidden="true">→</span></a>
-      </p>
-    </div>
-  </section>
 
   <!-- SOBRE -->
   <section id="sobre" class="section section-alt">
@@ -384,27 +364,22 @@
         <div class="jornada-passo">
           <div class="jornada-no"><span class="jornada-num">1</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="6"/><line x1="20" y1="20" x2="14.65" y2="14.65"/></svg></div>
           <h4>Entender</h4>
-          <p>Conhecemos o negócio, sua realidade e seus objetivos.</p>
         </div>
         <div class="jornada-passo">
           <div class="jornada-no"><span class="jornada-num">2</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a1 1 0 0 1 1-1h4l2 2h10a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7z"/></svg></div>
           <h4>Organizar</h4>
-          <p>Estruturamos informações, processos e rotina financeira.</p>
         </div>
         <div class="jornada-passo">
           <div class="jornada-no"><span class="jornada-num">3</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="20" x2="20" y2="20"/><rect x="6" y="13" width="3" height="7"/><rect x="11" y="9" width="3" height="11"/><rect x="16" y="5" width="3" height="15"/></svg></div>
           <h4>Analisar</h4>
-          <p>Transformamos os números em informações que realmente importam.</p>
         </div>
         <div class="jornada-passo">
           <div class="jornada-no"><span class="jornada-num">4</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="0.9" fill="currentColor" stroke="none"/></svg></div>
           <h4>Decidir</h4>
-          <p>Apoiamos decisões com mais clareza e segurança.</p>
         </div>
         <div class="jornada-passo">
           <div class="jornada-no"><span class="jornada-num">5</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="4,17 10,11 14,15 20,7"/><polyline points="14,7 20,7 20,13"/></svg></div>
           <h4>Crescer</h4>
-          <p>Criamos uma base financeira que acompanha o crescimento do negócio.</p>
         </div>
       </div>
     </div>
@@ -416,26 +391,14 @@
       <div class="contato-info">
         <p class="section-eyebrow">Fale com a gente</p>
         <h2 class="section-title">Vamos transformar clareza em ação</h2>
-        <p class="section-sub">
-          Preencha o formulário ao lado com seus dados e interesse. Nossa equipe vai
-          analisar sua solicitação e entrar em contato para dar sequência ao atendimento.
-        </p>
+        <p class="section-sub">Conte um pouco sobre a sua empresa e o que você procura. A CM retorna para combinar os próximos passos.</p>
 
         <ul class="contato-lista">
           <li><strong>E-mail:</strong> contato@cmsolucoesfinanceiras.com.br</li>
           <li><strong>WhatsApp:</strong> <a href="https://wa.me/554888766576" target="_blank" rel="noopener">+55 48 8876-6576</a></li>
-          <li><strong>Instagram:</strong> <a href="https://www.instagram.com/cm.financeiro" target="_blank" rel="noopener" data-ig="contato">@cm.financeiro</a></li>
           <li><strong>Horário de atendimento:</strong> Seg. a Sex., 9h às 18h</li>
         </ul>
 
-        <h3 class="subtitulo-sm">Como seguimos a partir de hoje</h3>
-        <ol class="passos-lista">
-          <li>Você recebe um resumo do que identificamos na conversa</li>
-          <li>Indicamos o nível de apoio mais adequado para o momento da empresa</li>
-          <li>Alinhamos escopo, prazos e investimento</li>
-          <li>Começamos a estruturar o financeiro da sua empresa</li>
-        </ol>
-        <p class="passos-nota">Sem burocracia, sem letras miúdas: você decide o ritmo dessa parceria.</p>
       </div>
 
       <form class="form-relatorio" id="formRelatorio" action="/api/contato" method="POST" data-contato-form data-origem="home">

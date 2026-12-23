@@ -388,12 +388,22 @@ img { max-width: 100%; display: block; }
 .info-nota { margin-top: 32px; font-size: 0.85rem; color: var(--color-text-light); }
 
 /* Serviços e valores */
-.servicos-grid { grid-template-columns: repeat(3, 1fr); align-items: stretch; margin-top: 8px; }
+.servicos-grid { grid-template-columns: repeat(2, 1fr); align-items: stretch; margin-top: 8px; }
 .card-servico p { flex: none; }
-/* o BPO é o serviço principal: cartão em largura total (informações à esquerda, o que está incluso à direita); os outros três lado a lado embaixo (em telas médias, dois por linha e o último em largura total) */
-.servicos-grid > .card-servico-destaque { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1.25fr; column-gap: 56px; align-items: start; }
-.card-servico-destaque .servico-lista .card-incluso { margin-top: 6px; }
-.card-servico-destaque .servico-lista .card-lista { margin-bottom: 0; }
+/* "O que está incluso" fica recolhido (<details>): o cartão mostra só o nome, o preço e uma frase; quem quer o detalhe abre */
+.card-detalhes { margin: 18px 0 24px; border-top: 1px solid var(--h-line); padding-top: 14px; }
+.card-detalhes summary { cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; font-size: .92rem; font-weight: 500; color: var(--color-olive-dark); }
+.card-detalhes summary::-webkit-details-marker { display: none; }
+.card-detalhes summary::after { content: '+'; font-size: 1.3rem; line-height: 1; color: var(--color-gold); }
+.card-detalhes[open] summary::after { content: '\2013'; }
+.card-detalhes summary:focus-visible { outline: 2px solid var(--color-gold); outline-offset: 4px; border-radius: 4px; }
+.card-detalhes .card-lista, .card-detalhes .preco-tabela { margin-top: 16px; flex: none; }
+.card-detalhes .card-obs { margin-top: 14px; }
+.card-links { display: flex; flex-wrap: wrap; gap: 6px 20px; margin: 0 0 24px; font-size: .92rem; }
+.card-links a { color: var(--h-gold-text); font-weight: 500; text-decoration: none; }
+.card-links a::after { content: ' \2192'; }
+.card-links a:hover { text-decoration: underline; }
+.card-servico .card-btn { margin-top: auto; align-self: flex-start; }
 .card-servico .card-preco { font-size: 1.55rem; color: var(--h-gold-text); margin: 6px 0 0 !important; }
 .card-obs { font-size: 0.9rem !important; margin: 10px 0 0; }
 .card-incluso { font-size: 0.74rem !important; letter-spacing: 1.6px; text-transform: uppercase; font-weight: 600; color: var(--color-olive) !important; margin: 26px 0 14px; }
@@ -597,28 +607,18 @@ img { max-width: 100%; display: block; }
   .site-header.open .nav a.nav-entrar-m { display: inline-block; align-self: flex-start; font-size: 0.9rem; }
 }
 
-@media (max-width: 1100px) {
-  .servicos-grid { grid-template-columns: 1fr 1fr; }
-  .servicos-grid > .card-servico:last-child { grid-column: 1 / -1; }
-}
-
 @media (max-width: 900px) {
   .contato-grid { grid-template-columns: 1fr; gap: 44px; }
   .cards-grid { grid-template-columns: repeat(2, 1fr); }
   .jornada { grid-template-columns: repeat(3, 1fr); row-gap: 36px; }
   .jornada-linha { display: none; }
   .servicos-grid { grid-template-columns: 1fr; }
-  /* uma coluna só: o cartão do BPO volta a ser uma pilha, com a lista antes do botão */
-  .servicos-grid > .card-servico-destaque { display: flex; flex-direction: column; }
-  .card-servico-destaque .servico-info, .card-servico-destaque .servico-lista { display: contents; }
-  .card-servico-destaque .card-btn { order: 99; }
   .plat-destaque { grid-template-columns: 1fr; gap: 48px; }
   .section { padding: 92px 0; }
 }
 
 @media (max-width: 720px) {
   .cards-grid, .servicos-grid { grid-template-columns: 1fr; }
-  .jornada { grid-template-columns: repeat(2, 1fr); }
   .form-row { grid-template-columns: 1fr; }
   .hero { padding: 84px 0 48px; }
   .hero .eyebrow { display: block; letter-spacing: 1.4px; line-height: 1.7; }
@@ -671,31 +671,12 @@ img { max-width: 100%; display: block; }
 
 /* ---------- Conteúdos na página inicial: os 3 mais recentes em grade ---------- */
 .c-grid.c-grid-home { margin-top: 0; }
-/* faixa única: perfil do Instagram e loja de infoprodutos, uma linha cada (substitui o mural de capas e os cartões da loja da página inicial) */
-.section-faixa { padding: 8px 0 72px; }
-.faixa-grid { display: flex; align-items: center; justify-content: space-between; gap: 28px 40px; flex-wrap: wrap; border-top: 1px solid var(--h-line); padding-top: 40px; }
-.faixa-grid .ig-perfil { flex: 0 1 460px; }
-.faixa-info { margin: 0; flex: 1 1 320px; color: var(--color-text-light); font-size: .98rem; line-height: 1.6; }
-.faixa-info strong { color: var(--color-olive-dark); font-weight: 500; }
-.faixa-info a { color: var(--color-gold); font-weight: 500; text-decoration: none; white-space: nowrap; }
-.faixa-info a:hover { text-decoration: underline; }
+
 @media (max-width: 700px) { .c-grid.c-grid-home { gap: 16px; } }
 
-/* ---------- Primeira tela: provas rápidas e atalhos por perfil ---------- */
-.hero-provas { list-style: none; margin: 24px auto 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 26px; font-size: .9rem; color: var(--color-text-light); }
-.hero-provas li { display: inline-flex; align-items: center; gap: 8px; text-align: left; }
-.hero-provas svg { flex: none; color: var(--color-gold); }
-.hero-perfis { max-width: 780px; margin: 30px auto 0; }
-.hero-perfis-tit { margin: 0 0 12px; font-size: .74rem; letter-spacing: .16em; text-transform: uppercase; color: var(--color-text-light); }
-.hero-perfis ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
-.hero-perfis a { display: block; text-align: left; text-decoration: none; background: #fff; border: 1px solid var(--h-line); border-radius: 14px; padding: 13px 16px; box-shadow: var(--h-shadow); transition: border-color .15s, transform .15s; }
-.hero-perfis a:hover, .hero-perfis a:focus-visible { border-color: var(--color-gold); transform: translateY(-2px); }
-.hero-perfis small { display: block; margin-bottom: 2px; font-size: .78rem; color: var(--color-text-light); }
-.hero-perfis strong { font-size: .97rem; font-weight: 500; color: var(--color-olive-dark); }
-.hero-perfis a:hover strong { color: var(--color-gold); }
+/* ---------- Primeira tela: uma prova rápida e os perfis numa linha só ---------- */
+.hero-prova { margin: 16px 0 0; font-size: .92rem; color: var(--color-text-light); }
+.hero-perfis-linha { margin: 22px 0 0; font-size: .92rem; color: var(--color-text-light); }
+.hero-perfis-linha a { color: var(--color-olive-dark); text-decoration: underline; text-decoration-color: #c9d0bd; text-underline-offset: 4px; padding: 2px 3px; }
+.hero-perfis-linha a:hover, .hero-perfis-linha a:focus-visible { color: var(--color-gold); text-decoration-color: var(--color-gold); }
 .card-servico { scroll-margin-top: 110px; } /* o atalho "Sou MEI ou autônomo" abre o cartão sem ficar escondido pelo cabeçalho */
-@media (max-width: 700px) {
-  .hero-provas { flex-direction: column; align-items: flex-start; width: fit-content; max-width: 100%; margin: 22px auto 0; gap: 8px; }
-  .hero-perfis { margin-top: 28px; }
-  .hero-perfis ul { grid-template-columns: 1fr; }
-}

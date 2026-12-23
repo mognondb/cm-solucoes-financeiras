@@ -27,7 +27,7 @@ legacy-jekyll-boilerplate/  Arquivos antigos do scaffold padrão do GitHub Pages
 
 ## Seções da página
 
-(ordem na página: Hero, CM Diagnóstico, Serviços, Conteúdos, faixa Instagram + Infoprodutos, Sobre, Contato; o painel interativo de demonstração saiu da página inicial)
+(ordem na página: Hero, CM Diagnóstico, Serviços, Conteúdos, Sobre, Contato. Saíram da página inicial: o painel interativo de demonstração, o mural do Instagram e os cartões da loja; o perfil do Instagram e a loja ficam no rodapé e em `/infoprodutos/`. Os cartões de serviço mostram só nome, preço e uma frase; "O que está incluso" fica recolhido em um `<details>`)
 
 1. **Hero** — título que diz para quem é ("Financeiro organizado para *pequenas empresas e profissionais*", com a parte do público em itálico dourado), a frase da marca
    "Transformamos números em decisões" na linha pequena acima, o botão principal "Fazer o diagnóstico gratuito", três provas rápidas (diagnóstico gratuito em cerca de 6 minutos; painel e relatório mensal fáceis de entender;
@@ -43,9 +43,8 @@ legacy-jekyll-boilerplate/  Arquivos antigos do scaffold padrão do GitHub Pages
    (valor por faixa de notas/mês), Assistência Financeira (a partir de R$ 297), Acompanhamento Estratégico (a partir de R$ 397/mês). Um novo serviço também entra na
    opção "Área de interesse" do formulário (`index.html`) e na lista `CONTATO_INTERESSES` de `api/index.php`.
 4. **Conteúdos** — os **3 conteúdos mais recentes** (some enquanto nada foi publicado); a lista completa fica em `/conteudos/`.
-5. **Faixa Instagram + Infoprodutos** (`#infoprodutos`) — uma linha só: o perfil `@cm.financeiro` com o botão "Seguir" e um convite para os materiais (`/infoprodutos/`). Os cartões da loja saíram da página inicial; planilhas, e-books e cursos (carregados do painel, com `assets/data/infoprodutos.json` de reserva, mais as páginas de venda do tipo "Infoproduto") ficam em `/infoprodutos/`.
-6. **Sobre** — quem é a CM e como ela trabalha, em um parágrafo e os cinco passos.
-7. **Contato / Relatório** — formulário para o cliente interessado preencher.
+5. **Sobre** — quem é a CM e como ela trabalha, em um parágrafo e os cinco passos (só o nome de cada um).
+6. **Contato / Relatório** — formulário para o cliente interessado preencher, com e-mail, WhatsApp e horário ao lado.
 
 ## Painel administrativo (`/admin/`)
 
@@ -186,7 +185,7 @@ a capa inteira (200 a 300 KB) continua sendo a da página do produto e a do comp
 
 ### Instagram na página inicial (aba "Instagram" do painel)
 
-**Atenção:** desde a reorganização da página inicial o mural de capas **não aparece mais na home**: ela mostra só o perfil `@cm.financeiro` com o botão "Seguir" (faixa `#infoprodutos`). A aba "Instagram" do painel continua funcionando e a API `/api/instagram` segue no ar, caso o mural volte. Como era: uma seção com o perfil, o botão "Seguir" e as **capas das 4 publicações mais
+**Atenção:** desde a reorganização da página inicial o mural de capas e o perfil **não aparecem mais na home** (o Instagram fica no rodapé e na página de conteúdos). A aba "Instagram" do painel continua funcionando e a API `/api/instagram` segue no ar, caso o mural volte. Como era: uma seção com o perfil, o botão "Seguir" e as **capas das 4 publicações mais
 recentes**. Cada capa é uma imagem guardada no próprio site e abre a publicação no Instagram. **O site não carrega nenhum script do Instagram nem de
 terceiros** (sem cookie novo, sem chave de API, sem mudar a política de privacidade): por isso o mural é cadastrado à mão, em um minuto por post.
 
