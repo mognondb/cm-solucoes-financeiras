@@ -106,7 +106,7 @@ Configuração `acesso` em `psi_ajustes`: `restrito` (padrão) ou `aberto`.
    Também alterna `restrito`/`aberto` (com confirmação), define os dias de teste grátis e lista as contas, podendo mudar o plano de cada uma.
 4. Visitante sem o cookie vê apenas "Plataforma em desenvolvimento".
 
-**Para abrir ao público:** terminar as fases, ter os termos e a política revisados por advogado (hoje são rascunho, versão `2026-11`),
+**Para abrir ao público:** terminar as fases, ter os termos e a política revisados por advogado (hoje são rascunho, versão `2026-12`),
 validar a entrega de e-mail (SPF/DKIM do domínio) e então usar "Abrir ao público…" na aba. Só então considerar link no site.
 
 ## Segurança e LGPD
