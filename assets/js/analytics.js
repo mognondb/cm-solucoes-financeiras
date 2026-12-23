@@ -18,9 +18,9 @@
   /* ======================= CONFIG: preencha com os códigos das contas ======================= */
   var CONFIG = {
     ga4: 'G-7YC0NGWX7S',     // Google Analytics 4: ID de medição (fluxo "Cmfin")
-    googleAds: '',           // Google Ads: ID da conta, ex.: 'AW-123456789'
+    googleAds: 'AW-18620266448', // Google Ads: ID da conta, ex.: 'AW-123456789'
     googleAdsRotulos: {      // Google Ads: rótulo (label) de cada conversão criada, ex.: 'AbCdEfGhIjK'
-      lead: '',              //   contato enviado pelo formulário
+      lead: 'mKlXCM_43cgdENDv6q5F', //   contato enviado pelo formulário (ação "Visualização de página" criada no Google Ads)
       whatsapp: '',          //   clique no WhatsApp
       diagnostico: ''        //   diagnóstico concluído
     },
