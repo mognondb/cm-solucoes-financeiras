@@ -4,7 +4,7 @@ import { execFileSync } from 'node:child_process';
 import { randomBytes, createHash, pbkdf2Sync } from 'node:crypto';
 import fs from 'node:fs';
 const { chromium } = createRequire(import.meta.url)('playwright');
-import { API, BASE, axeFonte, sql } from '../lib/ambiente.mjs';
+import { API, BASE, axeFonte, sql, hojeBR } from '../lib/ambiente.mjs';
 const AXE = axeFonte();
 let falhas = 0, total = 0;
 const ok = (c, m, x) => { total++; if (!c) { falhas++; console.log('  FALHOU:', m, x !== undefined ? JSON.stringify(x).slice(0, 300) : ''); } else console.log('  ok:', m); };
@@ -17,7 +17,7 @@ const basic = 'Basic ' + Buffer.from('cmtest_admin:senha-admin').toString('base6
 
 const b = await chromium.launch();
 const erros = [];
-async function novoCtx(viewport = { width: 1280, height: 860 }) { const c = await b.newContext({ viewport, locale: 'pt-BR' }); return c; }
+async function novoCtx(viewport = { width: 1280, height: 860 }) { const c = await b.newContext({ viewport, locale: 'pt-BR', timezoneId: 'America/Sao_Paulo' }); return c; }
 async function api(ctx, metodo, rota, dados, csrf) {
   const r = await ctx.request.fetch(API + rota, { method: metodo, headers: { 'Content-Type': 'application/json', ...(csrf ? { 'X-CSRF-Token': csrf } : {}) }, data: dados === undefined ? undefined : JSON.stringify(dados) });
   return { s: r.status(), d: await r.json().catch(() => ({})) };
@@ -28,7 +28,7 @@ async function axe(pg, rotulo) {
   ok(v.length === 0, `acessibilidade (axe): ${rotulo}`, v);
 }
 
-const hojeISO = () => new Date().toISOString().slice(0, 10);
+const hojeISO = hojeBR;
 const somar = (iso, n) => { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
 
 console.log('== preparar: dona, sócia, dois pacientes ==');

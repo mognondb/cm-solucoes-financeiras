@@ -17,7 +17,7 @@ const basic = 'Basic ' + Buffer.from('cmtest_admin:senha-admin').toString('base6
 
 const b = await chromium.launch();
 const erros = [];
-async function novoCtx(viewport = { width: 1280, height: 860 }) { const c = await b.newContext({ viewport, locale: 'pt-BR' }); return c; }
+async function novoCtx(viewport = { width: 1280, height: 860 }) { const c = await b.newContext({ viewport, locale: 'pt-BR', timezoneId: 'America/Sao_Paulo' }); return c; }
 async function api(ctx, metodo, rota, dados, csrf) {
   const r = await ctx.request.fetch(API + rota, { method: metodo, headers: { 'Content-Type': 'application/json', ...(csrf ? { 'X-CSRF-Token': csrf } : {}) }, data: dados === undefined ? undefined : JSON.stringify(dados) });
   return { s: r.status(), d: await r.json().catch(() => ({})) };

@@ -5,7 +5,7 @@ import { randomBytes, createHash, pbkdf2Sync } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 const { chromium } = createRequire(import.meta.url)('playwright');
-import { API, BASE, axeFonte, sql, SAIDA } from '../lib/ambiente.mjs';
+import { API, BASE, axeFonte, sql, SAIDA, hojeBR } from '../lib/ambiente.mjs';
 import { mkdirSync } from 'node:fs'; mkdirSync(SAIDA, { recursive: true });
 const AXE = axeFonte();
 let falhas = 0, total = 0;
@@ -19,7 +19,7 @@ const basic = 'Basic ' + Buffer.from('cmtest_admin:senha-admin').toString('base6
 
 const b = await chromium.launch();
 const erros = [];
-async function novoCtx(viewport = { width: 1280, height: 860 }) { const c = await b.newContext({ viewport, locale: 'pt-BR' }); return c; }
+async function novoCtx(viewport = { width: 1280, height: 860 }) { const c = await b.newContext({ viewport, locale: 'pt-BR', timezoneId: 'America/Sao_Paulo' }); return c; }
 async function api(ctx, metodo, rota, dados, csrf) {
   const r = await ctx.request.fetch(API + rota, { method: metodo, headers: { 'Content-Type': 'application/json', ...(csrf ? { 'X-CSRF-Token': csrf } : {}) }, data: dados === undefined ? undefined : JSON.stringify(dados) });
   return { s: r.status(), d: await r.json().catch(() => ({})) };
@@ -30,7 +30,7 @@ async function axe(pg, rotulo) {
   ok(v.length === 0, `acessibilidade (axe): ${rotulo}`, v);
 }
 
-const hojeISO = () => new Date().toISOString().slice(0, 10);
+const hojeISO = hojeBR;
 const mes = hojeISO().slice(0, 7); const dia1 = mes + '-01';
 
 console.log('== preparar: conta com movimento no mês ==');

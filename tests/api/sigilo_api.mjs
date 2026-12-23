@@ -1,7 +1,7 @@
 // Teste de API do sigilo das anotações entre profissionais e do histórico de atividades. Uso: node sigilo_api.mjs
 import { execFileSync } from 'node:child_process';
 import { pbkdf2Sync, randomBytes, createHash } from 'node:crypto';
-import { API, sql } from '../lib/ambiente.mjs';
+import { API, sql, hojeBR } from '../lib/ambiente.mjs';
 
 const BASE = API;
 let falhas = 0, total = 0;
@@ -49,7 +49,7 @@ async function convidar(dono, papel, nome) {
 }
 
 
-const hoje = () => new Date().toISOString().slice(0, 10);
+const hoje = hojeBR;
 const somar = (iso, n) => { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
 const TEXTO_DONA = 'Texto reservado da dona: conflito com a mãe, plano de crise combinado.';
 const TEXTO_SOCIA = 'Texto reservado da sócia: queixa de insônia e uso de medicação.';

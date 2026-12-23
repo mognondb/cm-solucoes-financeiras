@@ -70,7 +70,8 @@ function psi_registrar_rotas_admin(PsiRoteador $r): void {
         (SELECT COUNT(*) FROM psi_chamados h WHERE h.conta_id = c.id AND h.status IN ('aberto','em_analise','em_andamento')) AS chamados_abertos
       FROM psi_contas c LEFT JOIN psi_usuarios u ON u.conta_id = c.id AND u.papel = 'dono' ORDER BY c.criado_em DESC LIMIT 200");
     // adoção: quanto a conta usa o sistema (só números, nunca conteúdo). "situacao" resume o que a CM deve fazer.
-    $hoje = gmdate('Y-m-d'); $itens = [];
+    // "hoje" na data de Brasília, a mesma em que o fim do teste é gravado (rotas_auth.php); em UTC, das 21h à meia-noite o painel mostrava um dia a menos
+    $hoje = (new DateTimeImmutable('now', new DateTimeZone('America/Sao_Paulo')))->format('Y-m-d'); $itens = [];
     foreach ($s->fetchAll() as $c) {
       $ult = $c['ultimo_acesso_equipe']; $diasSem = $ult ? (int)floor((time() - strtotime($ult . ' UTC')) / 86400) : null;
       $diasTrial = $c['plano'] === 'teste' && $c['trial_ate'] ? (int)round((strtotime($c['trial_ate']) - strtotime($hoje)) / 86400) : null;

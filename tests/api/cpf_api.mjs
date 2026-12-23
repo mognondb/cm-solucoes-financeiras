@@ -1,7 +1,7 @@
 // Teste de API do CPF protegido (cifrado no banco): pacientes, busca, recibos, declaração, carnê-leão, importação, exportação, dados antigos e troca de chave. Uso: node cpf_api.mjs
 import { execFileSync } from 'node:child_process';
 import { writeFileSync, readFileSync } from 'node:fs';
-import { API, CONFIG, sql } from '../lib/ambiente.mjs';
+import { API, CONFIG, sql, hojeBR } from '../lib/ambiente.mjs';
 
 const BASE = API;
 const CONFIG_BASE = readFileSync(CONFIG, 'utf8');
@@ -25,7 +25,7 @@ class Cliente {
   }
   get(r) { return this.chamar('GET', r); } post(r, c = {}) { return this.chamar('POST', r, c); } put(r, c = {}) { return this.chamar('PUT', r, c); } del(r) { return this.chamar('DELETE', r); }
 }
-const hoje = () => new Date().toISOString().slice(0, 10);
+const hoje = hojeBR;
 const D1 = '52998224725', D2 = '39053344705', D3 = '11144477735', D4 = '86288366757';   // CPFs válidos de teste
 const novaConta = async (nome) => { const c = new Cliente(); const email = `${nome.toLowerCase()}${Date.now()}${Math.floor(Math.random() * 1000)}@teste.local`; const r = await c.post('auth/cadastro', { nome, email, senha: 'Senha-Forte-123', consultorio: 'Consultório ' + nome, aceite: true }); if (r.s !== 200) throw new Error('cadastro falhou'); c.contaId = Number(sql(`SELECT conta_id FROM psi_usuarios WHERE email='${email}'`)); return c; };
 const lin = (id) => sql(`SELECT CONCAT_WS('|', cpf, resp_cpf, cpf_idx, resp_cpf_idx) FROM psi_pacientes WHERE id=${id}`);

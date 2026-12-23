@@ -1,16 +1,16 @@
 // Teste de interface das anotações (Playwright): ficha do paciente, janela da sessão na agenda, proteção contra perda de texto, celular.
 import { createRequire } from 'node:module';
 const { chromium } = createRequire(import.meta.url)('playwright');
-import { BASE, SAIDA } from '../lib/ambiente.mjs';
+import { BASE, SAIDA, hojeBR } from '../lib/ambiente.mjs';
 import { mkdirSync } from 'node:fs'; mkdirSync(SAIDA, { recursive: true });
 const OUT = SAIDA;
 let falhas = 0, total = 0;
 const ok = (c, m, x) => { total++; if (!c) { falhas++; console.log('  FALHOU:', m, x ?? ''); } else console.log('  ok:', m); };
 const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-const somar = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return iso(d); };
+const somar = (n) => { const d = new Date(hojeBR() + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
 
 const browser = await chromium.launch();
-const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 1, locale: 'pt-BR' });
+const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 1, locale: 'pt-BR', timezoneId: 'America/Sao_Paulo' });
 const page = await ctx.newPage(); const erros = [];
 page.on('pageerror', (e) => erros.push('pageerror: ' + e.message)); page.on('console', (m) => { if (m.type() === 'error' && !/favicon/.test(m.text())) erros.push('console: ' + m.text()); });
 let csrf = '';
@@ -109,7 +109,7 @@ await page.keyboard.press('Escape');
 await page.locator('dialog [data-fechar]').first().click({ timeout: 500 }).catch(() => {});
 
 console.log('== celular (390 px) ==');
-const m = await browser.newContext({ viewport: { width: 390, height: 800 }, deviceScaleFactor: 2, locale: 'pt-BR' });
+const m = await browser.newContext({ viewport: { width: 390, height: 800 }, deviceScaleFactor: 2, locale: 'pt-BR', timezoneId: 'America/Sao_Paulo' });
 await m.addCookies(await ctx.cookies()); const pm = await m.newPage();
 pm.on('pageerror', (e) => erros.push('mobile pageerror: ' + e.message));
 await pm.goto(BASE + '#/pacientes/' + pid); await pm.waitForSelector('[data-notas]');

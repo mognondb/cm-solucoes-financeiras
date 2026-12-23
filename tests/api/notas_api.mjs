@@ -1,7 +1,7 @@
 // Teste de API das anotações das sessões (Portal CLINCM). Uso: node notas_api.mjs
 import { execFileSync } from 'node:child_process';
 import { writeFileSync, readFileSync } from 'node:fs';
-import { API, CONFIG, sql } from '../lib/ambiente.mjs';
+import { API, CONFIG, sql, hojeBR } from '../lib/ambiente.mjs';
 
 const BASE = API;
 const CONFIG_BASE = readFileSync(CONFIG, 'utf8');
@@ -25,7 +25,7 @@ class Cliente {
   }
   get(r) { return this.chamar('GET', r); } post(r, c = {}) { return this.chamar('POST', r, c); } put(r, c = {}) { return this.chamar('PUT', r, c); } del(r) { return this.chamar('DELETE', r); }
 }
-const hoje = () => new Date().toISOString().slice(0, 10);
+const hoje = hojeBR;
 const somar = (iso, n) => { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
 
 async function novaConta(nome) {

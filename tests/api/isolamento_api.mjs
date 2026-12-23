@@ -1,7 +1,7 @@
 // Teste sistemático de isolamento entre contas (IDOR): a conta B tenta usar, em TODAS as rotas com {id}, os identificadores de uma conta A. Uso: node isolamento_api.mjs
 import { execFileSync } from 'node:child_process';
 import { pbkdf2Sync, randomBytes, createHash } from 'node:crypto';
-import { API, sql } from '../lib/ambiente.mjs';
+import { API, sql, hojeBR } from '../lib/ambiente.mjs';
 
 const BASE = API;
 let falhas = 0, total = 0;
@@ -49,7 +49,7 @@ async function convidar(dono, papel, nome) {
 }
 
 
-const hojeISO = () => new Date().toISOString().slice(0, 10);
+const hojeISO = hojeBR;
 const somar = (iso, n) => { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
 
 console.log('== preparar a conta A (a vítima) com um exemplo de cada coisa ==');
