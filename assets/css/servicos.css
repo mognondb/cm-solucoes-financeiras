@@ -1,0 +1,26 @@
+/* Página /servicos/: um bloco por serviço (informações à esquerda, o que está incluso à direita). Reaproveita .card-lista, .preco-tabela e .card-icon de style.css. */
+.srv-hero.hero { padding: 72px 0 44px; }
+.pg-servicos .srv-lista { padding-top: 24px; }
+.srv-bloco { scroll-margin-top: 90px; display: grid; grid-template-columns: 1fr 1.15fr; gap: 28px 56px; align-items: start; padding: 44px 0; border-top: 1px solid var(--h-line); }
+.srv-bloco:first-child { border-top: 0; }
+.srv-info h2 { margin: 6px 0 0; font-size: 1.5rem; color: var(--color-olive-dark); }
+.srv-info p { color: var(--color-text-light); margin: 10px 0 0; }
+.srv-info .srv-preco { font-family: 'Fraunces', serif; font-size: 1.5rem; color: var(--h-gold-text); margin: 8px 0 0; }
+.srv-info .btn { margin-top: 24px; }
+.srv-links { display: flex; flex-wrap: wrap; gap: 6px 20px; }
+.srv-links a { color: var(--h-gold-text); font-weight: 500; font-size: .94rem; text-decoration: none; }
+.srv-links a::after { content: ' \2192'; }
+.srv-links a:hover { text-decoration: underline; }
+.srv-incluso { background: #fff; border: 1px solid var(--h-line); border-radius: var(--h-radius); padding: 28px 30px; box-shadow: var(--h-shadow); }
+.srv-incluso .card-incluso { margin-top: 0; }
+.srv-incluso .card-lista { margin-bottom: 0; flex: none; }
+.srv-incluso .preco-tabela { margin: 0; }
+.srv-nota { margin: 18px 0 0; font-size: .88rem; line-height: 1.55; color: var(--color-text-light); }
+.srv-fecho { text-align: center; padding: 48px 0 8px; border-top: 1px solid var(--h-line); }
+.srv-fecho h2 { margin: 0 0 8px; font-size: 1.5rem; color: var(--color-olive-dark); }
+.srv-fecho p { margin: 0; color: var(--color-text-light); }
+.srv-fecho-acoes { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 22px !important; }
+@media (max-width: 860px) {
+  .srv-bloco { grid-template-columns: 1fr; gap: 22px; padding: 34px 0; }
+  .srv-incluso { padding: 22px; }
+}

@@ -28,7 +28,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/style.css?v=31">
+<link rel="stylesheet" href="assets/css/style.css?v=32">
 <link rel="stylesheet" href="assets/css/conteudos.css?v=7">
 <script type="application/ld+json">
 {
@@ -166,7 +166,7 @@
 }
 </script>
 </head>
-<body class="home">
+<body class="home home-compacta">
 
 <header class="site-header" id="topo">
   <div class="container header-inner">
@@ -177,7 +177,25 @@
     </a>
 
     <nav class="nav" id="nav" aria-label="Principal">
-      <a href="#servicos" data-evt="nav_servicos">Serviços</a>
+      <div class="nav-item">
+        <button type="button" class="nav-trigger" aria-expanded="false" aria-controls="sub-servicos">Serviços <span class="nav-seta" aria-hidden="true"></span></button>
+        <ul class="nav-submenu" id="sub-servicos">
+          <li><a href="bpo-financeiro/" data-evt="nav_sub_bpo">BPO Financeiro</a></li>
+          <li><a href="servicos/#assistencia" data-evt="nav_sub_assistencia">Assistência Financeira</a></li>
+          <li><a href="servicos/#acompanhamento" data-evt="nav_sub_acompanhamento">Acompanhamento Estratégico</a></li>
+          <li><a href="servicos/#notas-fiscais" data-evt="nav_sub_notas">Emissão de notas fiscais</a></li>
+          <li class="nav-sub-todos"><a href="servicos/" data-evt="nav_sub_servicos_todos">Ver todos os serviços</a></li>
+        </ul>
+      </div>
+      <div class="nav-item">
+        <button type="button" class="nav-trigger" aria-expanded="false" aria-controls="sub-ferramentas">Ferramentas <span class="nav-seta" aria-hidden="true"></span></button>
+        <ul class="nav-submenu" id="sub-ferramentas">
+          <li><a href="diagnostico/" data-evt="nav_sub_diagnostico">CM Diagnóstico <small>gratuito</small></a></li>
+          <li><a href="clinicas/" data-evt="nav_sub_clinicas">Raio-X para clínicas <small>gratuito</small></a></li>
+          <li><a href="infoprodutos/" data-evt="nav_sub_infoprodutos">Planilhas e e-books</a></li>
+          <li><a href="relatorio-exemplo/" data-evt="nav_sub_relatorio">Relatório de exemplo</a></li>
+        </ul>
+      </div>
       <a href="conteudos/" data-conteudos-link data-evt="nav_conteudos">Conteúdos</a>
       <a href="#sobre" data-evt="nav_sobre">Sobre</a>
       <a href="#contato" data-evt="nav_contato">Contato</a>
@@ -198,8 +216,8 @@
 
 <main>
 
-  <!-- HERO: título que diz para quem é, um botão principal, uma prova rápida e atalhos por perfil em uma linha (cada um leva para um caminho próprio) -->
-  <section class="hero">
+  <!-- PRIMEIRA TELA: só a apresentação. Ferramentas e serviços vêm logo abaixo, em cartões curtos que levam a cada página. -->
+  <section class="hero hero-apresentacao">
     <div class="container hero-inner">
       <p class="eyebrow">Transformamos números em decisões</p>
       <h1>Financeiro organizado para <em>pequenos empreendedores</em></h1>
@@ -208,127 +226,84 @@
       </p>
       <div class="hero-actions">
         <a href="diagnostico/" class="btn btn-primary" data-evt="cta_hero_diagnostico">Fazer o diagnóstico gratuito</a>
+        <a href="#servicos" class="btn btn-outline" data-evt="cta_hero_servicos">Conhecer os serviços</a>
       </div>
-      <p class="hero-prova">Gratuito e leva cerca de 6 minutos.</p>
-      <p class="hero-perfis-linha">Para quem:
-        <a href="bpo-financeiro/" data-evt="hero_perfil_empresa">empresas</a> ·
-        <a href="#servico-assistencia" data-evt="hero_perfil_autonomo">MEI e autônomos</a> ·
-        <a href="clinicas/" data-evt="hero_perfil_clinica">clínicas e consultórios</a></p>
     </div>
   </section>
 
-  <!-- CM DIAGNÓSTICO: faixa de destaque logo depois do topo. -->
-  <section id="plataformas" class="section section-plataformas">
+  <!-- FERRAMENTAS: quatro cartões curtos; cada um leva à página da ferramenta -->
+  <section id="ferramentas" class="section section-ferramentas">
     <div class="container">
-      <div class="plat-destaque">
-        <div class="plat-texto">
-          <p class="plat-selos"><span class="plat-selo">Plataforma digital</span><span class="plat-selo plat-selo-ouro">Gratuito</span></p>
-          <h2>Descubra a saúde financeira do seu negócio</h2>
-          <p class="plat-lead">
-            O <strong>CM Diagnóstico</strong> analisa o seu negócio em três frentes: saúde financeira, gestão e operação.
-          </p>
-          <ul class="plat-lista">
-            <li>Perguntas que se adaptam ao seu segmento, sem formulário genérico</li>
-            <li>Se quiser, importe o extrato do banco e receba um painel em gráficos. O arquivo é lido no seu navegador e não é enviado</li>
-            <li>Relatório em PDF com os pontos de atenção e por onde começar</li>
-          </ul>
-          <div class="plat-acoes">
-            <a href="diagnostico/" class="btn btn-primary" data-evt="cta_diag_fazer">Fazer o meu diagnóstico</a>
-            <a href="diagnostico/?exemplo=preciso" class="btn btn-outline" data-evt="cta_diag_exemplo">Ver um exemplo</a>
-          </div>
-        </div>
-        <figure class="plat-fig">
-          <img src="assets/img/diagnostico-painel.png?v=3" width="912" height="887" loading="lazy"
-               alt="Painel do CM Diagnóstico: vendas, resultado, ponto de equilíbrio e gráfico da venda até o que sobra no mês">
-          <figcaption>Painel gerado pelo diagnóstico. Exemplo ilustrativo, com dados fictícios.</figcaption>
-        </figure>
+      <p class="section-eyebrow">Ferramentas</p>
+      <h2 class="section-title">Ferramentas para organizar o seu financeiro</h2>
+      <div class="tools-grid">
+        <a class="tool-card" href="diagnostico/" data-evt="cta_diag_fazer">
+          <span class="tool-tag">Gratuito</span>
+          <h3>CM Diagnóstico</h3>
+          <p>Uma análise que se adapta ao seu segmento: saúde financeira, gestão e operação. Em cerca de 6 minutos, com relatório em PDF.</p>
+          <span class="tool-link">Fazer o diagnóstico <span aria-hidden="true">→</span></span>
+        </a>
+        <a class="tool-card" href="clinicas/" data-evt="ferramenta_clinicas">
+          <span class="tool-tag">Gratuito</span>
+          <h3>Raio-X para clínicas</h3>
+          <p>Para clínicas e consultórios: o ponto de equilíbrio, quanto se perde com faltas e glosas e o que mexer primeiro.</p>
+          <span class="tool-link">Fazer o raio-X <span aria-hidden="true">→</span></span>
+        </a>
+        <a class="tool-card" href="infoprodutos/" data-evt="ferramenta_infoprodutos">
+          <span class="tool-tag tool-tag-suave">Gratuitos e pagos</span>
+          <h3>Planilhas e e-books</h3>
+          <p>Materiais práticos de controle financeiro e de precificação, criados pela CM.</p>
+          <span class="tool-link">Ver materiais <span aria-hidden="true">→</span></span>
+        </a>
+        <a class="tool-card" href="relatorio-exemplo/" data-evt="ferramenta_relatorio">
+          <span class="tool-tag tool-tag-suave">Exemplo</span>
+          <h3>Relatório mensal</h3>
+          <p>Veja como o painel e o relatório chegam ao cliente. Dados fictícios.</p>
+          <span class="tool-link">Abrir o exemplo <span aria-hidden="true">→</span></span>
+        </a>
       </div>
-
     </div>
   </section>
 
-  <!-- SERVIÇOS -->
+  <!-- SERVIÇOS: cartões curtos; o detalhe de cada um fica em /bpo-financeiro/ e /servicos/ -->
   <section id="servicos" class="section">
     <div class="container">
-      <p class="section-eyebrow">Como podemos ajudar</p>
-      <h2 class="section-title">Serviços e valores</h2>
-      <p class="section-sub">O orçamento é montado conforme a demanda da sua empresa.</p>
-
-      <div class="cards-grid servicos-grid">
-
-        <div class="card card-servico" data-interesse="BPO Financeiro">
+      <p class="section-eyebrow">Serviços</p>
+      <h2 class="section-title">Como a CM pode ajudar</h2>
+      <div class="svc-grid">
+        <a class="svc-card" href="bpo-financeiro/" data-evt="servico_bpo_saiba_mais">
           <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9z"/><path d="M9 14l2 2 4-4"/></svg></div>
           <h3>BPO Financeiro</h3>
-          <p class="card-preco">A partir de R$ 697/mês</p>
-          <p class="card-obs">A CM cuida do dia a dia financeiro da sua empresa: contas, conciliação, notas e fechamento mensal.</p>
-          <details class="card-detalhes">
-            <summary>O que está incluso</summary>
-            <ul class="card-lista">
-              <li>Contas a pagar e a receber (cadastro e provisão)</li>
-              <li>Agendamento dos pagamentos no banco, com aprovação do cliente</li>
-              <li>Conciliação bancária e de cartões</li>
-              <li>Emissão de notas fiscais e envio ao cliente</li>
-              <li>Organização de extratos e comprovantes, e envio à contabilidade</li>
-              <li>Calendário de pagamentos e projeção de caixa</li>
-              <li>Fechamento financeiro mensal por centro de custo, com relatório interativo</li>
-              <li>Reunião mensal de fechamento e suporte por WhatsApp</li>
-            </ul>
-          </details>
-          <p class="card-links"><a href="bpo-financeiro/" data-evt="servico_bpo_saiba_mais">Saiba mais</a><a href="relatorio-exemplo/" data-evt="servico_bpo_exemplo">Ver relatório de exemplo</a></p>
-          <button class="btn btn-primary card-btn">Quero esse serviço</button>
-        </div>
-
-        <div class="card card-servico" id="servico-assistencia" data-interesse="Assistência Financeira">
+          <span class="svc-preco">A partir de R$ 697/mês</span>
+          <p>A CM cuida da rotina financeira da sua empresa: contas, conciliação, notas e fechamento mensal.</p>
+          <span class="tool-link">Saiba mais <span aria-hidden="true">→</span></span>
+        </a>
+        <a class="svc-card" id="servico-assistencia" href="servicos/#assistencia" data-evt="servico_assistencia_saiba_mais">
           <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5"/><path d="M5.6 5.6l3.9 3.9M14.5 14.5l3.9 3.9M18.4 5.6l-3.9 3.9M9.5 14.5l-3.9 3.9"/></svg></div>
           <h3>Assistência Financeira</h3>
-          <p class="card-preco">A partir de R$ 297</p>
-          <p class="card-obs">Para pequenos empreendedores e prestadores de serviço que querem o financeiro implantado e organizado.</p>
-          <details class="card-detalhes">
-            <summary>O que está incluso</summary>
-            <ul class="card-lista">
-              <li>Implantação financeira</li>
-              <li>Separação das contas pessoal e jurídica</li>
-              <li>Organização do financeiro</li>
-            </ul>
-          </details>
-          <button class="btn btn-ghost card-btn">Quero esse serviço</button>
-        </div>
-
-        <div class="card card-servico" data-interesse="Acompanhamento Estratégico">
+          <span class="svc-preco">A partir de R$ 297</span>
+          <p>Implantação e organização do financeiro, para quem está começando.</p>
+          <span class="tool-link">Saiba mais <span aria-hidden="true">→</span></span>
+        </a>
+        <a class="svc-card" href="servicos/#acompanhamento" data-evt="servico_acompanhamento_saiba_mais">
           <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg></div>
           <h3>Acompanhamento Estratégico</h3>
-          <p class="card-preco">A partir de R$ 397/mês</p>
-          <p class="card-obs">Para quem já registra os próprios dados e quer a análise da CM, depois do Diagnóstico e/ou da Implantação Financeira.</p>
-          <details class="card-detalhes">
-            <summary>O que está incluso</summary>
-            <ul class="card-lista">
-              <li>Revisão geral das classificações e dos registros antes do fechamento</li>
-              <li>Consolidação e conferência das informações ao final de cada período</li>
-              <li>Análise das informações disponíveis</li>
-            </ul>
-            <p class="card-obs">Você registra e mantém os seus dados em uma ferramenta validada pela CM (criada pela CM ou que já seja sua). Não inclui a execução diária da rotina financeira, que é feita no BPO Financeiro.</p>
-          </details>
-          <button class="btn btn-ghost card-btn">Quero esse serviço</button>
-        </div>
-
-        <div class="card card-servico" data-interesse="Emissão de notas fiscais">
+          <span class="svc-preco">A partir de R$ 397/mês</span>
+          <p>Revisão e análise da CM sobre os dados que você já registra.</p>
+          <span class="tool-link">Saiba mais <span aria-hidden="true">→</span></span>
+        </a>
+        <a class="svc-card" href="servicos/#notas-fiscais" data-evt="servico_notas_saiba_mais">
           <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><line x1="9" y1="13" x2="15" y2="13"/><line x1="9" y1="17" x2="13" y2="17"/></svg></div>
           <h3>Emissão de notas fiscais</h3>
-          <p class="card-preco">A partir de R$ 397/mês</p>
-          <p class="card-obs">Emissão das notas fiscais da sua empresa e envio ao cliente. O valor varia conforme a quantidade de notas por mês.</p>
-          <details class="card-detalhes">
-            <summary>Ver valores por faixa</summary>
-            <ul class="preco-tabela">
-              <li><span>Até 30 notas/mês</span><strong>R$ 397</strong></li>
-              <li><span>Até 40 notas/mês</span><strong>R$ 497</strong></li>
-              <li><span>Até 50 notas/mês</span><strong>R$ 597</strong></li>
-              <li><span>Acima de 50 notas/mês</span><strong>Sob consulta</strong></li>
-            </ul>
-          </details>
-          <button class="btn btn-ghost card-btn">Quero esse serviço</button>
-        </div>
-
+          <span class="svc-preco">A partir de R$ 397/mês</span>
+          <p>Emissão das notas da sua empresa e envio ao cliente.</p>
+          <span class="tool-link">Saiba mais <span aria-hidden="true">→</span></span>
+        </a>
       </div>
+      <p class="svc-rodape">
+        <a href="servicos/" class="btn btn-outline" data-evt="servicos_ver_todos">Ver todos os serviços e valores</a>
+        <a href="#contato" class="btn btn-primary" data-evt="servicos_orcamento">Pedir um orçamento</a>
+      </p>
     </div>
   </section>
 
@@ -467,7 +442,7 @@
       <a href="#sobre">Sobre</a>
       <a href="conteudos/" data-conteudos-link>Conteúdos</a>
       <a href="relatorio-exemplo/">Relatório de exemplo</a>
-      <a href="#servicos">Serviços</a>
+      <a href="servicos/">Serviços</a>
       <a href="bpo-financeiro/">BPO Financeiro</a>
       <a href="clinicas/">Raio-X para clínicas</a>
       <a href="infoprodutos/">Infoprodutos</a>
@@ -498,7 +473,8 @@
   <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16.001 2.667C8.64 2.667 2.667 8.64 2.667 16c0 2.52.697 4.878 1.908 6.889L2.667 29.333l6.61-1.866a13.26 13.26 0 0 0 6.724 1.826c7.36 0 13.333-5.973 13.333-13.333S23.361 2.667 16.001 2.667zm0 24.228a11.11 11.11 0 0 1-5.98-1.74l-.429-.26-4.278 1.208 1.19-4.223-.28-.432a11.09 11.09 0 0 1-1.79-6.048c0-6.144 5.001-11.145 11.147-11.145 6.144 0 11.145 5.001 11.145 11.145 0 6.145-5.001 11.145-11.145 11.145zm6.122-8.321c-.335-.168-1.983-.978-2.29-1.09-.307-.112-.531-.168-.754.168-.223.335-.865 1.09-1.06 1.313-.195.224-.39.252-.726.084-.335-.168-1.415-.522-2.695-1.663-.996-.889-1.669-1.987-1.864-2.322-.195-.335-.021-.516.147-.683.15-.15.335-.39.502-.586.168-.195.223-.335.335-.558.112-.224.056-.419-.028-.586-.084-.168-.754-1.818-1.034-2.49-.272-.654-.548-.565-.754-.576l-.642-.012c-.223 0-.586.084-.893.419-.307.335-1.172 1.146-1.172 2.795s1.2 3.24 1.367 3.464c.168.224 2.362 3.605 5.722 5.055.8.345 1.424.551 1.911.705.803.255 1.534.219 2.112.133.644-.096 1.983-.811 2.263-1.595.28-.783.28-1.455.195-1.595-.084-.14-.307-.224-.642-.391z"/></svg>
 </a>
 
-<script src="assets/js/main.js?v=10"></script>
+<script src="assets/js/main.js?v=11"></script>
+<script src="assets/js/menu.js?v=1"></script>
 <script src="assets/js/analytics.js?v=6"></script>
 <script src="assets/js/home-eventos.js?v=1"></script>
 <script src="assets/js/contato.js?v=1"></script>

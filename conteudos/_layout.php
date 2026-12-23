@@ -85,7 +85,7 @@ function cmAbrir(array $o): void {
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/css/style.css?v=26">
+<link rel="stylesheet" href="/assets/css/style.css?v=27">
 <link rel="stylesheet" href="/assets/css/conteudos.css?v=<?= CM_V_CSS ?>">
 <?php foreach ((array)($o['css'] ?? []) as $href): ?><link rel="stylesheet" href="<?= blogEsc($href) ?>">
 <?php endforeach; ?>
@@ -105,7 +105,25 @@ function cmAbrir(array $o): void {
     </a>
 
     <nav class="nav" id="nav" aria-label="Principal">
-      <?= $link('/#servicos', 'Serviços') ?>
+      <div class="nav-item">
+        <button type="button" class="nav-trigger" aria-expanded="false" aria-controls="sub-servicos">Serviços <span class="nav-seta" aria-hidden="true"></span></button>
+        <ul class="nav-submenu" id="sub-servicos">
+          <li><?= $link('/bpo-financeiro/', 'BPO Financeiro', 'bpo') ?></li>
+          <li><?= $link('/servicos/#assistencia', 'Assistência Financeira') ?></li>
+          <li><?= $link('/servicos/#acompanhamento', 'Acompanhamento Estratégico') ?></li>
+          <li><?= $link('/servicos/#notas-fiscais', 'Emissão de notas fiscais') ?></li>
+          <li class="nav-sub-todos"><?= $link('/servicos/', 'Ver todos os serviços', 'servicos') ?></li>
+        </ul>
+      </div>
+      <div class="nav-item">
+        <button type="button" class="nav-trigger" aria-expanded="false" aria-controls="sub-ferramentas">Ferramentas <span class="nav-seta" aria-hidden="true"></span></button>
+        <ul class="nav-submenu" id="sub-ferramentas">
+          <li><?= $link('/diagnostico/', 'CM Diagnóstico <small>gratuito</small>', 'diagnostico') ?></li>
+          <li><?= $link('/clinicas/', 'Raio-X para clínicas <small>gratuito</small>', 'clinicas') ?></li>
+          <li><?= $link('/infoprodutos/', 'Planilhas e e-books', 'infoprodutos') ?></li>
+          <li><?= $link('/relatorio-exemplo/', 'Relatório de exemplo') ?></li>
+        </ul>
+      </div>
       <?= $link('/conteudos/', BLOG_NOME_PUBLICO, 'conteudos') ?>
       <?= $link('/#sobre', 'Sobre') ?>
       <?= $link('/#contato', 'Contato') ?>
@@ -144,7 +162,7 @@ function cmFechar(array $o = []): void {
       <a href="/#sobre">Sobre</a>
       <a href="/conteudos/"><?= blogEsc(BLOG_NOME_PUBLICO) ?></a>
       <a href="/relatorio-exemplo/">Relatório de exemplo</a>
-      <a href="/#servicos">Serviços</a>
+      <a href="/servicos/">Serviços</a>
       <a href="/bpo-financeiro/">BPO Financeiro</a>
       <a href="/clinicas/">Raio-X para clínicas</a>
       <a href="/infoprodutos/">Infoprodutos</a>
@@ -175,6 +193,7 @@ function cmFechar(array $o = []): void {
 </a>
 
 <script src="/assets/js/analytics.js?v=6"></script>
+<script src="/assets/js/menu.js?v=1"></script>
 <script src="/assets/js/conteudos.js?v=<?= CM_V_JS ?>"></script>
 <?php if (!empty($o['painel'])): ?><script src="/assets/js/dashboard.js?v=4"></script>
 <?php endif; ?>

@@ -27,24 +27,24 @@ legacy-jekyll-boilerplate/  Arquivos antigos do scaffold padrão do GitHub Pages
 
 ## Seções da página
 
-(ordem na página: Hero, CM Diagnóstico, Serviços, Conteúdos, Sobre, Contato. Saíram da página inicial: o painel interativo de demonstração, o mural do Instagram e os cartões da loja; o perfil do Instagram e a loja ficam no rodapé e em `/infoprodutos/`. Os cartões de serviço mostram só nome, preço e uma frase; "O que está incluso" fica recolhido em um `<details>`)
+Página inicial **compacta**: a primeira tela é só a apresentação e, abaixo, cartões curtos que levam a uma página para cada ferramenta e serviço.
+Ordem: Apresentação, Ferramentas, Serviços, Conteúdos, Sobre, Contato. (Saíram da página inicial: o painel interativo de demonstração, o mural do Instagram e os cartões da loja; o perfil do Instagram e a loja ficam no rodapé e em `/infoprodutos/`.)
 
-1. **Hero** — título que diz para quem é ("Financeiro organizado para *pequenos empreendedores*", com a parte do público em itálico dourado), a frase da marca
-   "Transformamos números em decisões" na linha pequena acima, o botão principal "Fazer o diagnóstico gratuito", três provas rápidas (diagnóstico gratuito em cerca de 6 minutos; painel e relatório mensal fáceis de entender;
-   valores e o que está incluso à vista na página) e os atalhos **"Ou escolha o seu caso"**: empresa → `/bpo-financeiro/`,
-   MEI ou autônomo → cartão de Assistência financeira (`#servico-assistencia`), clínica ou consultório → `/clinicas/`. Se um serviço novo ganhar página própria, é só trocar o destino do atalho
-   (e o `data-evt`, para a medição). O texto do `<title>` da aba continua com "BPO Financeiro" (é o que o Google mostra).
-2. **CM Diagnóstico** (`#plataformas`, faixa escura logo depois do topo) — o diagnóstico como protagonista (selos
-   "Plataforma digital" e "Gratuito", benefícios, prévia do painel e botões para `/diagnostico/`). Se o diagnóstico
-   deixar de ser gratuito, altere o selo "Gratuito", o aviso do topo, o microtexto e o item do menu. A imagem
-   `assets/img/diagnostico-painel.png` é uma captura do relatório de exemplo (dados fictícios); ao mudar o visual do
-   painel, gere outra a partir de `/diagnostico/?exemplo=preciso`.
-3. **Serviços** (logo depois do diagnóstico) — BPO Financeiro (a partir de R$ 697/mês, com o que está incluso), Emissão de notas fiscais
-   (valor por faixa de notas/mês), Assistência Financeira (a partir de R$ 297), Acompanhamento Estratégico (a partir de R$ 397/mês). Um novo serviço também entra na
-   opção "Área de interesse" do formulário (`index.html`) e na lista `CONTATO_INTERESSES` de `api/index.php`.
+1. **Apresentação** (`.hero-apresentacao`, ocupa a altura da janela) — título "Financeiro organizado para *pequenos empreendedores*" (a parte do público em itálico dourado, fonte Fraunces), a frase da marca
+   "Transformamos números em decisões" na linha pequena acima, uma frase de apoio e dois botões: "Fazer o diagnóstico gratuito" e "Conhecer os serviços". O texto do `<title>` da aba continua com "BPO Financeiro" (é o que o Google mostra).
+2. **Ferramentas** (`#ferramentas`, faixa escura) — quatro cartões: CM Diagnóstico (`/diagnostico/`), Raio-X para clínicas (`/clinicas/`), Planilhas e e-books (`/infoprodutos/`) e Relatório mensal de exemplo (`/relatorio-exemplo/`).
+   Se o diagnóstico deixar de ser gratuito, altere o selo "Gratuito" do cartão, o botão do topo e a lista suspensa do menu. A imagem `assets/img/diagnostico-painel.png` segue usada em `/diagnostico/`.
+3. **Serviços** (`#servicos`) — quatro cartões com nome, preço e uma frase (BPO Financeiro a partir de R$ 697/mês, Assistência Financeira a partir de R$ 297, Acompanhamento Estratégico a partir de R$ 397/mês, Emissão de notas fiscais a partir de R$ 397/mês),
+   cada um levando ao detalhe: `/bpo-financeiro/` e `/servicos/` (âncoras `#assistencia`, `#acompanhamento`, `#notas-fiscais`). O que está incluso e as faixas de notas fiscais ficam em `servicos/index.php`;
+   os botões "Pedir orçamento" de lá voltam à página inicial com o interesse marcado (`/?interesse=Nome#contato`, tratado no começo de `assets/js/main.js`). Um novo serviço entra como cartão aqui, bloco em `/servicos/`,
+   item da lista suspensa "Serviços" (em `index.html` e em `conteudos/_layout.php`), opção "Área de interesse" do formulário (`index.html`) e lista `CONTATO_INTERESSES` de `api/index.php`.
 4. **Conteúdos** — os **3 conteúdos mais recentes** (some enquanto nada foi publicado); a lista completa fica em `/conteudos/`.
 5. **Sobre** — quem é a CM e como ela trabalha, em um parágrafo e os cinco passos (só o nome de cada um).
 6. **Contato / Relatório** — formulário para o cliente interessado preencher, com e-mail, WhatsApp e horário ao lado.
+
+**Menu do topo** (igual na página inicial e nas internas): listas suspensas **Serviços** (BPO Financeiro, Assistência, Acompanhamento, Notas fiscais, "Ver todos os serviços") e **Ferramentas** (CM Diagnóstico, Raio-X para clínicas,
+Planilhas e e-books, Relatório de exemplo), mais Conteúdos, Sobre e Contato; "Portal do Cliente" como link discreto e "Diagnóstico gratuito" como botão. As listas abrem ao passar o mouse, ao clicar ou com Enter (Esc fecha)
+e viram sanfona no celular (`assets/js/menu.js`); o menu recolhe em "hambúrguer" abaixo de 1100 px. O mesmo HTML está em `index.html` e em `conteudos/_layout.php`: ao mudar um, mude o outro.
 
 ## Painel administrativo (`/admin/`)
 
@@ -169,7 +169,7 @@ consegue baixar um arquivo enviado: para produtos pagos, entregue o arquivo pela
 aceite de cookies** e não levam dado pessoal (só o nome do evento e o local). Para conferir sem os códigos, abra a página com `?cm_debug=1` e olhe o console. No GA4 eles aparecem em
 **Relatórios > Engajamento > Eventos**, um por nome (não precisa cadastrar nada):
 
-- `nav_<item>`: cliques no menu do topo (`nav_servicos`, `nav_conteudos`, `nav_sobre`, `nav_contato`, `nav_diagnostico`, `nav_portal`).
+- `nav_<item>`: cliques no menu do topo (`nav_conteudos`, `nav_sobre`, `nav_contato`, `nav_diagnostico`, `nav_portal` e, nas listas suspensas, `nav_sub_*` (`bpo`, `assistencia`, `acompanhamento`, `notas`, `servicos_todos`, `diagnostico`, `clinicas`, `infoprodutos`, `relatorio`)).
 - `cta_hero_diagnostico`, `cta_diag_fazer`, `cta_diag_exemplo`: botões do topo e do bloco do diagnóstico. `hero_perfil_empresa`, `hero_perfil_autonomo`, `hero_perfil_clinica`: os atalhos "Ou escolha o seu caso" da primeira tela.
 - `conteudo_card` (com o `slug` do post), `conteudo_ver_todos`, `painel_interagiu` (primeira vez que mexem no painel de demonstração), `painel_ver_relatorio`,
   `servico_bpo_exemplo`, `servico_bpo_saiba_mais`, `quero_<servico>` ("Quero esse serviço"), `infoproduto_detalhes` / `_baixar` / `_comprar` / `_ver_todos`.

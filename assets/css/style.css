@@ -183,6 +183,22 @@ img { max-width: 100%; display: block; }
   transition: color .15s;
 }
 .nav a:hover { color: var(--color-olive-dark); }
+/* listas suspensas "Serviços" e "Ferramentas" (assets/js/menu.js): abrem ao passar o mouse, ao clicar ou com Enter */
+.nav-item { position: relative; }
+.nav-trigger { background: none; border: 0; padding: 0; margin: 0; font: inherit; line-height: inherit; font-size: 0.9rem; color: var(--color-text-light); cursor: pointer; display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; transition: color .15s; }
+.nav-trigger:hover, .nav-item.aberto .nav-trigger { color: var(--color-olive-dark); }
+.nav-trigger:focus-visible { outline: 2px solid var(--color-gold); outline-offset: 4px; border-radius: 4px; }
+.nav-seta { width: 6px; height: 6px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(45deg) translate(-1px, -1px); transition: transform .2s; }
+.nav-item.aberto .nav-seta { transform: rotate(-135deg) translate(-1px, -1px); }
+.nav-submenu { list-style: none; margin: 0; padding: 8px; position: absolute; top: calc(100% + 14px); left: -16px; min-width: 262px; background: #fff; border: 1px solid var(--h-line); border-radius: 14px; box-shadow: 0 18px 40px -16px rgba(46, 46, 46, .24); display: none; z-index: 120; }
+.nav-submenu::before { content: ''; position: absolute; left: 0; right: 0; top: -16px; height: 16px; } /* ponte invisível: o mouse desce até a lista sem fechá-la */
+.nav-item.aberto .nav-submenu { display: block; }
+@media (hover: hover) and (min-width: 1101px) { .nav-item:hover .nav-submenu { display: block; } }
+.nav .nav-submenu a { display: flex; justify-content: space-between; align-items: baseline; gap: 14px; padding: 10px 14px; border-radius: 10px; color: var(--color-text); font-size: 0.92rem; white-space: nowrap; }
+.nav .nav-submenu a:hover, .nav .nav-submenu a:focus-visible { background: var(--h-sage); color: var(--color-olive-dark); }
+.nav-submenu small { font-size: .66rem; letter-spacing: .08em; text-transform: uppercase; color: var(--h-gold-text); font-weight: 600; }
+.nav-sub-todos { border-top: 1px solid var(--h-line); margin-top: 6px; padding-top: 6px; }
+.nav .nav-sub-todos a { color: var(--h-gold-text); font-weight: 500; }
 .nav .nav-cta-m, .nav .nav-entrar-m { display: none; } /* cópias das ações para dentro do menu aberto (celular) */
 /* ações do topo (computador): "Portal do Cliente" como link discreto e o diagnóstico gratuito como único botão */
 .nav-acoes { display: flex; align-items: center; gap: 20px; flex: none; }
@@ -390,20 +406,6 @@ img { max-width: 100%; display: block; }
 /* Serviços e valores */
 .servicos-grid { grid-template-columns: repeat(2, 1fr); align-items: stretch; margin-top: 8px; }
 .card-servico p { flex: none; }
-/* "O que está incluso" fica recolhido (<details>): o cartão mostra só o nome, o preço e uma frase; quem quer o detalhe abre */
-.card-detalhes { margin: 18px 0 24px; border-top: 1px solid var(--h-line); padding-top: 14px; }
-.card-detalhes summary { cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; font-size: .92rem; font-weight: 500; color: var(--color-olive-dark); }
-.card-detalhes summary::-webkit-details-marker { display: none; }
-.card-detalhes summary::after { content: '+'; font-size: 1.3rem; line-height: 1; color: var(--color-gold); }
-.card-detalhes[open] summary::after { content: '\2013'; }
-.card-detalhes summary:focus-visible { outline: 2px solid var(--color-gold); outline-offset: 4px; border-radius: 4px; }
-.card-detalhes .card-lista, .card-detalhes .preco-tabela { margin-top: 16px; flex: none; }
-.card-detalhes .card-obs { margin-top: 14px; }
-.card-links { display: flex; flex-wrap: wrap; gap: 6px 20px; margin: 0 0 24px; font-size: .92rem; }
-.card-links a { color: var(--h-gold-text); font-weight: 500; text-decoration: none; }
-.card-links a::after { content: ' \2192'; }
-.card-links a:hover { text-decoration: underline; }
-.card-servico .card-btn { margin-top: auto; align-self: flex-start; }
 .card-servico .card-preco { font-size: 1.55rem; color: var(--h-gold-text); margin: 6px 0 0 !important; }
 .card-obs { font-size: 0.9rem !important; margin: 10px 0 0; }
 .card-incluso { font-size: 0.74rem !important; letter-spacing: 1.6px; text-transform: uppercase; font-weight: 600; color: var(--color-olive) !important; margin: 26px 0 14px; }
@@ -574,11 +576,11 @@ img { max-width: 100%; display: block; }
 /* Responsivo */
 /* Menu: 4 links + "Portal do Cliente" + botão do diagnóstico cabem a partir de ~940px; abaixo disso vira "hambúrguer".
    As duas ações vão para dentro do menu aberto, no fluxo normal (sem posição calculada). */
-@media (max-width: 1100px) {
+@media (max-width: 1240px) {
   .nav { gap: 20px; }
 }
 
-@media (max-width: 940px) {
+@media (max-width: 1100px) {
   .nav, .nav-acoes { display: none; }
   .nav-toggle { display: flex; }
 
@@ -605,6 +607,15 @@ img { max-width: 100%; display: block; }
     color: #fff;
   }
   .site-header.open .nav a.nav-entrar-m { display: inline-block; align-self: flex-start; font-size: 0.9rem; }
+  /* listas suspensas viram sanfona dentro do menu aberto */
+  .site-header.open .nav { max-height: calc(100vh - 62px); overflow-y: auto; }
+  .site-header.open .nav .nav-item { width: 100%; }
+  .site-header.open .nav .nav-trigger { width: 100%; justify-content: space-between; font-size: 1rem; color: var(--color-text); }
+  .site-header.open .nav .nav-submenu { position: static; display: none; min-width: 0; padding: 4px 0 0 14px; background: transparent; border: 0; box-shadow: none; }
+  .site-header.open .nav .nav-submenu::before { display: none; }
+  .site-header.open .nav .nav-item.aberto .nav-submenu { display: block; }
+  .site-header.open .nav .nav-submenu a { padding: 9px 4px; white-space: normal; }
+  .site-header.open .nav .nav-sub-todos { margin-top: 2px; padding-top: 2px; }
 }
 
 @media (max-width: 900px) {
@@ -674,9 +685,44 @@ img { max-width: 100%; display: block; }
 
 @media (max-width: 700px) { .c-grid.c-grid-home { gap: 16px; } }
 
-/* ---------- Primeira tela: uma prova rápida e os perfis numa linha só ---------- */
-.hero-prova { margin: 16px 0 0; font-size: .92rem; color: var(--color-text-light); }
-.hero-perfis-linha { margin: 22px 0 0; font-size: .92rem; color: var(--color-text-light); }
-.hero-perfis-linha a { color: var(--color-olive-dark); text-decoration: underline; text-decoration-color: #c9d0bd; text-underline-offset: 4px; padding: 2px 3px; }
-.hero-perfis-linha a:hover, .hero-perfis-linha a:focus-visible { color: var(--color-gold); text-decoration-color: var(--color-gold); }
 .card-servico { scroll-margin-top: 110px; } /* o atalho "Sou MEI ou autônomo" abre o cartão sem ficar escondido pelo cabeçalho */
+
+/* ================= Página inicial compacta: apresentação, ferramentas e serviços ================= */
+.home-compacta .section { padding: 76px 0; }
+@media (max-width: 900px) { .home-compacta .section { padding: 58px 0; } }
+
+/* primeira tela: só a apresentação, ocupando a altura da janela */
+.hero-apresentacao { min-height: calc(100vh - 66px); min-height: calc(100svh - 66px); display: flex; align-items: center; padding: 56px 0 72px; }
+.hero-apresentacao .hero-inner { width: 100%; }
+.hero-apresentacao h1 em { display: block; }
+@media (max-width: 720px) { .hero-apresentacao { min-height: calc(100vh - 59px); min-height: calc(100svh - 59px); padding: 40px 0 56px; } }
+
+/* ferramentas (faixa escura) e serviços: cartões curtos que levam a cada página */
+.section-ferramentas { position: relative; overflow: hidden; color: #f3efe6; background: linear-gradient(165deg, #48573f 0%, #34402f 100%); }
+.section-ferramentas .container { position: relative; }
+.section-ferramentas .section-eyebrow { color: #d9b979; }
+.section-ferramentas .section-eyebrow::before { background: #d9b979; }
+.section-ferramentas .section-title { color: #fff; margin-bottom: 0; }
+.tools-grid, .svc-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 30px; }
+.tool-card, .svc-card { display: flex; flex-direction: column; gap: 8px; text-decoration: none; border-radius: 16px; transition: transform .2s ease, background .2s ease, border-color .2s ease, box-shadow .2s ease; }
+.tool-card { padding: 22px; color: #f3efe6; background: rgba(255, 255, 255, .07); border: 1px solid rgba(255, 255, 255, .16); }
+.tool-card:hover, .tool-card:focus-visible { background: rgba(255, 255, 255, .12); border-color: #d9b979; transform: translateY(-2px); }
+.tool-tag { align-self: flex-start; font-size: .68rem; letter-spacing: .12em; text-transform: uppercase; font-weight: 600; color: #2e382a; background: #d9b979; border-radius: 999px; padding: 3px 10px; }
+.tool-tag-suave { background: rgba(255, 255, 255, .16); color: #f3efe6; }
+.tool-card h3 { margin: 4px 0 0; font-size: 1.1rem; color: #fff; }
+.tool-card p { margin: 0; flex: 1; font-size: .9rem; line-height: 1.55; color: rgba(243, 239, 230, .85); }
+.tool-link { margin-top: 8px; font-size: .9rem; font-weight: 500; color: #d9b979; }
+.svc-card { padding: 24px 22px; color: inherit; background: #fff; border: 1px solid var(--h-line); box-shadow: var(--h-shadow); }
+.svc-card:hover, .svc-card:focus-visible { transform: translateY(-2px); border-color: #e0d9ca; box-shadow: 0 1px 2px rgba(46, 46, 46, .04), 0 22px 44px -18px rgba(46, 46, 46, .14); }
+.svc-card .card-icon { margin-bottom: 8px; }
+.svc-card h3 { margin: 0; font-size: 1.08rem; color: var(--color-olive-dark); }
+.svc-preco { font-family: 'Fraunces', serif; font-size: 1.2rem; color: var(--h-gold-text); }
+.svc-card p { margin: 2px 0 0; flex: 1; font-size: .9rem; line-height: 1.55; color: var(--color-text-light); }
+.svc-card .tool-link { color: var(--h-gold-text); }
+.svc-rodape { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin: 32px 0 0; }
+@media (max-width: 1100px) { .tools-grid, .svc-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 560px) {
+  .tools-grid, .svc-grid { grid-template-columns: 1fr; gap: 12px; margin-top: 22px; }
+  .tool-card, .svc-card { padding: 18px; }
+  .svc-rodape .btn { width: 100%; text-align: center; }
+}

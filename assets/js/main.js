@@ -11,6 +11,20 @@ document.getElementById('nav').addEventListener('click', (e) => {
   if (e.target.tagName === 'A') header.classList.remove('open');
 });
 
+// Vindo da página de serviços (/?interesse=Nome#contato): marca o interesse no formulário e leva até ele
+(function () {
+  try {
+    const interesse = new URLSearchParams(window.location.search).get('interesse');
+    if (!interesse) return;
+    window.addEventListener('load', () => {
+      const select = document.getElementById('interesse');
+      const opcao = select && Array.from(select.options).find((o) => o.value === interesse);
+      if (opcao) select.value = opcao.value;
+      setTimeout(() => document.getElementById('contato')?.scrollIntoView({ behavior: 'smooth' }), 150);
+    });
+  } catch (e) { /* sem a pré-seleção, o formulário segue normal */ }
+})();
+
 // "Quero esse produto/serviço" (cards) e CTAs avulsos -> scroll ao form e preselect do interesse
 function preencherInteresse(interesse) {
   const select = document.getElementById('interesse');
