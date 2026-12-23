@@ -29,7 +29,7 @@ legacy-jekyll-boilerplate/  Arquivos antigos do scaffold padrão do GitHub Pages
 
 (ordem na página: Hero, CM Diagnóstico, Serviços, Conteúdos, Sobre, Contato. Saíram da página inicial: o painel interativo de demonstração, o mural do Instagram e os cartões da loja; o perfil do Instagram e a loja ficam no rodapé e em `/infoprodutos/`. Os cartões de serviço mostram só nome, preço e uma frase; "O que está incluso" fica recolhido em um `<details>`)
 
-1. **Hero** — título que diz para quem é ("Financeiro organizado para *pequenas empresas e profissionais*", com a parte do público em itálico dourado), a frase da marca
+1. **Hero** — título que diz para quem é ("Financeiro organizado para *pequenos empreendedores*", com a parte do público em itálico dourado), a frase da marca
    "Transformamos números em decisões" na linha pequena acima, o botão principal "Fazer o diagnóstico gratuito", três provas rápidas (diagnóstico gratuito em cerca de 6 minutos; painel e relatório mensal fáceis de entender;
    valores e o que está incluso à vista na página) e os atalhos **"Ou escolha o seu caso"**: empresa → `/bpo-financeiro/`,
    MEI ou autônomo → cartão de Assistência financeira (`#servico-assistencia`), clínica ou consultório → `/clinicas/`. Se um serviço novo ganhar página própria, é só trocar o destino do atalho
