@@ -151,8 +151,8 @@ img { max-width: 100%; display: block; }
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding-top: 16px;
-  padding-bottom: 16px;
+  padding-top: 11px;
+  padding-bottom: 11px;
   gap: 20px;
 }
 .logo {
@@ -162,40 +162,34 @@ img { max-width: 100%; display: block; }
   text-decoration: none;
   white-space: nowrap;
 }
-.logo-mark-img { height: 42px; width: auto; }
-.logo-divider { width: 1px; height: 30px; background: var(--color-gold); opacity: .5; }
+.logo-mark-img { height: 36px; width: auto; }
+.logo-divider { width: 1px; height: 26px; background: var(--color-gold); opacity: .5; }
 .logo-text {
   font-family: 'Inter', sans-serif;
   font-weight: 500;
-  font-size: 0.7rem;
-  letter-spacing: 1.6px;
+  font-size: 0.66rem;
+  letter-spacing: 1.5px;
   text-transform: uppercase;
   color: var(--color-olive-dark);
   line-height: 1.4;
 }
-.nav { display: flex; gap: 30px; flex: 1; justify-content: center; }
-/* páginas internas têm 8 links (com "Diagnóstico grátis" e "BPO Financeiro"): sem quebra de linha e um pouco mais juntos */
-.pg-cont .nav { gap: 18px; }
-.pg-cont .nav a { font-size: 0.9rem; }
+.nav { display: flex; gap: 28px; flex: 1; justify-content: center; }
 .nav a {
   white-space: nowrap;
   text-decoration: none;
   color: var(--color-text-light);
   font-weight: 400;
-  font-size: 0.92rem;
+  font-size: 0.9rem;
   transition: color .15s;
 }
 .nav a:hover { color: var(--color-olive-dark); }
-.nav .nav-cta-m { display: none; } /* cópia do botão do portal para dentro do menu aberto (celular) */
-.home .nav-cta {
-  white-space: nowrap;
-  background: transparent;
-  border-color: #c9d0bd;
-  color: var(--color-olive-dark);
-  padding: 10px 22px;
-  font-size: 0.88rem;
-}
-.home .nav-cta:hover { background: var(--color-olive); border-color: var(--color-olive); color: #fff; box-shadow: none; }
+.nav .nav-cta-m, .nav .nav-entrar-m { display: none; } /* cópias das ações para dentro do menu aberto (celular) */
+/* ações do topo (computador): "Portal do Cliente" como link discreto e o diagnóstico gratuito como único botão */
+.nav-acoes { display: flex; align-items: center; gap: 20px; flex: none; }
+.nav-entrar { white-space: nowrap; text-decoration: none; color: var(--color-text-light); font-size: 0.88rem; transition: color .15s; }
+.nav-entrar:hover { color: var(--color-olive-dark); }
+.nav-cta { white-space: nowrap; }
+.home .nav-cta { padding: 9px 20px; font-size: 0.88rem; }
 .nav-toggle {
   display: none;
   flex-direction: column;
@@ -568,14 +562,14 @@ img { max-width: 100%; display: block; }
 .whatsapp-float svg { width: 28px; height: 28px; fill: #fff; }
 
 /* Responsivo */
-/* Menu: com 8 links (páginas internas, incluindo "BPO Financeiro") o cabeçalho precisa de ~1130px; abaixo de 1140px vira "hambúrguer".
-   O botão do portal vai para dentro do menu aberto, no fluxo normal (sem posição calculada). */
+/* Menu: 4 links + "Portal do Cliente" + botão do diagnóstico cabem a partir de ~940px; abaixo disso vira "hambúrguer".
+   As duas ações vão para dentro do menu aberto, no fluxo normal (sem posição calculada). */
 @media (max-width: 1100px) {
   .nav { gap: 20px; }
 }
 
-@media (max-width: 1140px) {
-  .nav, .nav-cta { display: none; }
+@media (max-width: 940px) {
+  .nav, .nav-acoes { display: none; }
   .nav-toggle { display: flex; }
 
   .site-header.open .nav {
@@ -598,9 +592,9 @@ img { max-width: 100%; display: block; }
     padding: 10px 22px;
     font-size: 0.88rem;
     white-space: nowrap;
-    color: var(--color-olive-dark);
+    color: #fff;
   }
-  .home .site-header.open .nav a.nav-cta-m { background: transparent; border-color: #c9d0bd; }
+  .site-header.open .nav a.nav-entrar-m { display: inline-block; align-self: flex-start; font-size: 0.9rem; }
 }
 
 @media (max-width: 1100px) {
@@ -677,6 +671,14 @@ img { max-width: 100%; display: block; }
 
 /* ---------- Conteúdos na página inicial: os 3 mais recentes em grade ---------- */
 .c-grid.c-grid-home { margin-top: 0; }
+/* faixa única: perfil do Instagram e loja de infoprodutos, uma linha cada (substitui o mural de capas e os cartões da loja da página inicial) */
+.section-faixa { padding: 8px 0 72px; }
+.faixa-grid { display: flex; align-items: center; justify-content: space-between; gap: 28px 40px; flex-wrap: wrap; border-top: 1px solid var(--h-line); padding-top: 40px; }
+.faixa-grid .ig-perfil { flex: 0 1 460px; }
+.faixa-info { margin: 0; flex: 1 1 320px; color: var(--color-text-light); font-size: .98rem; line-height: 1.6; }
+.faixa-info strong { color: var(--color-olive-dark); font-weight: 500; }
+.faixa-info a { color: var(--color-gold); font-weight: 500; text-decoration: none; white-space: nowrap; }
+.faixa-info a:hover { text-decoration: underline; }
 @media (max-width: 700px) { .c-grid.c-grid-home { gap: 16px; } }
 
 /* ---------- Primeira tela: provas rápidas e atalhos por perfil ---------- */

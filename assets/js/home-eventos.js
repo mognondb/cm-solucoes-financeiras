@@ -4,7 +4,7 @@
  * (só o nome do evento e o local). Para conferir sem os códigos: abra a página com ?cm_debug=1 e olhe o console.
  *
  * Eventos (aparecem em Relatórios > Engajamento > Eventos do GA4, um por nome):
- *   nav_<item>              clique no menu do topo (nav_sobre, nav_conteudos, nav_painel, nav_servicos, nav_bpo, nav_infoprodutos, nav_contato, nav_portal)
+ *   nav_<item>              clique no menu do topo (nav_servicos, nav_conteudos, nav_sobre, nav_contato, nav_diagnostico, nav_portal)
  *   cta_hero_diagnostico    botão principal do topo; cta_diag_*: botões do bloco do diagnóstico
  *   hero_perfil_empresa / _autonomo / _clinica   atalhos "Ou escolha o seu caso", na primeira tela
  *   conteudo_card           clique num dos 3 posts (parâmetro "slug"); conteudo_ver_todos

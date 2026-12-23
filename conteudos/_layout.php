@@ -85,7 +85,7 @@ function cmAbrir(array $o): void {
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/css/style.css?v=25">
+<link rel="stylesheet" href="/assets/css/style.css?v=26">
 <link rel="stylesheet" href="/assets/css/conteudos.css?v=<?= CM_V_CSS ?>">
 <?php foreach ((array)($o['css'] ?? []) as $href): ?><link rel="stylesheet" href="<?= blogEsc($href) ?>">
 <?php endforeach; ?>
@@ -104,19 +104,19 @@ function cmAbrir(array $o): void {
       <span class="logo-text">Soluções<br>Financeiras</span>
     </a>
 
-    <nav class="nav" id="nav">
-      <a href="/diagnostico/" class="nav-destaque"<?= $ativo === 'diagnostico' ? ' aria-current="page"' : '' ?>>Diagnóstico grátis</a>
-      <?= $link('/#sobre', 'Sobre') ?>
-      <?= $link('/conteudos/', BLOG_NOME_PUBLICO, 'conteudos') ?>
-      <?= $link('/#painel', 'Painel') ?>
+    <nav class="nav" id="nav" aria-label="Principal">
       <?= $link('/#servicos', 'Serviços') ?>
-      <?= $link('/bpo-financeiro/', 'BPO Financeiro', 'bpo') ?>
-      <?= $link('/#infoprodutos', 'Infoprodutos', 'infoprodutos') ?>
+      <?= $link('/conteudos/', BLOG_NOME_PUBLICO, 'conteudos') ?>
+      <?= $link('/#sobre', 'Sobre') ?>
       <?= $link('/#contato', 'Contato') ?>
-      <a href="/portal/index.html" class="btn btn-primary nav-cta-m">Portal do Cliente</a>
+      <a href="/diagnostico/" class="btn btn-primary nav-cta-m nav-cta-dg"<?= $ativo === 'diagnostico' ? ' aria-current="page"' : '' ?>>Diagnóstico gratuito</a>
+      <a href="/portal/index.html" class="nav-entrar-m">Portal do Cliente</a>
     </nav>
 
-    <a href="/portal/index.html" class="btn btn-primary nav-cta">Portal do Cliente</a>
+    <div class="nav-acoes">
+      <a href="/portal/index.html" class="nav-entrar">Portal do Cliente</a>
+      <a href="/diagnostico/" class="btn btn-primary nav-cta"<?= $ativo === 'diagnostico' ? ' aria-current="page"' : '' ?>>Diagnóstico gratuito</a>
+    </div>
 
     <button class="nav-toggle" id="navToggle" aria-label="Abrir menu" aria-expanded="false">
       <span></span><span></span><span></span>
@@ -143,7 +143,6 @@ function cmFechar(array $o = []): void {
       <a href="/diagnostico/">Diagnóstico gratuito</a>
       <a href="/#sobre">Sobre</a>
       <a href="/conteudos/"><?= blogEsc(BLOG_NOME_PUBLICO) ?></a>
-      <a href="/#painel">Painel</a>
       <a href="/relatorio-exemplo/">Relatório de exemplo</a>
       <a href="/#servicos">Serviços</a>
       <a href="/bpo-financeiro/">BPO Financeiro</a>

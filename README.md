@@ -27,7 +27,7 @@ legacy-jekyll-boilerplate/  Arquivos antigos do scaffold padrão do GitHub Pages
 
 ## Seções da página
 
-(ordem na página: Hero, CM Diagnóstico, Conteúdos, Sobre, Instagram, Painel, Serviços, Infoprodutos, Contato)
+(ordem na página: Hero, CM Diagnóstico, Serviços, Conteúdos, faixa Instagram + Infoprodutos, Sobre, Contato; o painel interativo de demonstração saiu da página inicial)
 
 1. **Hero** — título que diz para quem é ("Financeiro organizado para *pequenas empresas e profissionais*", com a parte do público em itálico dourado), a frase da marca
    "Transformamos números em decisões" na linha pequena acima, o botão principal "Fazer o diagnóstico gratuito", três provas rápidas (diagnóstico gratuito em cerca de 6 minutos; painel e relatório mensal fáceis de entender;
@@ -39,16 +39,13 @@ legacy-jekyll-boilerplate/  Arquivos antigos do scaffold padrão do GitHub Pages
    deixar de ser gratuito, altere o selo "Gratuito", o aviso do topo, o microtexto e o item do menu. A imagem
    `assets/img/diagnostico-painel.png` é uma captura do relatório de exemplo (dados fictícios); ao mudar o visual do
    painel, gere outra a partir de `/diagnostico/?exemplo=preciso`.
-3. **Conteúdos** — os **3 conteúdos mais recentes**, logo depois do diagnóstico (some enquanto nada foi publicado); a lista completa fica em `/conteudos/`.
-4. **Sobre** — quem é a CM e como ela trabalha.
-5. **Instagram** — capas das últimas publicações (veja "Instagram na página inicial", abaixo); depois vem o **Painel**, o dashboard interativo de demonstração.
-6. **Serviços** — BPO Financeiro (a partir de R$ 697/mês, com o que está incluso), Emissão de notas fiscais
+3. **Serviços** (logo depois do diagnóstico) — BPO Financeiro (a partir de R$ 697/mês, com o que está incluso), Emissão de notas fiscais
    (valor por faixa de notas/mês), Assistência Financeira (a partir de R$ 297), Acompanhamento Estratégico (a partir de R$ 397/mês). Um novo serviço também entra na
    opção "Área de interesse" do formulário (`index.html`) e na lista `CONTATO_INTERESSES` de `api/index.php`.
-7. **Infoprodutos** — planilhas gratuitas e produtos pagos (Hotmart), carregados do
-   servidor do painel (ou de `assets/data/infoprodutos.json` como fallback), mais as páginas de venda
-   criadas na aba "Conteúdos" com o tipo "Infoproduto".
-8. **Contato / Relatório** — formulário para o cliente interessado preencher.
+4. **Conteúdos** — os **3 conteúdos mais recentes** (some enquanto nada foi publicado); a lista completa fica em `/conteudos/`.
+5. **Faixa Instagram + Infoprodutos** (`#infoprodutos`) — uma linha só: o perfil `@cm.financeiro` com o botão "Seguir" e um convite para os materiais (`/infoprodutos/`). Os cartões da loja saíram da página inicial; planilhas, e-books e cursos (carregados do painel, com `assets/data/infoprodutos.json` de reserva, mais as páginas de venda do tipo "Infoproduto") ficam em `/infoprodutos/`.
+6. **Sobre** — quem é a CM e como ela trabalha, em um parágrafo e os cinco passos.
+7. **Contato / Relatório** — formulário para o cliente interessado preencher.
 
 ## Painel administrativo (`/admin/`)
 
@@ -173,7 +170,7 @@ consegue baixar um arquivo enviado: para produtos pagos, entregue o arquivo pela
 aceite de cookies** e não levam dado pessoal (só o nome do evento e o local). Para conferir sem os códigos, abra a página com `?cm_debug=1` e olhe o console. No GA4 eles aparecem em
 **Relatórios > Engajamento > Eventos**, um por nome (não precisa cadastrar nada):
 
-- `nav_<item>`: cliques no menu do topo (`nav_sobre`, `nav_conteudos`, `nav_painel`, `nav_servicos`, `nav_bpo`, `nav_infoprodutos`, `nav_contato`, `nav_portal`).
+- `nav_<item>`: cliques no menu do topo (`nav_servicos`, `nav_conteudos`, `nav_sobre`, `nav_contato`, `nav_diagnostico`, `nav_portal`).
 - `cta_hero_diagnostico`, `cta_diag_fazer`, `cta_diag_exemplo`: botões do topo e do bloco do diagnóstico. `hero_perfil_empresa`, `hero_perfil_autonomo`, `hero_perfil_clinica`: os atalhos "Ou escolha o seu caso" da primeira tela.
 - `conteudo_card` (com o `slug` do post), `conteudo_ver_todos`, `painel_interagiu` (primeira vez que mexem no painel de demonstração), `painel_ver_relatorio`,
   `servico_bpo_exemplo`, `servico_bpo_saiba_mais`, `quero_<servico>` ("Quero esse serviço"), `infoproduto_detalhes` / `_baixar` / `_comprar` / `_ver_todos`.
@@ -189,7 +186,7 @@ a capa inteira (200 a 300 KB) continua sendo a da página do produto e a do comp
 
 ### Instagram na página inicial (aba "Instagram" do painel)
 
-A página inicial tem uma seção **Instagram** (entre "Conteúdos" e "Painel") com o perfil `@cm.financeiro`, o botão "Seguir" e as **capas das 4 publicações mais
+**Atenção:** desde a reorganização da página inicial o mural de capas **não aparece mais na home**: ela mostra só o perfil `@cm.financeiro` com o botão "Seguir" (faixa `#infoprodutos`). A aba "Instagram" do painel continua funcionando e a API `/api/instagram` segue no ar, caso o mural volte. Como era: uma seção com o perfil, o botão "Seguir" e as **capas das 4 publicações mais
 recentes**. Cada capa é uma imagem guardada no próprio site e abre a publicação no Instagram. **O site não carrega nenhum script do Instagram nem de
 terceiros** (sem cookie novo, sem chave de API, sem mudar a política de privacidade): por isso o mural é cadastrado à mão, em um minuto por post.
 

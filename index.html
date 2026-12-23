@@ -28,8 +28,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/style.css?v=29">
-<link rel="stylesheet" href="assets/css/dashboard.css?v=5">
+<link rel="stylesheet" href="assets/css/style.css?v=30">
 <link rel="stylesheet" href="assets/css/conteudos.css?v=7">
 <script type="application/ld+json">
 {
@@ -177,18 +176,19 @@
       <span class="logo-text">Soluções<br>Financeiras</span>
     </a>
 
-    <nav class="nav" id="nav">
-      <a href="#sobre" data-evt="nav_sobre">Sobre</a>
-      <a href="conteudos/" data-conteudos-link data-evt="nav_conteudos">Conteúdos</a>
-      <a href="#painel" data-evt="nav_painel">Painel</a>
+    <nav class="nav" id="nav" aria-label="Principal">
       <a href="#servicos" data-evt="nav_servicos">Serviços</a>
-      <a href="bpo-financeiro/" data-evt="nav_bpo">BPO Financeiro</a>
-      <a href="#infoprodutos" data-evt="nav_infoprodutos">Infoprodutos</a>
+      <a href="conteudos/" data-conteudos-link data-evt="nav_conteudos">Conteúdos</a>
+      <a href="#sobre" data-evt="nav_sobre">Sobre</a>
       <a href="#contato" data-evt="nav_contato">Contato</a>
-      <a href="portal/index.html" class="btn btn-primary nav-cta-m" data-evt="nav_portal">Portal do Cliente</a>
+      <a href="diagnostico/" class="btn btn-primary nav-cta-m nav-cta-dg" data-evt="nav_diagnostico">Diagnóstico gratuito</a>
+      <a href="portal/index.html" class="nav-entrar-m" data-evt="nav_portal">Portal do Cliente</a>
     </nav>
 
-    <a href="portal/index.html" class="btn btn-primary nav-cta" data-evt="nav_portal">Portal do Cliente</a>
+    <div class="nav-acoes">
+      <a href="portal/index.html" class="nav-entrar" data-evt="nav_portal">Portal do Cliente</a>
+      <a href="diagnostico/" class="btn btn-primary nav-cta" data-evt="nav_diagnostico">Diagnóstico gratuito</a>
+    </div>
 
     <button class="nav-toggle" id="navToggle" aria-label="Abrir menu" aria-expanded="false">
       <span></span><span></span><span></span>
@@ -255,106 +255,6 @@
         </figure>
       </div>
 
-    </div>
-  </section>
-
-  <!-- CONTEÚDOS (os 3 mais recentes, logo depois do diagnóstico; a lista completa fica em /conteudos/). Só aparece depois da primeira publicação. -->
-  <section id="conteudos" class="section section-conteudos" hidden>
-    <div class="container">
-      <p class="section-eyebrow">Conteúdos</p>
-      <h2 class="section-title">Para entender melhor o financeiro do seu negócio</h2>
-      <p class="section-sub">
-        Os conteúdos mais recentes do blog da CM, sobre gestão financeira para o dia a dia da empresa.
-      </p>
-      <div id="conteudoDestaque" class="c-grid c-grid-home"></div>
-      <p class="conteudos-mais"><a href="conteudos/" class="btn btn-outline" data-evt="conteudo_ver_todos">Ver todos os conteúdos</a></p>
-    </div>
-  </section>
-
-  <!-- SOBRE -->
-  <section id="sobre" class="section section-alt">
-    <div class="container">
-      <p class="section-eyebrow">Quem somos</p>
-      <h2 class="section-title">Mais do que organizar números, ajudamos empresas a entender o próprio negócio</h2>
-      <div class="sobre-grid">
-        <p class="sobre-texto">
-          A <strong>CM Soluções Financeiras</strong> nasceu para ajudar empresas e profissionais
-          a terem mais organização, clareza e controle sobre o financeiro.
-        </p>
-        <p class="sobre-eyebrow">Nosso propósito</p>
-        <p class="sobre-texto">
-          Tornar o financeiro mais simples de entender, mais organizado de acompanhar e mais
-          estratégico para o negócio.
-        </p>
-      </div>
-
-      <h3 class="subtitulo">Nosso jeito de trabalhar</h3>
-      <div class="jornada">
-        <div class="jornada-linha" aria-hidden="true"></div>
-        <div class="jornada-passo">
-          <div class="jornada-no"><span class="jornada-num">1</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="6"/><line x1="20" y1="20" x2="14.65" y2="14.65"/></svg></div>
-          <h4>Entender</h4>
-          <p>Conhecemos o negócio, sua realidade e seus objetivos.</p>
-        </div>
-        <div class="jornada-passo">
-          <div class="jornada-no"><span class="jornada-num">2</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a1 1 0 0 1 1-1h4l2 2h10a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7z"/></svg></div>
-          <h4>Organizar</h4>
-          <p>Estruturamos informações, processos e rotina financeira.</p>
-        </div>
-        <div class="jornada-passo">
-          <div class="jornada-no"><span class="jornada-num">3</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="20" x2="20" y2="20"/><rect x="6" y="13" width="3" height="7"/><rect x="11" y="9" width="3" height="11"/><rect x="16" y="5" width="3" height="15"/></svg></div>
-          <h4>Analisar</h4>
-          <p>Transformamos os números em informações que realmente importam.</p>
-        </div>
-        <div class="jornada-passo">
-          <div class="jornada-no"><span class="jornada-num">4</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="0.9" fill="currentColor" stroke="none"/></svg></div>
-          <h4>Decidir</h4>
-          <p>Apoiamos decisões com mais clareza e segurança.</p>
-        </div>
-        <div class="jornada-passo">
-          <div class="jornada-no"><span class="jornada-num">5</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="4,17 10,11 14,15 20,7"/><polyline points="14,7 20,7 20,13"/></svg></div>
-          <h4>Crescer</h4>
-          <p>Criamos uma base financeira que acompanha o crescimento do negócio.</p>
-        </div>
-      </div>
-      <p class="callout">O financeiro deixa de ser apenas uma obrigação e passa a ser uma ferramenta de gestão.</p>
-    </div>
-  </section>
-
-  <!-- INSTAGRAM: capas das últimas publicações, cadastradas na aba "Instagram" do painel (/api/instagram). Só aparece se houver capas. Nenhum script do Instagram é carregado. -->
-  <section id="instagram" class="section ig-mural" hidden>
-    <div class="container">
-      <div class="ig-topo">
-        <div>
-          <p class="section-eyebrow">Instagram</p>
-          <h2 class="section-title">Acompanhe a CM no dia a dia</h2>
-          <p class="section-sub">Dicas curtas de gestão financeira e os novos conteúdos do site, direto no seu feed.</p>
-        </div>
-        <div class="ig-perfil">
-          <span class="ig-avatar"><img src="assets/img/logo-cm.png" alt="" loading="lazy"></span>
-          <span class="ig-perfil-txt"><strong>@cm.financeiro</strong><span>CM Soluções Financeiras</span></span>
-          <a class="btn btn-primary" href="https://www.instagram.com/cm.financeiro" target="_blank" rel="noopener" data-ig="perfil">Seguir</a>
-        </div>
-      </div>
-      <div class="ig-grade" id="igGrade"></div>
-      <p class="ig-rodape"><a class="btn btn-outline" href="https://www.instagram.com/cm.financeiro" target="_blank" rel="noopener" data-ig="todas">Ver todas as publicações</a></p>
-    </div>
-  </section>
-
-  <!-- PAINEL INTERATIVO -->
-  <section id="painel" class="section section-painel">
-    <div class="container">
-      <p class="section-eyebrow">Veja na prática</p>
-      <h2 class="section-title">Seu financeiro num painel que você entende</h2>
-      <p class="section-sub">
-        É assim que os resultados da sua empresa podem chegar até você. Experimente:
-        clique nos meses, nas categorias e nos indicadores — tudo se filtra junto.
-      </p>
-      <div class="dash" id="dash" aria-label="Painel financeiro interativo com dados fictícios">
-        <noscript><p class="dash-noscript">Ative o JavaScript para explorar o painel interativo.</p></noscript>
-      </div>
-      <p class="dash-note">Painel ilustrativo, com dados fictícios de uma empresa modelo.</p>
-      <p class="conteudos-mais"><a href="relatorio-exemplo/" class="btn btn-outline" data-evt="painel_ver_relatorio">Ver um relatório completo de exemplo</a></p>
     </div>
   </section>
 
@@ -438,24 +338,75 @@
     </div>
   </section>
 
-  <!-- INFOPRODUTOS -->
-  <section id="infoprodutos" class="section section-alt">
+  <!-- CONTEÚDOS (os 3 mais recentes; a lista completa fica em /conteudos/). Só aparece depois da primeira publicação. -->
+  <section id="conteudos" class="section section-conteudos" hidden>
     <div class="container">
-      <p class="section-eyebrow">Loja de Infoprodutos</p>
-      <h2 class="section-title">Planilhas, e-books e cursos</h2>
+      <p class="section-eyebrow">Conteúdos</p>
+      <h2 class="section-title">Para entender melhor o financeiro do seu negócio</h2>
       <p class="section-sub">
-        Materiais práticos para colocar o financeiro da sua empresa em ordem — gratuitos e pagos.
+        Os conteúdos mais recentes do blog da CM, sobre gestão financeira para o dia a dia da empresa.
       </p>
+      <div id="conteudoDestaque" class="c-grid c-grid-home"></div>
+      <p class="conteudos-mais"><a href="conteudos/" class="btn btn-outline" data-evt="conteudo_ver_todos">Ver todos os conteúdos</a></p>
+    </div>
+  </section>
 
-      <div class="cards-grid cards-grid-info" id="infoprodutosGrid">
-        <p class="loading-placeholder">Carregando produtos...</p>
+  <!-- FAIXA: Instagram e loja de infoprodutos, em uma linha cada. Os cartões da loja e o mural de capas do Instagram saíram da página inicial; ficam em /infoprodutos/ e no perfil. -->
+  <section id="infoprodutos" class="section section-faixa">
+    <div class="container faixa-grid">
+      <div class="ig-perfil" id="instagram">
+        <span class="ig-avatar"><img src="assets/img/logo-cm.png" alt="" loading="lazy"></span>
+        <span class="ig-perfil-txt"><strong>@cm.financeiro</strong><span>Dicas curtas de gestão financeira no Instagram</span></span>
+        <a class="btn btn-primary" href="https://www.instagram.com/cm.financeiro" target="_blank" rel="noopener" data-ig="perfil">Seguir</a>
       </div>
-      <p class="conteudos-mais"><a href="infoprodutos/" class="btn btn-outline" data-evt="infoproduto_ver_todos">Ver todos os materiais</a></p>
-
-      <p class="info-nota">
-        Os produtos pagos são processados por uma plataforma de pagamento externa.
-        Ao clicar em "Comprar agora" você será redirecionado para o checkout seguro.
+      <p class="faixa-info">
+        <strong>Planilhas, e-books e cursos</strong> para organizar o financeiro, gratuitos e pagos.
+        <a href="infoprodutos/" data-evt="infoproduto_ver_todos">Ver materiais <span aria-hidden="true">→</span></a>
       </p>
+    </div>
+  </section>
+
+  <!-- SOBRE -->
+  <section id="sobre" class="section section-alt">
+    <div class="container">
+      <p class="section-eyebrow">Quem somos</p>
+      <h2 class="section-title">Mais do que organizar números, ajudamos empresas a entender o próprio negócio</h2>
+      <div class="sobre-grid">
+        <p class="sobre-texto">
+          A <strong>CM Soluções Financeiras</strong> nasceu para ajudar empresas e profissionais a terem mais organização,
+          clareza e controle sobre o financeiro: mais simples de entender, mais organizado de acompanhar e mais estratégico para o negócio.
+        </p>
+      </div>
+
+      <h3 class="subtitulo">Nosso jeito de trabalhar</h3>
+      <div class="jornada">
+        <div class="jornada-linha" aria-hidden="true"></div>
+        <div class="jornada-passo">
+          <div class="jornada-no"><span class="jornada-num">1</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="6"/><line x1="20" y1="20" x2="14.65" y2="14.65"/></svg></div>
+          <h4>Entender</h4>
+          <p>Conhecemos o negócio, sua realidade e seus objetivos.</p>
+        </div>
+        <div class="jornada-passo">
+          <div class="jornada-no"><span class="jornada-num">2</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a1 1 0 0 1 1-1h4l2 2h10a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7z"/></svg></div>
+          <h4>Organizar</h4>
+          <p>Estruturamos informações, processos e rotina financeira.</p>
+        </div>
+        <div class="jornada-passo">
+          <div class="jornada-no"><span class="jornada-num">3</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="20" x2="20" y2="20"/><rect x="6" y="13" width="3" height="7"/><rect x="11" y="9" width="3" height="11"/><rect x="16" y="5" width="3" height="15"/></svg></div>
+          <h4>Analisar</h4>
+          <p>Transformamos os números em informações que realmente importam.</p>
+        </div>
+        <div class="jornada-passo">
+          <div class="jornada-no"><span class="jornada-num">4</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="0.9" fill="currentColor" stroke="none"/></svg></div>
+          <h4>Decidir</h4>
+          <p>Apoiamos decisões com mais clareza e segurança.</p>
+        </div>
+        <div class="jornada-passo">
+          <div class="jornada-no"><span class="jornada-num">5</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="4,17 10,11 14,15 20,7"/><polyline points="14,7 20,7 20,13"/></svg></div>
+          <h4>Crescer</h4>
+          <p>Criamos uma base financeira que acompanha o crescimento do negócio.</p>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -552,12 +503,11 @@
       <a href="diagnostico/">Diagnóstico gratuito</a>
       <a href="#sobre">Sobre</a>
       <a href="conteudos/" data-conteudos-link>Conteúdos</a>
-      <a href="#painel">Painel</a>
       <a href="relatorio-exemplo/">Relatório de exemplo</a>
       <a href="#servicos">Serviços</a>
       <a href="bpo-financeiro/">BPO Financeiro</a>
       <a href="clinicas/">Raio-X para clínicas</a>
-      <a href="#infoprodutos">Infoprodutos</a>
+      <a href="infoprodutos/">Infoprodutos</a>
       <a href="#contato">Contato</a>
     </div>
     <div class="footer-col">
@@ -589,6 +539,5 @@
 <script src="assets/js/analytics.js?v=6"></script>
 <script src="assets/js/home-eventos.js?v=1"></script>
 <script src="assets/js/contato.js?v=1"></script>
-<script src="assets/js/dashboard.js?v=4"></script>
 </body>
 </html>
