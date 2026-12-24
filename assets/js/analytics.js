@@ -20,9 +20,9 @@
     ga4: 'G-7YC0NGWX7S',     // Google Analytics 4: ID de medição (fluxo "Cmfin")
     googleAds: 'AW-18620266448', // Google Ads: ID da conta, ex.: 'AW-123456789'
     googleAdsRotulos: {      // Google Ads: rótulo (label) de cada conversão criada, ex.: 'AbCdEfGhIjK'
-      lead: 'mKlXCM_43cgdENDv6q5F', //   contato enviado pelo formulário (ação "Visualização de página" criada no Google Ads)
-      whatsapp: '',          //   clique no WhatsApp
-      diagnostico: ''        //   diagnóstico concluído
+      lead: 'mKlXCM_43cgdENDv6q5F', //   contato enviado pelo formulário (ação "Contato enviado pelo site")
+      whatsapp: 'wRgnCJO77tMdENDv6q5F', //   clique no WhatsApp (ação "Clique no WhatsApp", secundária: só observa)
+      diagnostico: 'RpgZCJXp4NMdENDv6q5F' //   diagnóstico concluído (ação "Diagnóstico concluído")
     },
     metaPixel: ''            // Meta (Instagram/Facebook): ID do pixel, ex.: '123456789012345'
   };
