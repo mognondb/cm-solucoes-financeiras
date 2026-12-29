@@ -68,7 +68,7 @@ cmAbrir([
     <div class="ex-galeria">
       <?php foreach ($telas as $i => [$arq, $titulo, $texto, $alt]): ?>
       <figure>
-        <img src="<?= blogEsc($img . $arq . '?v=4') ?>" width="1400" height="926" alt="<?= blogEsc($alt) ?>" data-zoom<?= $i > 1 ? ' loading="lazy"' : '' ?> decoding="async">
+        <img src="<?= blogEsc($img . $arq . '?v=5') ?>" width="1400" height="926" alt="<?= blogEsc($alt) ?>" data-zoom<?= $i > 1 ? ' loading="lazy"' : '' ?> decoding="async">
         <figcaption><strong><?= blogEsc($titulo) ?></strong><?= blogEsc($texto) ?></figcaption>
       </figure>
       <?php endforeach; ?>

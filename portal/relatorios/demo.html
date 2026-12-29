@@ -182,7 +182,7 @@ table.t{border-collapse:collapse;width:100%;font-size:12.5px}
 .rsec{margin-top:16px;break-inside:avoid}.rsec h2{color:#5f6f52;border-bottom:2px solid #c9a66b;padding-bottom:4px;font-size:13px}.big{font-size:26px;font-weight:800;margin:4px 0;color:#3f4c39}
 .report .small{color:#5d5d54}.report .tag.c01{background:#5f6f52}.report .tag.c02{background:#a8761b}
 @media print{.rhead{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
-@media (max-width:900px){.shell{grid-template-columns:1fr}aside{position:fixed;left:-260px;width:240px;z-index:40;transition:.2s}body.navopen aside{left:0}#menu{display:inline-block}.grid2,.grid3{grid-template-columns:1fr}main{padding:14px 16px 60px}.top{padding:10px 16px}ul.alerts li{grid-template-columns:1fr}}
+@media (max-width:900px){.shell{grid-template-columns:1fr}aside{position:fixed;left:-260px;width:240px;z-index:40;transition:.2s}body.navopen aside{left:0}.grid2,.grid3{grid-template-columns:1fr}main{padding:14px 16px 60px}.top{padding:10px 16px}ul.alerts li{grid-template-columns:1fr}}
 @media print{
   aside,.top,.noprint,#modal,#toast{display:none!important}.shell{display:block}main{padding:0;max-width:none}
   body{background:#fff}.report{border:0;padding:0;max-width:none}.t th{position:static}.twrap{overflow:visible}.chart .s0{stroke:#13708f}
@@ -297,6 +297,48 @@ a.mudo{color:inherit;pointer-events:none;cursor:default;text-decoration:none}
   .fl-c small{display:inline}
   .card>.ch .mesnav b{min-width:120px}
 }
+/* ---- acabamento: título com filete, entrada suave, foco, topo translúcido ---- */
+:focus-visible{outline:2px solid var(--brand2);outline-offset:2px}
+.top{background:color-mix(in srgb,var(--panel) 90%,transparent);-webkit-backdrop-filter:saturate(1.3) blur(10px);backdrop-filter:saturate(1.3) blur(10px)}
+.vhead h1::after{content:"";display:block;width:34px;height:3px;border-radius:3px;background:var(--accent);margin-top:9px}
+.seg{border-radius:10px;box-shadow:0 1px 2px rgba(25,32,42,.04)}.seg button{transition:background .15s,color .15s}.seg button:not(.on):hover{background:var(--line2)}
+.btn{border-radius:8px;transition:border-color .15s,background .15s}
+.card{transition:box-shadow .2s}
+@keyframes subir{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+main.entra>*{animation:subir .3s ease both}
+@media (prefers-reduced-motion:reduce){main.entra>*{animation:none}}
+/* ---- celular: cabeçalho de uma linha, "atualizado em" fora do topo, barra de abas embaixo ---- */
+.top-brand,.ver-info-m,#tabbar{display:none}
+@media (max-width:900px){
+  .top{padding:8px 14px;gap:8px 12px;align-items:center;border-bottom:1px solid var(--line)}
+  #menu,.top .grow,#ver-info,#navtoggle{display:none}
+  .top-brand{display:flex;align-items:center;gap:9px;min-width:0}
+  .top-brand img{width:34px;height:34px;border-radius:50%;box-shadow:0 0 0 1.5px var(--gold);flex:none}
+  .top-brand b{font-size:15px;letter-spacing:-.01em;white-space:nowrap}
+  #cnpj-switch{margin-left:auto}#cnpj-switch button{padding:6px 10px;font-size:12.5px}
+  #base-ctl{order:5;flex:1 1 auto}
+  #ver-cliente{order:6}
+  .ver-info-m{display:block;padding:10px 16px 0;font-size:12px;color:var(--ink3);line-height:1.4}
+  .ver-info-m::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--pos);margin-right:7px;vertical-align:1px}
+  main{padding:12px 16px 104px}
+  aside{width:286px;left:-300px;box-shadow:none;transition:left .22s ease,box-shadow .22s ease;padding-top:22px}
+  body.navopen aside{box-shadow:8px 0 40px rgba(10,15,22,.35)}
+  body.navopen::after{content:"";position:fixed;inset:0;background:rgba(10,15,22,.5);z-index:39}
+  #tabbar{display:flex;justify-content:center;position:fixed;left:0;right:0;bottom:0;z-index:30;gap:2px;background:var(--panel);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -8px 24px rgba(25,32,42,.07)}
+  #tabbar a,#tabbar button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;border:0;background:none;color:var(--ink3);font:inherit;font-size:11px;font-weight:600;padding:7px 2px;border-radius:12px;cursor:pointer;text-decoration:none;min-width:0;max-width:140px}
+  #tabbar svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  #tabbar .on{color:var(--brand2);background:var(--accentbg)}
+  #toast{bottom:92px}
+  .vhead{margin-bottom:10px}.vright{margin-top:4px;gap:8px}
+  .strip{display:grid;grid-template-columns:1fr 1fr;gap:14px 16px;padding:14px 16px}.strip .it .v{font-size:19px}
+  .hero-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px;border-left:0;border-top:1px solid var(--line2);padding:14px 0 0;width:100%}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.kpi{padding:9px 10px}.kpi .kv{font-size:17px}.kpi .kp{font-size:11px}
+  .tabs{flex-wrap:nowrap;overflow-x:auto;margin:0 -16px 14px;padding:2px 16px;scrollbar-width:none;scroll-snap-type:x proximity}
+  .tabs::-webkit-scrollbar{display:none}.tabbtn{flex:none;scroll-snap-align:start;padding:7px 14px}
+  .card{padding:16px}
+}
+@media (max-width:620px){.card>.ch:has(.mesnav){flex-wrap:wrap;gap:8px}.card>.ch:has(.mesnav) .mesnav{width:100%;justify-content:space-between}}
+@media print{#tabbar,.ver-info-m,.top-brand{display:none!important}}
 .pub-aviso{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:9px 22px;background:var(--accentbg);border-bottom:1px solid var(--line);font-size:12.5px;color:var(--ink2)}
 .pub-aviso[hidden]{display:none}
 .pub-aviso span{flex:1 1 320px}
@@ -314,15 +356,18 @@ a.mudo{color:inherit;pointer-events:none;cursor:default;text-decoration:none}
   <div>
     <div class="pub-aviso" id="pubAviso" hidden><span><b>Relatório de exemplo.</b> A empresa e todos os números são fictícios: é só para você ver como o relatório mensal da CM funciona.</span><a href="/relatorio-exemplo/">Sobre este relatório</a><a class="pub-cta" href="/diagnostico/">Fazer o diagnóstico gratuito</a></div>
     <div class="top">
-      <button class="btn" id="menu">☰</button>
+      <button class="btn" id="menu" aria-label="Abrir menu">☰</button>
+      <div class="top-brand"><img id="top-logo" alt=""><b id="top-nome"></b></div>
       <div class="seg" id="cnpj-switch"><button data-c="01">CNPJ 01</button><button data-c="02">CNPJ 02</button><button data-c="C">Consolidado</button></div>
       <span id="base-ctl"><label class="small">Data-base <input type="month" id="base-date"></label><button class="btn sm" id="base-today">Hoje</button></span>
       <button class="btn sm" id="ver-cliente" hidden title="Ver o relatório exatamente como o cliente vê">Ver como cliente</button>
       <div class="grow"></div><div id="ver-info"></div>
     </div>
+    <div id="ver-info-m" class="ver-info-m"></div>
     <main id="main"></main>
   </div>
 </div>
+<nav id="tabbar" aria-label="Menu principal"></nav>
 <div id="modal" onclick="if(event.target===this)closeModal()"></div>
 <div id="toast"></div>
 <div id="tip"></div>
@@ -1664,16 +1709,30 @@ function renderNav() {
 function go(view) { view = navTarget(view); if (!podeVer(view)) view = 'resumo'; S.ui.view = view; render(); window.scrollTo(0, 0); }
 window.addEventListener('hashchange', () => { const v = navTarget(location.hash.slice(1)); if (podeVer(v)) go(v); });
 
+/* celular: barra de abas fixa embaixo com as telas mais usadas; "Mais" abre o menu completo */
+function renderTabbar() {
+  const el = $('#tabbar'); if (!el) return;
+  const nomes = { resumo: 'Resumo', fechamento: 'Fechamento', contas: 'Contas', obrasres: 'Obras' };
+  const ids = Object.keys(nomes).filter(podeVer), icone = Object.fromEntries(NAV.map(n => [n[0], n[2]]));
+  const naBarra = ids.includes(S.ui.view);
+  el.innerHTML = ids.map(id => `<a href="#${id}" class="${S.ui.view === id ? 'on' : ''}"><svg viewBox="0 0 24 24"><path d="${icone[id]}"/></svg><span>${nomes[id]}</span></a>`).join('')
+    + `<button type="button" id="tab-mais" class="${naBarra ? '' : 'on'}" aria-label="Mais telas"><svg viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h14"/></svg><span>Mais</span></button>`;
+  $('#tab-mais').onclick = () => document.body.classList.toggle('navopen');
+}
+let telaAnterior = null;
 function render() {
   if (!podeVer(S.ui.view)) S.ui.view = 'resumo';
   document.body.classList.toggle('modo-cliente', modoCliente());
   renderNav();
+  renderTabbar();
   const v = activeVersion();
   $('#ver-info').innerHTML = !v ? 'Nenhuma base importada' : modoCliente() ? `Atualizado em <b>${U.dt(v.at)}</b>` : `Base: <b>${U.esc(v.label)}</b> · importada em ${U.dt(v.at)}`;
+  const vm = $('#ver-info-m'); if (vm) vm.innerHTML = $('#ver-info').innerHTML;
   const vc = $('#ver-cliente'); if (vc) { vc.hidden = !isAdmin(); vc.textContent = S.ui.verComoCliente ? '← Voltar à visão da CM' : 'Ver como cliente'; }
   $$('#cnpj-switch button').forEach(b => b.classList.toggle('on', b.dataset.c === S.ui.cnpj));
   $('#base-date').value = S.ui.base.slice(0, 7);
   const main = $('#main');
+  main.classList.toggle('entra', telaAnterior !== S.ui.view); telaAnterior = S.ui.view;   // a animação de entrada só roda quando muda de tela
   if (!v && !['importacao', 'backup', 'config'].includes(S.ui.view)) { main.innerHTML = emptyState(); return; }
   try {
     (VIEWS[S.ui.view] || VIEWS.painel)(main);
@@ -2016,7 +2075,8 @@ function shortNum(v) {
    steps: [{label, value, total?}] — total:true fecha a barra em 0 (resultado final). */
 function waterfall(steps, opt) {
   opt = opt || {};
-  const W = opt.w || Math.max(680, steps.length * 95), H = opt.h || 260, pl = 58, pr = 10, pt = 22, pb = 34;
+  const estreita = (window.innerWidth || 1000) < 620;
+  const W = opt.w || (estreita ? Math.max(440, steps.length * 88) : Math.max(680, steps.length * 95)), H = opt.h || 260, pl = estreita ? 62 : 58, pr = 10, pt = 22, pb = estreita ? 46 : 34;
   let run = 0; const bars = [];
   steps.forEach(st => {
     if (st.total) { bars.push({ label: st.label, a: 0, b: st.value, v: st.value, total: true }); run = st.value; }
@@ -2032,7 +2092,9 @@ function waterfall(steps, opt) {
   sc.ticks.forEach(t => { g += `<line x1="${pl}" x2="${W - pr}" y1="${y(t)}" y2="${y(t)}" class="grid"/><text x="${pl - 6}" y="${y(t) + 4}" class="ax" text-anchor="end">${shortNum(t)}</text>`; });
   g += `<line x1="${pl}" x2="${W - pr}" y1="${y(0)}" y2="${y(0)}" class="zero"/>`;
   const band = iw / bars.length, bw = Math.min(64, band * 0.62);
-  const maxChars = Math.max(4, Math.floor(band / 6.2));
+  const maxChars = estreita ? Math.max(6, Math.floor(band / 8)) : Math.max(4, Math.floor(band / 6.2));
+  // em tela estreita o nome do passo quebra em até duas linhas em vez de ser cortado
+  const quebra = txt => { const out = ['']; for (const p of txt.split(' ')) { const c = out[out.length - 1]; if (!c || (c + ' ' + p).length <= maxChars) out[out.length - 1] = (c + ' ' + p).trim(); else out.push(p); } return out.slice(0, 2).map(l => l.length > maxChars ? l.slice(0, maxChars - 1) + '…' : l); };
   bars.forEach((b, i) => {
     const x = pl + i * band + (band - bw) / 2, top = y(Math.max(b.a, b.b)), h = Math.max(1, Math.abs(y(b.a) - y(b.b)));
     const cls = b.total ? 'wftot' : (b.v >= 0 ? 'wfpos' : 'wfneg');
@@ -2040,7 +2102,8 @@ function waterfall(steps, opt) {
     g += `<rect x="${x}" y="${top}" width="${bw}" height="${h}" rx="3" class="${cls}"/>`;
     if (i < bars.length - 1) g += `<line x1="${x + bw}" x2="${pl + (i + 1) * band + (band - bw) / 2}" y1="${y(b.b)}" y2="${y(b.b)}" class="wfconn"/>`;
     g += `<text class="val" x="${x + bw / 2}" y="${top - 6}" text-anchor="middle">${shortNum(b.v)}</text>`;
-    g += `<text class="lbl" x="${x + bw / 2}" y="${H - 12}" text-anchor="middle">${U.esc(lbl)}</text>`;
+    if (estreita) { const ls = quebra(b.label); ls.forEach((l, k) => { g += `<text class="lbl" x="${x + bw / 2}" y="${H - 12 - (ls.length - 1 - k) * 15}" text-anchor="middle">${U.esc(l)}</text>`; }); }
+    else g += `<text class="lbl" x="${x + bw / 2}" y="${H - 12}" text-anchor="middle">${U.esc(lbl)}</text>`;
     g += `<rect x="${pl + i * band}" y="${pt}" width="${band}" height="${ih}" fill="transparent" data-tip="<b>${U.esc(b.label)}</b><br>${U.money(b.v)}${b.total ? '' : '<br>Acumulado: ' + U.money(b.b)}"/>`;
   });
   return `<div class="chart"><svg viewBox="0 0 ${W} ${H}" role="img">${g}</svg></div>`;
@@ -3181,6 +3244,8 @@ async function init() {
   $('#base-today').onclick = () => { S.ui.base = U.today(); S.cache = null; render(); };
   $('#ver-cliente').onclick = () => toggleVerComoCliente();
   $('#menu').onclick = () => document.body.classList.toggle('navopen');
+  const logo = document.querySelector('.logo-row img'); if (logo) { $('#top-logo').src = logo.src; $('#top-nome').textContent = (logo.alt || '').split(' ')[0]; }
+  document.addEventListener('click', e => { if (document.body.classList.contains('navopen') && !e.target.closest('aside, #tab-mais, #menu')) document.body.classList.remove('navopen'); });
   $('#nav').addEventListener('click', () => document.body.classList.remove('navopen'));
   applyNavCollapsed(localStorage.getItem('cm_nav_collapsed') === '1');
   $('#navtoggle').onclick = () => { const v = !document.body.classList.contains('navcollapsed'); localStorage.setItem('cm_nav_collapsed', v ? '1' : '0'); applyNavCollapsed(v); };
@@ -3762,7 +3827,7 @@ function tabBalanco(st, pv, ym, prevYm, proj, series, trendN) {
   h += `<div class="card"><h3>Saldo por conta</h3>${stable([
     { l: 'Conta', f: b => U.esc(b.conta) + ' ' + cnpjTag(b.cnpj) },
     { l: 'Saldo', n: true, f: b => U.money(b.calc) },
-  ], st.saldos.filter(b => b.cash))}</div>`;
+  ], st.saldos.filter(b => b.cash), { cls: 'fit' })}</div>`;
   if (proj) {
     const recAging = agingBuckets(st.abertosVenc.filter(r => r.k === 'receita'));
     const despAging = agingBuckets(st.abertosVenc.filter(r => r.k === 'despesa'));

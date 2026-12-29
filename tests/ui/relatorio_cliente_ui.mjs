@@ -215,6 +215,29 @@ console.log('== a CM: tudo, com a área técnica separada ==');
   await pg.context().close();
 }
 
+console.log('== celular: cabeçalho enxuto e barra de abas ==');
+{
+  const pg = await abrir('cliente', 390, '#resumo');
+  const topo = await pg.$eval('.top', (e) => Math.round(e.getBoundingClientRect().height));
+  ok(topo <= 64, 'celular: o cabeçalho cabe em uma linha (altura do topo)', topo);
+  ok(await pg.$eval('.top-brand', (e) => getComputedStyle(e).display !== 'none') && (await pg.$eval('#top-nome', (e) => e.textContent.trim())).length > 0, 'celular: o topo mostra a marca e o nome da empresa');
+  ok(await oculto(pg, '#ver-info') && /Atualizado em/.test(await pg.$eval('#ver-info-m', (e) => e.textContent)), 'celular: "Atualizado em" sai do topo e aparece logo abaixo dele');
+  const abas = await pg.$$eval('#tabbar a, #tabbar button', (e) => e.map((x) => x.textContent.trim()));
+  ok(JSON.stringify(abas) === JSON.stringify(['Resumo', 'Fechamento', 'Contas', 'Obras', 'Mais']), 'celular: a barra de baixo tem Resumo, Fechamento, Contas, Obras e Mais', abas);
+  const pos = await pg.$eval('#tabbar', (e) => { const r = e.getBoundingClientRect(); return { fundo: Math.round(r.bottom), alt: window.innerHeight, fixo: getComputedStyle(e).position }; });
+  ok(pos.fixo === 'fixed' && Math.abs(pos.fundo - pos.alt) <= 1, 'celular: a barra de abas fica fixa no pé da tela', pos);
+  await pg.click('#tabbar a[href="#contas"]'); await pg.waitForTimeout(350);
+  ok((await titulo(pg)) === 'Contas a receber e a pagar' && (await pg.$eval('#tabbar a[href="#contas"]', (e) => e.classList.contains('on'))), 'celular: tocar numa aba troca de tela e marca a aba');
+  await pg.click('#tab-mais'); await pg.waitForTimeout(350);
+  ok(await pg.evaluate(() => document.body.classList.contains('navopen')) && (await pg.$$eval('#nav a', (e) => e.length)) === CLIENTE.length, 'celular: "Mais" abre o menu completo com todas as telas do cliente');
+  await pg.mouse.click(370, 400); await pg.waitForTimeout(350);
+  ok(!(await pg.evaluate(() => document.body.classList.contains('navopen'))), 'celular: tocar fora do menu fecha o menu');
+  await pg.context().close();
+  const pc = await abrir('cliente', 1366, '#resumo');
+  ok(await oculto(pc, '#tabbar') && await oculto(pc, '.top-brand') && await oculto(pc, '#ver-info-m'), 'computador: sem barra de abas, sem marca no topo e sem a linha extra de "atualizado em"');
+  await pc.context().close();
+}
+
 console.log('== celular: sem rolagem lateral ==');
 for (const v of ['resumo', 'caixa', 'calendario', 'contas', 'obrasres', 'equipes', 'fechamento']) {
   const pg = await abrir('cliente', 390, '#' + v);

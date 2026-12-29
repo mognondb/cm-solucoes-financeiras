@@ -248,6 +248,10 @@ Ele tem **dois níveis de acesso**, definidos pelo papel do login do portal:
 - **Expandir e recolher** é sempre igual: seta que gira. "Ver todos (N)" abre a lista na própria página (`collapsible()`), as obras
   usam `<details class="acc">` (com "Abrir todas" e "Fechar todas") e o estado aberto de cada obra é guardado em `S.ui.obrasAb`.
 - **Visual:** menu grafite com acentos bronze/champanhe (variáveis em `:root`, com modo escuro); o demonstrativo troca a paleta por verde-oliva em `build_demo.py`.
+- **Celular (até 900px):** o topo vira uma linha só (marca da empresa + seletor de CNPJ; o "Atualizado em" desce para logo abaixo), e o menu
+  vira uma **barra de abas fixa no pé da tela** (Resumo, Fechamento, Contas, Obras e "Mais", que abre o menu completo em gaveta com fundo
+  escurecido). Abas de seção rolam de lado, cartões de números ficam em duas colunas e o gráfico de cascata quebra os nomes em duas linhas.
+  O topo e a barra são montados por `renderTabbar()` e pelo CSS do fim do `<style>`; no computador nada disso aparece.
 - **A CM (admin)** vê as mesmas sete telas no topo do menu e, em seções separadas ("Análise detalhada" e "Dados e sistema",
   marcadas "só a CM vê"), tudo o que já existia: Painel técnico, Fluxo detalhado, A receber/A pagar (detalhe), Obras e contratos,
   Despesas, Folha e pessoal, Empreitas, Relatório executivo, Lançamentos, Importação e pendências, Configurações e Backup.
