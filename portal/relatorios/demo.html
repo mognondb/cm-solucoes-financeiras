@@ -3226,6 +3226,13 @@ async function loadState() {
   if (st) S.settings.schema = st.schema; // configuração de versão anterior não tem schema: a migração precisa rodar
   const notes = st ? migrateSettings(S.settings) : [];
   if (notes.length) { await Store.set('settings', S.settings); setTimeout(() => toast('Configurações atualizadas para a versão ' + APP_VERSION + ': ' + notes.length + ' ajuste(s) (ver Cenários)'), 600); }
+  // as empreitas moram na base protegida da CM, não no código: se a base ainda não tem a lista (o que está salvo, não o padrão
+  // em memória), o acesso da CM grava uma vez; só a CM grava, e com a lista já salva isto não faz nada
+  if (isAdmin()) {
+    const salva = !!(st && Array.isArray(st.empreitas));
+    const atualizou = empUpgrade(S.settings.empreitas);
+    if (!salva || atualizou) await Store.set('settings', S.settings);
+  }
   S.versions = (await Store.get('versions')) || [];
   S.activeId = (await Store.get('activeId')) || (S.versions.length ? S.versions[S.versions.length - 1].id : null);
   S.cache = null;

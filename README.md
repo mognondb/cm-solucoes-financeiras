@@ -248,6 +248,7 @@ Ele tem **dois níveis de acesso**, definidos pelo papel do login do portal:
 - **Expandir e recolher** é sempre igual: seta que gira. "Ver todos (N)" abre a lista na própria página (`collapsible()`), as obras
   usam `<details class="acc">` (com "Abrir todas" e "Fechar todas") e o estado aberto de cada obra é guardado em `S.ui.obrasAb`.
 - **Visual:** menu grafite com acentos bronze/champanhe (variáveis em `:root`, com modo escuro); o demonstrativo troca a paleta por verde-oliva em `build_demo.py`.
+- **Empreitas** (nomes, valores combinados e pagamentos fora do sistema) ficam na base protegida da CM (`settings.empreitas` em `/api/relatorio-dados`), não no código. Quando a base ainda não tem a lista, o primeiro acesso da CM grava a lista padrão uma vez (`loadState()`); cliente nunca grava.
 - **Celular (até 900px):** o topo vira uma linha só (marca da empresa + seletor de CNPJ; o "Atualizado em" desce para logo abaixo), e o menu
   vira uma **barra de abas fixa no pé da tela** (Resumo, Fechamento, Contas, Obras e "Mais", que abre o menu completo em gaveta com fundo
   escurecido). Abas de seção rolam de lado, cartões de números ficam em duas colunas e o gráfico de cascata quebra os nomes em duas linhas.
