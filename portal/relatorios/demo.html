@@ -3289,6 +3289,8 @@ function statusCaixa(pj, riskMin, apVenc, arVenc, n) {
   if (vRec > 0) return { cls: 'warn', menor, titulo: 'Há clientes em atraso.', texto: `São <b>${U.reais(vRec)}</b> a receber que já venceram. O caixa segue positivo nos próximos ${n} dias (mínimo de ${U.reais(menor.fim)}).` };
   return { cls: 'ok', menor, titulo: 'Caixa tranquilo.', texto: `Nos próximos ${n} dias o menor saldo previsto é ${U.reais(menor.fim)}, em ${U.br(menor.d)}.` };
 }
+/* quando o saldo de partida não foi conferido com o extrato do banco, o cliente precisa saber que ele é calculado */
+function notaSaldo(pj) { return pj.start.status === 'confirmado' ? '' : 'calculado pelos lançamentos, ainda sem conferência com o extrato do banco'; }
 function quandoVence(r, base) {
   if (!r.dueDate) return 'sem data prevista';
   const d = U.diff(r.dueDate, base);
@@ -3323,7 +3325,7 @@ VIEWS.resumo = function (main) {
   let html = head('Resumo', `${cnpjName(c)} · posição em ${U.br(base)}`);
   html += `<div class="banner big ${sts.cls}"><b>${sts.titulo}</b> ${sts.texto}</div>`;
   html += `<div class="hero">
-    <div class="hero-main"><div class="hl">Dinheiro em caixa hoje</div><div class="hv ${pj.start.total >= 0 ? '' : 'neg'}">${U.reais(pj.start.total)}</div><div class="hs">${aplic ? `mais ${U.reais(aplic)} em aplicações` : 'contas bancárias e caixa'}</div></div>
+    <div class="hero-main"><div class="hl">Dinheiro em caixa hoje</div><div class="hv ${pj.start.total >= 0 ? '' : 'neg'}">${U.reais(pj.start.total)}</div><div class="hs">${aplic ? `mais ${U.reais(aplic)} em aplicações` : 'contas bancárias e caixa'}</div>${notaSaldo(pj) ? `<div class="hs muted-t">${notaSaldo(pj)}</div>` : ''}</div>
     <div class="hero-grid">
       <div class="hi click" data-drill="${drillMov('Vai entrar nos próximos 30 dias', w30.ms.filter(m => m.amt > 0))}"><div class="hl">Vai entrar em 30 dias</div><div class="hv pos">${U.reais(w30.ent)}</div></div>
       <div class="hi click" data-drill="${drillMov('Vai sair nos próximos 30 dias', w30.ms.filter(m => m.amt < 0))}"><div class="hl">Vai sair em 30 dias</div><div class="hv">${U.reais(w30.sai)}</div></div>
@@ -3355,7 +3357,7 @@ VIEWS.caixa = function (main) {
   let html = head('Caixa previsto', `${cnpjName(c)} · de ${U.br(base)} até ${U.br(ate)}`, `<div class="seg">${[30, 60, 90].map(n => `<button class="${N === n ? 'on' : ''}" data-cxn="${n}">${n} dias</button>`).join('')}</div>`);
   html += `<div class="banner big ${sts.cls}"><b>${sts.titulo}</b> ${sts.texto}</div>`;
   html += strip([
-    ['Em caixa hoje', U.reais(pj.start.total)],
+    ['Em caixa hoje', U.reais(pj.start.total), '', notaSaldo(pj) ? 'sem conferência com o banco' : ''],
     ['Vai entrar', U.reais(ent), 'pos', null, drill('Vai entrar até ' + U.br(ate), ms.filter(m => m.amt > 0))],
     ['Vai sair', U.reais(sai), '', null, drill('Vai sair até ' + U.br(ate), ms.filter(m => m.amt < 0))],
     ['Em caixa em ' + U.brShort(fim.d), U.reais(fim.fim), fim.fim < riskMin ? 'neg' : ''],
