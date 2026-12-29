@@ -22,6 +22,7 @@ $telas = [
 ];
 $itens = [
   ['Resumo', 'O caixa de hoje, a próxima folha, a previsão dos próximos 30 dias e as contas a receber e a pagar da próxima semana ou do mês escolhido.'],
+  ['Receitas e gastos', 'Cada categoria dos últimos 7 dias ou do mês escolhido, comparada com o período anterior: o que subiu, o que caiu e quanto.'],
   ['Fechamento mensal', 'Resultado do mês, comparativo, receitas, despesas, pessoal e obras. Dá para exportar em apresentação.'],
   ['Caixa previsto', 'Como o caixa deve ficar nos próximos 30, 60 ou 90 dias, para não ser pego de surpresa.'],
   ['Calendário', 'Cada dia do mês com o que entra, o que sai e o saldo previsto em caixa.'],
@@ -68,7 +69,7 @@ cmAbrir([
     <div class="ex-galeria">
       <?php foreach ($telas as $i => [$arq, $titulo, $texto, $alt]): ?>
       <figure>
-        <img src="<?= blogEsc($img . $arq . '?v=6') ?>" width="1400" height="926" alt="<?= blogEsc($alt) ?>" data-zoom<?= $i > 1 ? ' loading="lazy"' : '' ?> decoding="async">
+        <img src="<?= blogEsc($img . $arq . '?v=7') ?>" width="1400" height="926" alt="<?= blogEsc($alt) ?>" data-zoom<?= $i > 1 ? ' loading="lazy"' : '' ?> decoding="async">
         <figcaption><strong><?= blogEsc($titulo) ?></strong><?= blogEsc($texto) ?></figcaption>
       </figure>
       <?php endforeach; ?>

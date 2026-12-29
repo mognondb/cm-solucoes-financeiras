@@ -10,7 +10,7 @@ let falhas = 0, total = 0;
 const ok = (c, m, x) => { total++; if (!c) { falhas++; console.log('  FALHOU:', m, x !== undefined ? JSON.stringify(x).slice(0, 400) : ''); } else console.log('  ok:', m); };
 
 const URL_REL = SITE + 'portal/relatorios/demo.html';
-const CLIENTE = ['Resumo', 'Fechamento mensal', 'Caixa previsto', 'Calendário', 'Contas a receber e a pagar', 'Obras', 'Equipes de empreita'];
+const CLIENTE = ['Resumo', 'Receitas e gastos', 'Fechamento mensal', 'Caixa previsto', 'Calendário', 'Contas a receber e a pagar', 'Obras', 'Equipes de empreita'];
 const TECNICAS = ['#painel', '#fluxo', '#receber', '#pagar', '#obras', '#despesas', '#folha', '#empreitas', '#relatorio', '#lancamentos', '#importacao', '#config', '#backup'];
 const b = await chromium.launch();
 const erros = [];
@@ -37,7 +37,7 @@ console.log('== visitante, cliente e acesso "dashboard": só as telas do cliente
 for (const papel of ['publico', 'cliente', 'dashboard']) {
   const pg = await abrir(papel);
   const m = await menu(pg);
-  ok(JSON.stringify(m) === JSON.stringify(CLIENTE), `${papel}: o menu tem exatamente as 7 telas do cliente`, m);
+  ok(JSON.stringify(m) === JSON.stringify(CLIENTE), `${papel}: o menu tem exatamente as 8 telas do cliente`, m);
   ok(await oculto(pg, '#ver-cliente'), `${papel}: não vê o botão "Ver como cliente"`);
   ok(await oculto(pg, '#base-ctl'), `${papel}: não vê a data-base nem o botão "Hoje" (controles técnicos)`);
   ok(!(await pg.$('.banner.previa')), `${papel}: sem faixa de prévia`);
@@ -110,6 +110,33 @@ console.log('== telas do cliente com dados ==');
   await pg.click('[data-cxn="90"]'); await pg.waitForTimeout(300);
   ok((await pg.$$eval('#main table.t tbody tr', (r) => r.length)) >= 10, 'Caixa previsto: com 90 dias, o quadro semana a semana tem várias semanas');
 
+  // receitas e gastos por categoria, comparados com o período anterior
+  await irPara(pg, '#categorias');
+  ok((await titulo(pg)) === 'Receitas e gastos' && (await pg.$$eval('.cat-lin', (e) => e.length)) > 0 && (await pg.$$eval('.card h3 .periodo', (e) => e.length)) >= 2, 'Receitas e gastos: abre com as categorias de receitas e de gastos, cada cartão com o período');
+  const confere = async (rotulo) => {
+    const x = await pg.evaluate(() => { const P = catPeriodos(), R = recs(); const v = (k, de, ate) => catRealizados(R, k, de, ate); const t = (l) => U.reais(U.sum(l, (r) => r.valor));
+      const soma = (k, de, ate, de2, ate2) => { const L = catLinhas(v(k, de, ate), v(k, de2, ate2)); return [U.reais(U.sum(L, (l) => l.a)), U.reais(U.sum(L, (l) => l.p))]; };
+      return { modo: P.modo, rec: t(v('receita', P.de, P.ate)), recP: t(v('receita', P.pDe, P.pAte)), desp: t(v('despesa', P.de, P.ate)), despP: t(v('despesa', P.pDe, P.pAte)),
+        somaRec: soma('receita', P.de, P.ate, P.pDe, P.pAte), somaDesp: soma('despesa', P.de, P.ate, P.pDe, P.pAte),
+        mesmoTamanho: P.modo === 'mes' ? U.month(U.addDays(P.de, -1)) === U.month(P.pDe) : U.diff(P.ate, P.de) === U.diff(P.pAte, P.pDe), colado: P.modo === 'mes' || U.addDays(P.pAte, 1) === P.de, andamento: !!P.andamento }; });
+    const st = await pg.$$eval('#main .strip .it', (e) => e.map((i) => ({ v: i.querySelector('.v').textContent, s: i.querySelector('.s').textContent })));
+    ok(st[0].v === x.rec && st[0].s.includes(x.recP) && st[1].v === x.desp && st[1].s.includes(x.despP), `Receitas e gastos (${rotulo}): recebido e pago do período e do período anterior batem com os lançamentos`, { st, x });
+    ok(x.somaRec[0] === x.rec && x.somaRec[1] === x.recP && x.somaDesp[0] === x.desp && x.somaDesp[1] === x.despP, `Receitas e gastos (${rotulo}): a soma das categorias fecha com o total, no período e no anterior`, x);
+    ok(x.mesmoTamanho && x.colado, `Receitas e gastos (${rotulo}): o período anterior tem o mesmo tamanho e vem logo antes`, x);
+    return x;
+  };
+  await confere('últimos 7 dias');
+  await pg.click('[data-catm="mes"]'); await pg.waitForTimeout(300);
+  const mesx = await confere('mês');
+  ok(mesx.andamento === /mesmos dias/.test(await txt()), 'Receitas e gastos: mês em andamento avisa que compara com os mesmos dias do mês anterior');
+  const ml = await pg.$eval('.cat-mes .mesnav b', (e) => e.textContent);
+  await pg.click('.cat-mes [data-catmes="-1"]'); await pg.waitForTimeout(300);
+  ok((await pg.$eval('.cat-mes .mesnav b', (e) => e.textContent)) !== ml, 'Receitas e gastos: as setas trocam o mês');
+  await confere('mês anterior');
+  const catEl = await pg.$('.cat-lin[data-drill]');
+  if (catEl) { const nome = await catEl.$eval('.cat-nome', (e) => e.textContent); await catEl.click(); await pg.waitForTimeout(300); ok((await pg.$eval('#modal', (e) => e.textContent)).includes(nome), 'Receitas e gastos: clicar em uma categoria mostra os lançamentos dela no período'); await pg.keyboard.press('Escape'); }
+  await pg.click('[data-catm="7"]'); await pg.waitForTimeout(250);
+
   await irPara(pg, '#calendario');
   ok((await titulo(pg)) === 'Calendário' && (await pg.$$eval('#main .cal .cd:not(.off)', (e) => e.length)) >= 28, 'Calendário: o cliente abre a tela e vê o mês inteiro');
   ok(/Entra em/.test(await txt()) && /Sai em/.test(await txt()), 'Calendário: mostra o total que entra e que sai no mês');
@@ -180,7 +207,7 @@ console.log('== telas do cliente com dados ==');
   // todo valor ligado a um período: "Todo o período" quando é do período inteiro, datas ou mês nos demais
   const itensDe = async (h) => { await irPara(pg, h); return pg.$$eval('#main .strip .it', (e) => e.map((x) => ({ l: x.querySelector('.l').textContent, s: (x.querySelector('.s') || {}).textContent || '' }))); };
   const semPeriodo = (L) => L.filter((i) => !/Todo o período|de \d\d\/\d\d a \d\d\/\d\d|posição em|até \d\d\/\d\d|em \d\d\/\d\d|\d{4}/.test(i.s + ' ' + i.l));
-  for (const h of ['#caixa', '#contas', '#obrasres']) { const L = await itensDe(h); ok(L.length > 0 && semPeriodo(L).length === 0, `${h.slice(1)}: todos os números do topo dizem a que período se referem`, semPeriodo(L)); }
+  for (const h of ['#categorias', '#caixa', '#contas', '#obrasres']) { const L = await itensDe(h); ok(L.length > 0 && semPeriodo(L).length === 0, `${h.slice(1)}: todos os números do topo dizem a que período se referem`, semPeriodo(L)); }
   const eqL = await itensDe('#equipes'); ok(eqL.filter((i) => /Combinado|Já pago|Falta pagar/.test(i.l)).every((i) => /Todo o período/.test(i.s)), 'equipes: combinado, já pago e falta pagar dizem "Todo o período"', eqL);
   await irPara(pg, '#contas'); await pg.click('[data-ctab="receita"]'); await pg.waitForTimeout(250);
   ok(/Falta receber/.test(await pg.$eval('#main .strip .it', (e) => e.querySelector('.l').textContent)) && /Todo o período/.test(await pg.$eval('#main .strip .it', (e) => e.textContent)), 'contas: "Falta receber" diz "Todo o período"');
@@ -256,7 +283,7 @@ console.log('== celular: cabeçalho enxuto e barra de abas ==');
 }
 
 console.log('== celular: sem rolagem lateral ==');
-for (const v of ['resumo', 'caixa', 'calendario', 'contas', 'obrasres', 'equipes', 'fechamento']) {
+for (const v of ['resumo', 'categorias', 'caixa', 'calendario', 'contas', 'obrasres', 'equipes', 'fechamento']) {
   const pg = await abrir('cliente', 390, '#' + v);
   await pg.waitForTimeout(500);
   const sw = await pg.evaluate(() => ({ larg: document.documentElement.scrollWidth, vis: window.innerWidth }));

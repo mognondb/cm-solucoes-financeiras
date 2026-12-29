@@ -340,7 +340,25 @@ main.entra>*{animation:subir .3s ease both}
 }
 @media (max-width:620px){.card>.ch:has(.mesnav){flex-wrap:wrap;gap:8px}.card>.ch:has(.mesnav) .mesnav{width:100%;justify-content:space-between}}
 @media print{#tabbar,.ver-info-m,.top-brand{display:none!important}}
+.periodo::first-letter{text-transform:uppercase}
 .periodo{display:inline-block;font-size:11px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--ink2);background:var(--line2);border-radius:20px;padding:2px 9px;margin-left:8px;vertical-align:2px;white-space:nowrap}
+/* receitas e gastos por categoria */
+.cat-mes{margin:0 0 8px}.cat-per{margin:0 0 12px;font-size:13px;color:var(--ink2)}
+ul.cats{list-style:none;margin:0;padding:0}
+.cat-lin{display:grid;grid-template-columns:minmax(0,1fr) auto 88px;gap:3px 14px;align-items:center;padding:10px 8px;border-top:1px solid var(--line2);cursor:pointer;border-radius:6px}
+.cat-lin:first-child{border-top:0}.cat-lin:hover{background:var(--accentbg)}
+.cat-nome{font-weight:600;font-size:13.5px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cat-val{text-align:right;font-variant-numeric:tabular-nums}.cat-val b{display:block;font-size:14px}
+.cat-val small,.cat-var small{display:block;font-size:11.5px;font-weight:400;color:var(--ink3)}
+.cat-var{text-align:right;font-weight:700;font-size:13px;white-space:nowrap}
+.cat-bars{grid-column:1/-1;display:grid;gap:3px;margin-top:2px}
+.cat-bars i,.cat-leg i{display:block;height:6px;border-radius:3px;min-width:2px}
+.cat-bars .p,.cat-leg .p{background:var(--line)}.a.rec{background:var(--pos)}.a.desp{background:var(--neg)}
+.cat-leg i{display:inline-block;width:18px;margin:0 4px 1px 10px;vertical-align:middle}.cat-leg i:first-child{margin-left:0}
+.cat-total{display:grid;grid-template-columns:1fr 1fr 88px;gap:10px 14px;align-items:end;margin:4px 0 8px}
+.cat-total .l{font-size:11.5px;color:var(--ink2);font-weight:600}.cat-total .v{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cat-total .v.pos{color:var(--pos)}.cat-total .v.mudo2{color:var(--ink2);font-size:18px;font-weight:600}
+@media (max-width:620px){.cat-nome{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.cat-lin{grid-template-columns:minmax(0,1fr) auto 70px;gap:3px 10px}.cat-total{grid-template-columns:1fr 1fr 70px}.cat-total .v{font-size:19px}}
 </style>
 </head>
 <body>
@@ -1324,7 +1342,7 @@ function monthStats(all, settings, ym, cnpj) {
    servidor também é barrada (api/index.php). Sem conseguir confirmar o papel, trata como cliente (só leitura).
    A CM pode conferir o que o cliente vê com o botão "Ver como cliente" (S.ui.verComoCliente). */
 let PAPEL = null;
-const TELAS_CLIENTE = ['resumo', 'fechamento', 'caixa', 'calendario', 'contas', 'obrasres', 'equipes'];
+const TELAS_CLIENTE = ['resumo', 'categorias', 'fechamento', 'caixa', 'calendario', 'contas', 'obrasres', 'equipes'];
 const isAdmin = () => PAPEL === 'admin';
 const modoCliente = () => !isAdmin() || !!S.ui.verComoCliente;
 const NAV_ALIAS = { alertas: 'painel', rotina: 'painel', conciliacao: 'painel' }; // links antigos
@@ -1454,6 +1472,7 @@ async function saveVersions() { S.cache = null; await Store.set('versions', S.ve
 /* ---------- navegação ---------- */
 const NAV = [
   ['resumo', 'Resumo', 'M3 11l9-8 9 8M5 10v10h14V10M10 20v-6h4v6'],
+  ['categorias', 'Receitas e gastos', 'M5 20V11M12 20V5M19 20v-7'],
   ['caixa', 'Caixa previsto', 'M3 7h18v12H3zM3 7l3-4h12l3 4M16 13h2'],
   ['calendario', 'Calendário', 'M7 3v3M17 3v3M4 8h16M5 5h14v15H5zM9 12h.01M13 12h.01M9 16h.01M13 16h.01'],
   ['contas', 'Contas a receber e a pagar', 'M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01'],
@@ -1480,7 +1499,7 @@ function applyNavCollapsed(v) {
 }
 /* o que o cliente vê (a CM também, no topo do menu) */
 const NAV_SECTIONS = [
-  ['Visão geral', ['resumo', 'fechamento']],
+  ['Visão geral', ['resumo', 'categorias', 'fechamento']],
   ['Dinheiro', ['caixa', 'calendario', 'contas']],
   ['Obras', ['obrasres', 'equipes']],
 ];
@@ -3496,6 +3515,75 @@ VIEWS.equipes = function (main) {
   $$('details.acc').forEach(d => d.addEventListener('toggle', () => { ab[d.dataset.eq] = d.open; }));
   $('#eq-abrir').onclick = () => $$('details.acc').forEach(d => { d.open = true; });
   $('#eq-fechar').onclick = () => $$('details.acc').forEach(d => { d.open = false; });
+};
+
+/* ---------- Receitas e gastos por categoria, sempre comparados com o período anterior ---------- */
+/* Períodos: "Últimos 7 dias" (hoje e os 6 dias antes) contra os 7 dias anteriores; "Mês" contra o mês anterior.
+   Mês em andamento: compara com os mesmos dias do mês anterior (1 a 29/12 contra 1 a 29/11), para a conta ser justa. */
+function catPeriodos() {
+  const base = S.ui.base, modo = S.ui.catModo === 'mes' ? 'mes' : '7';
+  if (modo === '7') {
+    const de = U.addDays(base, -6), pDe = U.addDays(base, -13), pAte = U.addDays(base, -7);
+    return { modo, de, ate: base, pDe, pAte, rotulo: 'de ' + U.brShort(de) + ' a ' + U.brShort(base), pRotulo: 'de ' + U.brShort(pDe) + ' a ' + U.brShort(pAte), curto: 'Últimos 7 dias' };
+  }
+  const ym = S.ui.catMes || U.month(base), first = ym + '-01', last = U.endOfMonth(first);
+  const pym = somaMes(ym, -1), pFirst = pym + '-01', pLast = U.endOfMonth(pFirst);
+  if (first <= base && last > base) {   // mês em andamento
+    const pAte = U.addDays(pFirst, Math.min(U.diff(base, first), U.diff(pLast, pFirst)));
+    return { modo, ym, de: first, ate: base, pDe: pFirst, pAte, rotulo: mesLongo(ym) + ' (1 a ' + U.brShort(base) + ')', pRotulo: mesLongo(pym) + ' (1 a ' + U.brShort(pAte) + ')', curto: mesLongo(ym), andamento: true };
+  }
+  return { modo, ym, de: first, ate: last, pDe: pFirst, pAte: pLast, rotulo: mesLongo(ym), pRotulo: mesLongo(pym), curto: mesLongo(ym) };
+}
+function catRealizados(R, k, de, ate) { return R.filter(r => r.k === k && r.st === 'realizado' && !r.futReal && r.effDate && r.effDate >= de && r.effDate <= ate); }
+function catLinhas(atual, ant) {
+  const g = new Map();
+  const pega = k => { let x = g.get(k); if (!x) { x = { k, a: 0, p: 0, la: [] }; g.set(k, x); } return x; };
+  for (const r of atual) { const x = pega(r.categoria || '(sem categoria)'); x.a += r.valor || 0; x.la.push(r); }
+  for (const r of ant) { pega(r.categoria || '(sem categoria)').p += r.valor || 0; }
+  return [...g.values()].map(x => ({ ...x, a: U.r2(x.a), p: U.r2(x.p) })).sort((x, y) => y.a - x.a || y.p - x.p);
+}
+/* variação: seta, percentual e diferença em reais. Verde = melhorou (mais receita, menos gasto); terracota = piorou */
+function catVar(a, p, bomQuandoSobe) {
+  const d = U.r2(a - p);
+  if (Math.abs(d) < 0.5) return '<span class="muted-t">igual</span>';
+  const sobe = d > 0, bom = sobe === bomQuandoSobe;
+  const pct = p > 0.5 ? U.pct(Math.abs(d) / p) : 'novo';
+  return `<span class="${bom ? 'pos' : 'neg'}">${sobe ? '▲' : '▼'} ${pct}</span><small>${sobe ? '+' : '−'}${U.reais(Math.abs(d))}</small>`;
+}
+function catCard(titulo, tipo, linhas, totA, totP, P) {
+  const rec = tipo === 'receita';
+  const max = Math.max(1, ...linhas.map(x => Math.max(x.a, x.p)));
+  const lin = x => `<li class="cat-lin" ${x.la.length ? `data-drill="${drillId(x.k + ' · ' + P.rotulo, x.la, rec ? COLS.receber() : COLS.pagar())}"` : ''}>
+      <div class="cat-nome" title="${U.esc(x.k)}">${U.esc(x.k)}</div>
+      <div class="cat-val"><b>${U.reais(x.a)}</b><small>antes ${U.reais(x.p)}</small></div>
+      <div class="cat-var">${catVar(x.a, x.p, rec)}</div>
+      <div class="cat-bars"><i class="a ${rec ? 'rec' : 'desp'}" style="width:${(x.a / max * 100).toFixed(1)}%"></i><i class="p" style="width:${(x.p / max * 100).toFixed(1)}%"></i></div></li>`;
+  const ul = l => `<ul class="cats">${l.map(lin).join('')}</ul>`;
+  const lista = !linhas.length ? '<p class="small muted-t">Nada neste período nem no anterior.</p>' : linhas.length <= 8 ? ul(linhas) : collapsible(ul(linhas.slice(0, 8)), ul(linhas), { moreLabel: 'Ver as ' + linhas.length + ' categorias', lessLabel: 'Mostrar menos' });
+  return `<div class="card"><div class="ch"><h3>${titulo} ${per(P.curto)}</h3></div>
+    <div class="cat-total"><div><div class="l">${rec ? 'Recebido' : 'Pago'}</div><div class="v ${rec ? 'pos' : ''}">${U.reais(totA)}</div></div><div><div class="l">No período anterior</div><div class="v mudo2">${U.reais(totP)}</div></div><div class="cat-var">${catVar(totA, totP, rec)}</div></div>
+    <p class="cat-leg small"><i class="a ${rec ? 'rec' : 'desp'}"></i> agora <i class="p"></i> período anterior</p>${lista}</div>`;
+}
+VIEWS.categorias = function (main) {
+  const R = recs(), P = catPeriodos(), c = S.ui.cnpj;
+  const seg = `<div class="seg">${[['7', 'Últimos 7 dias'], ['mes', 'Mês']].map(([k, l]) => `<button class="${P.modo === k ? 'on' : ''}" data-catm="${k}">${l}</button>`).join('')}</div>`;
+  let html = head('Receitas e gastos', `${cnpjName(c)} · por categoria, comparado com o período anterior`, seg);
+  if (P.modo === 'mes') html += `<div class="cat-mes">${mesNav(P.ym, 'data-catmes="-1"', 'data-catmes="1"')}</div>`;
+  html += `<p class="cat-per">Período: <b>${P.rotulo}</b> · comparado com ${P.modo === '7' ? 'os 7 dias anteriores, ' : ''}<b>${P.pRotulo}</b>.${P.andamento ? ' Mês em andamento: a comparação usa os mesmos dias do mês anterior.' : ''}</p>`;
+  const recA = catRealizados(R, 'receita', P.de, P.ate), recP = catRealizados(R, 'receita', P.pDe, P.pAte);
+  const despA = catRealizados(R, 'despesa', P.de, P.ate), despP = catRealizados(R, 'despesa', P.pDe, P.pAte);
+  const tRecA = U.sum(recA, r => r.valor), tRecP = U.sum(recP, r => r.valor), tDespA = U.sum(despA, r => r.valor), tDespP = U.sum(despP, r => r.valor);
+  const resA = U.r2(tRecA - tDespA), resP = U.r2(tRecP - tDespP);
+  html += strip([
+    ['Recebido', U.reais(tRecA), 'pos', P.rotulo + ' · antes ' + U.reais(tRecP), recA.length ? drillId('Recebido · ' + P.rotulo, recA, COLS.receber()) : null],
+    ['Pago', U.reais(tDespA), '', P.rotulo + ' · antes ' + U.reais(tDespP), despA.length ? drillId('Pago · ' + P.rotulo, despA, COLS.pagar()) : null],
+    ['Sobrou (recebido − pago)', U.reais(resA), resA >= 0 ? 'pos' : 'neg', P.rotulo + ' · antes ' + U.reais(resP)],
+  ]);
+  html += `<div class="grid2 topo">${catCard('Receitas por categoria', 'receita', catLinhas(recA, recP), tRecA, tRecP, P)}${catCard('Gastos por categoria', 'despesa', catLinhas(despA, despP), tDespA, tDespP, P)}</div>`;
+  html += '<p class="small">Considera só o que já foi recebido e pago, na data em que o dinheiro entrou ou saiu. Clique em uma categoria para ver os lançamentos do período.</p>';
+  main.innerHTML = html;
+  $$('[data-catm]').forEach(b => b.onclick = () => { S.ui.catModo = b.dataset.catm; render(); });
+  $$('[data-catmes]').forEach(b => b.onclick = () => { S.ui.catMes = somaMes(S.ui.catMes || U.month(S.ui.base), +b.dataset.catmes); render(); });
 };
 
 /* ---------- Obras: cada obra abre e mostra o detalhe na própria linha ---------- */

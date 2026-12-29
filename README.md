@@ -229,9 +229,9 @@ O que o site já entrega aos buscadores, e onde mexer:
 O relatório de caixa é uma página única (a aplicação inteira roda no navegador; os dados ficam em `/api/relatorio-dados`).
 Ele tem **dois níveis de acesso**, definidos pelo papel do login do portal:
 
-- **Cliente, "dashboard" e visitante do demonstrativo** enxergam só as sete telas de `TELAS_CLIENTE`: **Resumo** (caixa de hoje,
+- **Cliente, "dashboard" e visitante do demonstrativo** enxergam só as oito telas de `TELAS_CLIENTE`: **Resumo** (caixa de hoje,
   o que entra e sai em 30 dias, **Próxima folha** com data, valor e caixa previsto no dia, dois blocos **A receber** e **A pagar**
-  que alternam entre "Próximos 7 dias" e "Mês" com seta para trocar o mês, e o gráfico do caixa), **Fechamento mensal**, **Caixa previsto** (30/60/90 dias, semana a semana),
+  que alternam entre "Próximos 7 dias" e "Mês" com seta para trocar o mês, e o gráfico do caixa), **Receitas e gastos** (por categoria, em "Últimos 7 dias" ou "Mês", sempre contra o período anterior de mesmo tamanho; mês em andamento compara com os mesmos dias do mês anterior; só realizados), **Fechamento mensal**, **Caixa previsto** (30/60/90 dias, semana a semana),
   **Calendário** (o mês dia a dia, com o que entra, o que sai e o caixa previsto), **Contas a receber e a pagar** (no "A receber", o quadro **Quem paga em dia e quem atrasa**: média de dias entre o vencimento e o
   pagamento de cada cliente nos últimos 12 meses), **Obras** (cada obra é uma linha que abre na própria tela: progresso do contrato,
   recebimentos, custos por tipo, quem mais recebeu, evolução mês a mês e próximos pagamentos; no topo, **Quanto trabalho você tem
@@ -254,7 +254,7 @@ Ele tem **dois níveis de acesso**, definidos pelo papel do login do portal:
   vira uma **barra de abas fixa no pé da tela** (Resumo, Fechamento, Contas, Obras e "Mais", que abre o menu completo em gaveta com fundo
   escurecido). Abas de seção rolam de lado, cartões de números ficam em duas colunas e o gráfico de cascata quebra os nomes em duas linhas.
   O topo e a barra são montados por `renderTabbar()` e pelo CSS do fim do `<style>`; no computador nada disso aparece.
-- **A CM (admin)** vê as mesmas sete telas no topo do menu e, em seções separadas ("Análise detalhada" e "Dados e sistema",
+- **A CM (admin)** vê as mesmas oito telas no topo do menu e, em seções separadas ("Análise detalhada" e "Dados e sistema",
   marcadas "só a CM vê"), tudo o que já existia: Painel técnico, Fluxo detalhado, A receber/A pagar (detalhe), Obras e contratos,
   Despesas, Folha e pessoal, Empreitas, Relatório executivo, Lançamentos, Importação e pendências, Configurações e Backup.
   O botão **Ver como cliente** (barra de cima) mostra o relatório exatamente como o cliente vê, com uma faixa de prévia.
@@ -276,7 +276,7 @@ Para mostrar o produto a quem ainda não é cliente **sem expor nenhum cliente r
 apresenta o relatório mensal do BPO com imagens do demonstrativo (`assets/img/exemplo/`), a lista do que o relatório reúne e
 um botão "Abrir o relatório interativo" que leva a `portal/relatorios/demo.html`.
 
-- **O demonstrativo é 100% fictício** (Atlas Pinturas Prediais) e abre **sem login**, só leitura e só com as sete telas do
+- **O demonstrativo é 100% fictício** (Atlas Pinturas Prediais) e abre **sem login**, só leitura e só com as oito telas do
   cliente (veja "Relatório do cliente" abaixo), com uma faixa avisando que é um exemplo. Quem está logado no painel ou no
   portal continua com o papel de sempre (admin vê tudo, sem a faixa). Nada é gravado no servidor.
 - `demo.html` é **gerado**: mudou o `premium.html` ou o comportamento do demonstrativo? Edite `tools/demo/build_demo.py` e
