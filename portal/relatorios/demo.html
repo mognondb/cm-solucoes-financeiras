@@ -206,6 +206,11 @@ ul.atencao li{display:flex;justify-content:space-between;gap:12px;align-items:ba
 ul.atencao li.bad{border-left-color:var(--neg);background:var(--badbg)}ul.atencao li.warn{border-left-color:var(--warn);background:var(--warnbg)}
 ul.atencao li.click{cursor:pointer}ul.atencao li.click:hover{filter:brightness(.97)}
 ul.atencao li .v{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}ul.atencao li .v.pos{color:var(--pos)}
+.strip{display:flex;flex-wrap:wrap;gap:12px 38px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 20px;margin:0 0 14px;box-shadow:var(--shadow)}
+.strip .it .l{font-size:12px;color:var(--ink2);font-weight:600}.strip .it .v{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.strip .it .v.pos{color:var(--pos)}.strip .it .v.neg{color:var(--neg)}.strip .it .s{font-size:11.5px;color:var(--ink3)}
+.strip .it.click{cursor:pointer}.strip .it.click:hover .v{text-decoration:underline}
+.atalhos{display:flex;gap:6px 22px;flex-wrap:wrap;margin:4px 0 14px;font-size:13.5px;font-weight:600}
 .navsec.cm{color:#c9a66b}.navsec.cm small{display:block;font-weight:400;text-transform:none;letter-spacing:0;color:rgba(255,255,255,.5);margin-top:1px}
 @media (max-width:620px){.mini3{grid-template-columns:1fr;gap:6px}.mini3>div{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0 10px}.mini3 .kp{flex-basis:100%}.hero-grid{border-left:0;padding-left:0}}
 .pub-aviso{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:9px 22px;background:var(--accentbg);border-bottom:1px solid var(--line);font-size:12.5px;color:var(--ink2)}
@@ -260,6 +265,7 @@ const U = {
     const s = (Math.abs(n) < 0.005 ? 0 : n).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
     return opt && opt.sign && n > 0 ? '+' + s : s;
   },
+  reais(n) { if (n == null || isNaN(n)) return '—'; return (Math.abs(n) < 0.5 ? 0 : n).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 }); },
   num(n, d = 0) { return (n == null || isNaN(n)) ? '—' : n.toLocaleString('pt-BR', { minimumFractionDigits: d, maximumFractionDigits: d }); },
   pct(n) { return (n == null || !isFinite(n)) ? '—' : (n * 100).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + '%'; },
   /* datas ISO yyyy-mm-dd (sem fuso) */
@@ -3266,21 +3272,22 @@ VIEWS.obras = function (main) {
 
 /* ==========================================================================
    Telas do cliente: o que o dono da empresa precisa enxergar.
-   Linguagem simples, poucos números, nada de conferência de dados nem termos
-   de contabilidade. As telas técnicas continuam no menu "Área da CM" e só
-   aparecem para o acesso da CM (o servidor também barra qualquer gravação).
+   Regra de ouro: cada tela responde a uma pergunta, com um resumo curto no topo e UM gráfico ou tabela.
+   Linguagem simples, valores em reais inteiros, nada de conferência de dados nem termos de contabilidade.
+   As telas técnicas continuam no menu "Área da CM" e só aparecem para o acesso da CM (o servidor também
+   barra qualquer gravação).
    ========================================================================== */
 
-/* situação do caixa em uma frase (topo do Resumo e do Caixa previsto) */
+/* situação do caixa em uma frase curta (topo do Resumo e do Caixa previsto) */
 function statusCaixa(pj, riskMin, apVenc, arVenc, n) {
   const faixa = pj.days.slice(0, n);
   const menor = faixa.reduce((m, d) => (d.fim < m.fim ? d : m), faixa[0]);
   const risco = faixa.find(d => d.fim < riskMin);
   const vPag = U.sum(apVenc, r => r.openAmt), vRec = U.sum(arVenc, r => r.openAmt);
-  if (risco) return { cls: 'bad', menor, titulo: 'Atenção ao caixa.', texto: `Pelo que já está lançado, o dinheiro em caixa fica abaixo de ${U.money(riskMin)} em <b>${U.br(risco.d)}</b>. No pior dia (${U.br(menor.d)}) faltariam cerca de <b>${U.money(U.r2(riskMin - menor.fim))}</b>.${vRec ? ` Há <b>${U.money(vRec)}</b> de clientes em atraso: cobrar esses valores ajuda.` : ''}` };
-  if (vPag > 0) return { cls: 'warn', menor, titulo: 'Caixa positivo, mas há contas vencidas.', texto: `Nos próximos ${n} dias o caixa não fica abaixo de <b>${U.money(menor.fim)}</b>, mas existem <b>${U.money(vPag)}</b> em contas a pagar que já venceram.` };
-  if (vRec > 0) return { cls: 'warn', menor, titulo: 'Caixa positivo, mas há clientes em atraso.', texto: `Nos próximos ${n} dias o caixa não fica abaixo de <b>${U.money(menor.fim)}</b>. Há <b>${U.money(vRec)}</b> a receber que já venceram e ainda não entraram.` };
-  return { cls: 'ok', menor, titulo: 'Caixa tranquilo.', texto: `Nos próximos ${n} dias o menor saldo previsto é <b>${U.money(menor.fim)}</b> (em ${U.br(menor.d)}) e não há contas vencidas.` };
+  if (risco) return { cls: 'bad', menor, titulo: 'Atenção ao caixa.', texto: `Pelo que está lançado, o caixa fica abaixo de ${U.reais(riskMin)} em <b>${U.br(risco.d)}</b> e faltariam cerca de <b>${U.reais(riskMin - menor.fim)}</b>.${vRec ? ' Cobrar os clientes em atraso ajuda.' : ''}` };
+  if (vPag > 0) return { cls: 'warn', menor, titulo: 'Há contas vencidas.', texto: `São <b>${U.reais(vPag)}</b> a pagar que já venceram. O caixa segue positivo nos próximos ${n} dias (mínimo de ${U.reais(menor.fim)}).` };
+  if (vRec > 0) return { cls: 'warn', menor, titulo: 'Há clientes em atraso.', texto: `São <b>${U.reais(vRec)}</b> a receber que já venceram. O caixa segue positivo nos próximos ${n} dias (mínimo de ${U.reais(menor.fim)}).` };
+  return { cls: 'ok', menor, titulo: 'Caixa tranquilo.', texto: `Nos próximos ${n} dias o menor saldo previsto é ${U.reais(menor.fim)}, em ${U.br(menor.d)}.` };
 }
 function quandoVence(r, base) {
   if (!r.dueDate) return 'sem data prevista';
@@ -3295,19 +3302,20 @@ function nomeLanc(r) { return r.pessoa || r.descricao || '(sem identificação)'
 function listaLanc(list, opt) {
   opt = opt || {}; const base = S.ui.base;
   if (!list.length) return '<p class="small muted-t">Nada por aqui.</p>';
-  return `<div class="twrap"><table class="t click fit"><thead><tr><th>${opt.quem || 'Quem'}</th><th>Referente a</th><th>Quando</th><th class="n">Valor</th></tr></thead><tbody>${list.map(r => `<tr data-rec="${U.esc(r.key)}"><td>${U.esc(r.pessoa || '(sem identificação)')}</td><td>${U.esc(r.descricao || r.categoria || '')}${r.centroCusto ? ` <span class="small muted-t">· ${U.esc(r.centroCusto)}</span>` : ''}</td><td class="${r.overdue ? 'neg' : ''}">${U.esc(quandoVence(r, base))}</td><td class="n"><b>${U.money(r.openAmt)}</b></td></tr>`).join('')}</tbody></table></div>`;
+  return `<div class="twrap"><table class="t click fit"><thead><tr><th>${opt.quem || 'Quem'}</th><th>Referente a</th><th>Quando</th><th class="n">Valor</th></tr></thead><tbody>${list.map(r => `<tr data-rec="${U.esc(r.key)}"><td>${U.esc(r.pessoa || '(sem identificação)')}</td><td>${U.esc(r.descricao || r.categoria || '')}${r.centroCusto ? ` <span class="small muted-t">· ${U.esc(r.centroCusto)}</span>` : ''}</td><td class="${r.overdue ? 'neg' : ''}">${U.esc(quandoVence(r, base))}</td><td class="n"><b>${U.reais(r.openAmt)}</b></td></tr>`).join('')}</tbody></table></div>`;
+}
+/* faixa de números no topo da tela: um cartão só, em vez de vários */
+function strip(items) {
+  return `<div class="strip">${items.map(([l, v, cls, sub, drill]) => `<div class="it ${drill ? 'click' : ''}" ${drill ? `data-drill="${drill}"` : ''}><div class="l">${l}</div><div class="v ${cls || ''}">${v}</div>${sub ? `<div class="s">${sub}</div>` : ''}</div>`).join('')}</div>`;
 }
 
-/* ---------- Resumo ---------- */
+/* ---------- Resumo: tenho dinheiro? preciso me preocupar? ---------- */
 VIEWS.resumo = function (main) {
-  const D = data(), R = recs(), base = S.ui.base, c = S.ui.cnpj;
+  const R = recs(), base = S.ui.base, c = S.ui.cnpj;
   const pj = projFor(c), riskMin = S.settings.riskMin || 0;
-  const ymNow = U.month(base), ymPrev = U.month(U.addDays(ymNow + '-01', -1));
-  const st = monthStats(D.all, S.settings, ymNow, c), pv = monthStats(D.all, S.settings, ymPrev, c);
-  const w30 = windowSums(pj, base, 30), w7 = windowSums(pj, base, 7);
+  const w30 = windowSums(pj, base, 30);
   const abertos = R.filter(r => r.open && (r.k === 'receita' || r.k === 'despesa'));
   const arVenc = abertos.filter(r => r.k === 'receita' && r.overdue), apVenc = abertos.filter(r => r.k === 'despesa' && r.overdue);
-  const vencRec = U.sum(arVenc, r => r.openAmt), vencPag = U.sum(apVenc, r => r.openAmt);
   const sts = statusCaixa(pj, riskMin, apVenc, arVenc, 30);
   const aplic = pj.start.aplic;
   const d30 = pj.days.slice(0, 30);
@@ -3315,51 +3323,26 @@ VIEWS.resumo = function (main) {
   let html = head('Resumo', `${cnpjName(c)} · posição em ${U.br(base)}`);
   html += `<div class="banner big ${sts.cls}"><b>${sts.titulo}</b> ${sts.texto}</div>`;
   html += `<div class="hero">
-    <div class="hero-main"><div class="hl">Dinheiro em caixa hoje</div><div class="hv ${pj.start.total >= 0 ? '' : 'neg'}">${U.money(pj.start.total)}</div><div class="hs">Contas bancárias e caixa${aplic ? ` · mais ${U.money(aplic)} em aplicações` : ''}</div></div>
+    <div class="hero-main"><div class="hl">Dinheiro em caixa hoje</div><div class="hv ${pj.start.total >= 0 ? '' : 'neg'}">${U.reais(pj.start.total)}</div><div class="hs">${aplic ? `mais ${U.reais(aplic)} em aplicações` : 'contas bancárias e caixa'}</div></div>
     <div class="hero-grid">
-      <div class="hi click" data-drill="${drillMov('A receber nos próximos 30 dias', w30.ms.filter(m => m.amt > 0))}"><div class="hl">A receber em 30 dias</div><div class="hv pos">${U.money(w30.ent)}</div>${vencRec ? `<div class="small">inclui ${U.money(vencRec)} vencidos</div>` : ''}</div>
-      <div class="hi click" data-drill="${drillMov('A pagar nos próximos 30 dias', w30.ms.filter(m => m.amt < 0))}"><div class="hl">A pagar em 30 dias</div><div class="hv">${U.money(w30.sai)}</div>${vencPag ? `<div class="small">inclui ${U.money(vencPag)} vencidos</div>` : ''}</div>
-      <div class="hi"><div class="hl">Caixa previsto em 30 dias</div><div class="hv ${w30.fim < 0 ? 'neg' : ''}">${U.money(w30.fim)}</div><div class="small">se tudo entrar e sair como lançado</div></div>
+      <div class="hi click" data-drill="${drillMov('Vai entrar nos próximos 30 dias', w30.ms.filter(m => m.amt > 0))}"><div class="hl">Vai entrar em 30 dias</div><div class="hv pos">${U.reais(w30.ent)}</div></div>
+      <div class="hi click" data-drill="${drillMov('Vai sair nos próximos 30 dias', w30.ms.filter(m => m.amt < 0))}"><div class="hl">Vai sair em 30 dias</div><div class="hv">${U.reais(w30.sai)}</div></div>
     </div></div>`;
-
-  // este mês + atenção
-  const varRes = U.r2(st.res - pv.res);
+  // só aparece quando há algo a resolver
   const itens = [];
-  if (apVenc.length) itens.push(`<li class="bad click" data-drill="${drillId('Contas a pagar vencidas', apVenc, COLS.pagar())}"><span><b>${apVenc.length} ${apVenc.length === 1 ? 'conta a pagar vencida' : 'contas a pagar vencidas'}</b></span><span class="v">${U.money(vencPag)}</span></li>`);
+  if (apVenc.length) itens.push(`<li class="bad click" data-drill="${drillId('Contas a pagar vencidas', apVenc, COLS.pagar())}"><span><b>${apVenc.length} ${apVenc.length === 1 ? 'conta a pagar vencida' : 'contas a pagar vencidas'}</b></span><span class="v">${U.reais(U.sum(apVenc, r => r.openAmt))}</span></li>`);
   if (arVenc.length) {
     const maior = [...arVenc].sort((a, b) => b.openAmt - a.openAmt)[0];
-    itens.push(`<li class="warn click" data-drill="${drillId('Recebimentos em atraso', arVenc, COLS.receber())}"><span><b>${arVenc.length} ${arVenc.length === 1 ? 'recebimento em atraso' : 'recebimentos em atraso'}</b><br><span class="small">o maior é de ${U.esc(nomeLanc(maior))} (${U.money(maior.openAmt)})</span></span><span class="v">${U.money(vencRec)}</span></li>`);
+    itens.push(`<li class="warn click" data-drill="${drillId('Recebimentos em atraso', arVenc, COLS.receber())}"><span><b>${arVenc.length} ${arVenc.length === 1 ? 'recebimento em atraso' : 'recebimentos em atraso'}</b><br><span class="small">o maior é de ${U.esc(nomeLanc(maior))}: ${U.reais(maior.openAmt)}</span></span><span class="v">${U.reais(U.sum(arVenc, r => r.openAmt))}</span></li>`);
   }
-  const pag7 = w7.ms.filter(m => m.amt < 0 && m.r && !m.r.overdue), rec7 = w7.ms.filter(m => m.amt > 0 && m.r && !m.r.overdue);
-  if (pag7.length) itens.push(`<li class="click" data-drill="${drillMov('Pagamentos dos próximos 7 dias', pag7)}"><span><b>Pagamentos dos próximos 7 dias</b><br><span class="small">${pag7.length} ${pag7.length === 1 ? 'lançamento' : 'lançamentos'}</span></span><span class="v">${U.money(-U.sum(pag7, m => m.amt))}</span></li>`);
-  if (rec7.length) itens.push(`<li class="click" data-drill="${drillMov('Recebimentos dos próximos 7 dias', rec7)}"><span><b>Recebimentos dos próximos 7 dias</b><br><span class="small">${rec7.length} ${rec7.length === 1 ? 'lançamento' : 'lançamentos'}</span></span><span class="v pos">${U.money(U.sum(rec7, m => m.amt))}</span></li>`);
-  html += `<div class="grid2"><div class="card"><div class="ch"><h3>Este mês até agora</h3><a href="#fechamento">Ver o fechamento mensal ›</a></div>
-      <div class="mini3"><div><div class="kl">Recebido</div><div class="kv pos">${U.money(st.rec)}</div></div><div><div class="kl">Pago</div><div class="kv">${U.money(st.desp)}</div></div><div><div class="kl">Resultado de caixa</div><div class="kv ${st.res >= 0 ? 'pos' : 'neg'}">${U.money(st.res)}</div></div></div>
-      <p class="small" style="margin:10px 0 0">${pv.nReal ? `Em ${U.monthLabel(ymPrev)} o resultado foi de ${U.money(pv.res)}; este mês está ${U.money(Math.abs(varRes))} ${varRes >= 0 ? 'acima' : 'abaixo'} até agora.` : 'Ainda não há mês anterior para comparar.'}</p></div>
-    <div class="card"><div class="ch"><h3>O que pede atenção</h3><a href="#contas">Ver contas ›</a></div>${itens.length ? `<ul class="atencao">${itens.join('')}</ul>` : '<p class="small ok-t">Nada fora do normal por enquanto: não há contas vencidas nem recebimentos em atraso.</p>'}</div></div>`;
-
+  if (itens.length) html += `<div class="card"><h3>O que pede atenção</h3><ul class="atencao">${itens.join('')}</ul></div>`;
   html += `<div class="card"><div class="ch"><h3>Como o caixa deve ficar nos próximos 30 dias</h3><a href="#caixa">Ver caixa previsto ›</a></div>${flowChart([{ name: 'Dinheiro em caixa', points: d30.map(d => ({ l: U.brShort(d.d), v: d.fim })) }], { bars: d30.map(d => ({ l: U.brShort(d.d), ent: d.ent, sai: d.sai })), riskMin })}</div>`;
-
-  // para onde foi o dinheiro + obras
-  const top = st.porCat.slice(0, 5).map(x => ({ label: x.k, value: x.v, extra: x.n + ' lanç.', cls: 'wfneg', drill: drillId('Despesas · ' + x.k + ' · ' + U.monthLabel(ymNow), x.l, COLS.base()) }));
-  html += `<div class="grid2"><div class="card"><div class="ch"><h3>Para onde foi o dinheiro este mês</h3><a href="#fechamento">Ver detalhes ›</a></div>${st.desp ? hbar2(top, { valueWidth: 170 }) + `<p class="small">Cinco maiores categorias de despesa paga em ${U.monthLabel(ymNow)}.</p>` : '<p class="small muted-t">Ainda não há pagamentos neste mês.</p>'}</div>
-    ${obrasTopCliente(5)}</div>`;
-  html += `<p class="small muted-t">Números lançados no Conta Azul e atualizados pela CM em ${U.dt(activeVersion().at)}. A previsão considera apenas o que já está lançado para receber e pagar.</p>`;
+  html += `<p class="atalhos"><a href="#fechamento">Ver o fechamento do mês ›</a><a href="#contas">Contas a receber e a pagar ›</a><a href="#obrasres">Obras ›</a></p>
+    <p class="small muted-t">Números do Conta Azul, atualizados pela CM em ${U.dt(activeVersion().at)}. A previsão usa só o que já está lançado para receber e pagar.</p>`;
   main.innerHTML = html;
 };
-function obrasTopCliente(n) {
-  const O = obraStats(recs(), S.settings); const L = O.obras.slice(0, n);
-  if (!L.length) return `<div class="card"><h3>Obras</h3><p class="small muted-t">Ainda não há obras com lançamentos.</p></div>`;
-  const maxAbs = Math.max(1, ...L.map(o => Math.abs(o.resultado)));
-  return `<div class="card"><div class="ch"><h3>Resultado das maiores obras</h3><a href="#obrasres">Ver todas (${O.obras.length}) ›</a></div>${stable([
-    { l: 'Obra', f: o => U.esc(o.centro) },
-    { l: 'Resultado', n: true, f: o => `<b class="${o.resultado < 0 ? 'neg' : 'pos'}">${U.money(o.resultado)}</b>` },
-    { l: 'Margem', n: true, f: o => o.margem == null ? '—' : U.pct(o.margem) + (o.provisorio.length ? '*' : '') },
-    { l: '', f: o => `<div class="bar"><i class="${o.resultado < 0 ? 'neg' : 'pos'}" style="width:${Math.min(100, Math.abs(o.resultado) / maxAbs * 100)}%"></i></div>` },
-  ], L)}${L.some(o => o.provisorio.length) ? '<p class="small">* margem estimada: ainda faltam informações de alguma obra.</p>' : ''}</div>`;
-}
 
-/* ---------- Caixa previsto ---------- */
+/* ---------- Caixa previsto: como o caixa deve ficar ---------- */
 VIEWS.caixa = function (main) {
   const R = recs(), base = S.ui.base, c = S.ui.cnpj, pj = projFor(c), riskMin = S.settings.riskMin || 0;
   const N = [30, 60, 90].includes(S.ui.caixaN) ? S.ui.caixaN : 30;
@@ -3368,34 +3351,27 @@ VIEWS.caixa = function (main) {
   const sts = statusCaixa(pj, riskMin, abertos.filter(r => r.k === 'despesa' && r.overdue), abertos.filter(r => r.k === 'receita' && r.overdue), N);
   const ent = U.sum(days, d => d.ent), sai = U.sum(days, d => d.sai);
   const ate = days[N - 1].d, ms = pj.moves.filter(m => m.date && m.date <= ate);
+  const drill = (t, l) => l.length ? drillId(t, movesToRows(l), COLS.move()) : null;
   let html = head('Caixa previsto', `${cnpjName(c)} · de ${U.br(base)} até ${U.br(ate)}`, `<div class="seg">${[30, 60, 90].map(n => `<button class="${N === n ? 'on' : ''}" data-cxn="${n}">${n} dias</button>`).join('')}</div>`);
   html += `<div class="banner big ${sts.cls}"><b>${sts.titulo}</b> ${sts.texto}</div>`;
-  html += `<div class="kpis">
-    ${kpi('Dinheiro em caixa hoje', pj.start.total, 'contas bancárias e caixa', null, { cls: 'ok' })}
-    ${kpi('Vai entrar', ent, 'recebimentos previstos', ms.filter(m => m.amt > 0).length ? movesToRows(ms.filter(m => m.amt > 0)) : null, { cls: 'receita', cols: COLS.move() })}
-    ${kpi('Vai sair', sai, 'pagamentos previstos', ms.filter(m => m.amt < 0).length ? movesToRows(ms.filter(m => m.amt < 0)) : null, { cols: COLS.move() })}
-    ${kpi('Caixa no fim do período', fim.fim, 'em ' + U.br(fim.d), null, { cls: fim.fim < riskMin ? 'bad' : 'ok' })}
-    ${kpi('Menor saldo do período', sts.menor.fim, 'em ' + U.br(sts.menor.d), null, { cls: sts.menor.fim < riskMin ? 'bad' : '' })}
-  </div>`;
-  // gráfico: dia a dia até 31 dias; semana a semana acima disso
+  html += strip([
+    ['Em caixa hoje', U.reais(pj.start.total)],
+    ['Vai entrar', U.reais(ent), 'pos', null, drill('Vai entrar até ' + U.br(ate), ms.filter(m => m.amt > 0))],
+    ['Vai sair', U.reais(sai), '', null, drill('Vai sair até ' + U.br(ate), ms.filter(m => m.amt < 0))],
+    ['Em caixa em ' + U.brShort(fim.d), U.reais(fim.fim), fim.fim < riskMin ? 'neg' : ''],
+  ]);
+  // dia a dia até 31 dias; semana a semana acima disso
   const semanas = []; for (let i = 0; i < days.length; i += 7) semanas.push(days.slice(i, i + 7));
   const pts = N <= 31 ? days.map(d => ({ l: U.brShort(d.d), v: d.fim })) : semanas.map(w => ({ l: U.brShort(w[w.length - 1].d), v: w[w.length - 1].fim }));
   const bars = N <= 31 ? days.map(d => ({ l: U.brShort(d.d), ent: d.ent, sai: d.sai })) : semanas.map(w => ({ l: U.brShort(w[0].d) + ' a ' + U.brShort(w[w.length - 1].d), ent: U.sum(w, d => d.ent), sai: U.sum(w, d => d.sai) }));
-  html += `<div class="card"><h3>Dinheiro em caixa${N <= 31 ? ' dia a dia' : ' ao fim de cada semana'}</h3>${flowChart([{ name: 'Dinheiro em caixa', points: pts }], { bars, riskMin })}<p class="small">As barras mostram o que entra e o que sai; a linha mostra quanto sobra em caixa.</p></div>`;
-  // semana a semana
+  html += `<div class="card"><h3>Dinheiro em caixa${N <= 31 ? ' dia a dia' : ' ao fim de cada semana'}</h3>${flowChart([{ name: 'Dinheiro em caixa', points: pts }], { bars, riskMin })}</div>`;
   const rowsSem = semanas.map(w => { const wm = w.flatMap(d => d.moves); return { per: U.brShort(w[0].d) + ' a ' + U.brShort(w[w.length - 1].d), ent: U.sum(w, d => d.ent), sai: U.sum(w, d => d.sai), fim: w[w.length - 1].fim, _drill: wm.length ? drillId('Movimentos de ' + U.brShort(w[0].d) + ' a ' + U.brShort(w[w.length - 1].d), movesToRows(wm), COLS.move()) : null }; });
   html += `<div class="card"><h3>Semana a semana</h3>${stable([
     { l: 'Período', f: r => r.per },
-    { l: 'Entra', n: true, f: r => r.ent ? `<span class="pos">${U.money(r.ent)}</span>` : '—' },
-    { l: 'Sai', n: true, f: r => r.sai ? U.money(-r.sai) : '—' },
-    { l: 'Caixa no fim', n: true, f: r => `<b class="${r.fim < riskMin ? 'neg' : ''}">${U.money(r.fim)}</b>` },
-  ], rowsSem, { cls: 'click fit' })}<p class="small">Clique em uma semana para ver os lançamentos. Contas já vencidas entram na primeira semana.</p></div>`;
-  // maiores
-  const lin = m => `<tr ${m.r ? `data-rec="${U.esc(m.r.key)}"` : ''}><td>${U.brShort(m.date)}</td><td>${U.esc(m.r ? nomeLanc(m.r) : m.nota)}${m.r && m.r.descricao ? `<br><span class="small muted-t">${U.esc(m.r.descricao)}</span>` : ''}</td><td class="n"><b class="${m.amt < 0 ? '' : 'pos'}">${U.money(Math.abs(m.amt))}</b></td></tr>`;
-  const tab = l => l.length ? `<div class="twrap"><table class="t click fit"><thead><tr><th>Data</th><th>Quem</th><th class="n">Valor</th></tr></thead><tbody>${l.map(lin).join('')}</tbody></table></div>` : '<p class="small muted-t">Nada previsto.</p>';
-  const maiE = [...ms.filter(m => m.amt > 0)].sort((a, b) => b.amt - a.amt).slice(0, 5), maiS = [...ms.filter(m => m.amt < 0)].sort((a, b) => a.amt - b.amt).slice(0, 5);
-  html += `<div class="grid2"><div class="card"><h3>Maiores recebimentos previstos</h3>${tab(maiE)}</div><div class="card"><h3>Maiores pagamentos previstos</h3>${tab(maiS)}</div></div>
-    <p class="small muted-t">A previsão usa só o que já está lançado no Conta Azul para receber e pagar. Vendas e despesas que ainda não foram lançadas não aparecem aqui.</p>`;
+    { l: 'Entra', n: true, f: r => r.ent ? `<span class="pos">${U.reais(r.ent)}</span>` : '—' },
+    { l: 'Sai', n: true, f: r => r.sai ? U.reais(r.sai) : '—' },
+    { l: 'Em caixa no fim', n: true, f: r => `<b class="${r.fim < riskMin ? 'neg' : ''}">${U.reais(r.fim)}</b>` },
+  ], rowsSem, { cls: 'click fit' })}<p class="small">Clique em uma semana para ver os lançamentos. Contas já vencidas entram na primeira semana. A previsão usa só o que já está lançado.</p></div>`;
   main.innerHTML = html;
   $$('[data-cxn]').forEach(b => b.onclick = () => { S.ui.caixaN = +b.dataset.cxn; render(); });
 };
@@ -3405,7 +3381,6 @@ VIEWS.contas = function (main) {
   const R = recs(), base = S.ui.base;
   const kind = S.ui.contasTab === 'despesa' ? 'despesa' : 'receita', isR = kind === 'receita';
   const abertos = R.filter(r => r.open && r.k === kind);
-  const tot = U.sum(abertos, r => r.openAmt);
   const dias = r => r.dueDate ? U.diff(r.dueDate, base) : null;
   const faixas = [
     ['Vencidas', abertos.filter(r => r.dueDate && dias(r) < 0), 'wfneg'],
@@ -3417,48 +3392,41 @@ VIEWS.contas = function (main) {
   ];
   const cols = isR ? COLS.receber() : COLS.pagar();
   const fx = n => faixas.find(f => f[0] === n)[1];
+  const venc = fx('Vencidas'), sem = fx('Vencem em até 7 dias');
   let html = head('Contas a receber e a pagar', `${cnpjName(S.ui.cnpj)} · posição em ${U.br(base)}`);
   html += `<div class="tabs"><button class="tabbtn ${isR ? 'on' : ''}" data-ctab="receita">A receber</button><button class="tabbtn ${!isR ? 'on' : ''}" data-ctab="despesa">A pagar</button></div>`;
-  html += `<div class="kpis">
-    ${kpi(isR ? 'Total a receber' : 'Total a pagar', tot, isR ? 'tudo o que ainda não entrou' : 'tudo o que ainda não foi pago', abertos, { cls: isR ? 'receita' : '', cols })}
-    ${kpi('Vencido', U.sum(fx('Vencidas'), r => r.openAmt), isR ? 'clientes em atraso' : 'contas atrasadas', fx('Vencidas'), { cls: fx('Vencidas').length ? (isR ? 'warn' : 'bad') : 'ok', cols })}
-    ${kpi('Próximos 7 dias', U.sum(fx('Vencem em até 7 dias'), r => r.openAmt), isR ? 'a receber' : 'a pagar', fx('Vencem em até 7 dias'), { cols })}
-    ${kpi('De 8 a 30 dias', U.sum(fx('De 8 a 30 dias'), r => r.openAmt), isR ? 'a receber' : 'a pagar', fx('De 8 a 30 dias'), { cols })}
-  </div>`;
-  if (!abertos.length) { main.innerHTML = html + `<div class="card"><p class="small muted-t">Nada em aberto ${isR ? 'para receber' : 'para pagar'} neste momento.</p></div>`; bindContas(main); return; }
-  html += `<div class="card"><h3>Por vencimento</h3>${hbar2(faixas.filter(f => f[1].length).map(([l, L, cls]) => ({ label: l, value: U.sum(L, r => r.openAmt), extra: L.length + (L.length === 1 ? ' lanç.' : ' lanç.'), cls, drill: drillId(l, L, cols) })), { valueWidth: 170 })}<p class="small">Clique em uma barra para ver os lançamentos.</p></div>`;
-  const porQuem = groupSum(abertos, r => r.pessoa || '(sem identificação)', r => r.openAmt).slice(0, 8);
-  const porOutro = groupSum(abertos, r => (isR ? r.centroCusto : r.categoria) || (isR ? '(sem obra)' : '(sem categoria)'), r => r.openAmt).slice(0, 8);
-  const barras = (L, cls) => hbar2(L.map(x => ({ label: x.k, value: x.v, extra: x.n + ' lanç.', cls, drill: drillId(x.k, x.l, cols) })), { valueWidth: 170 });
-  html += `<div class="grid2"><div class="card"><h3>${isR ? 'Quem deve para a empresa' : 'A quem a empresa deve'}</h3>${barras(porQuem, isR ? 'wfpos' : 'wftot')}</div><div class="card"><h3>${isR ? 'Por obra' : 'Por tipo de gasto'}</h3>${barras(porOutro, isR ? 'wfpos' : 'wftot')}</div></div>`;
-  const maiores = [...abertos].sort((a, b) => b.openAmt - a.openAmt).slice(0, 10);
-  html += `<div class="card"><div class="ch"><h3>Maiores valores em aberto</h3><button class="btn sm" id="contas-todas">Ver todos os ${abertos.length} lançamentos</button></div>${listaLanc(maiores, { quem: isR ? 'Cliente' : 'Fornecedor' })}</div>`;
+  html += strip([
+    [isR ? 'Falta receber' : 'Falta pagar', U.reais(U.sum(abertos, r => r.openAmt)), isR ? 'pos' : '', abertos.length + (abertos.length === 1 ? ' lançamento' : ' lançamentos'), abertos.length ? drillId(isR ? 'Tudo o que falta receber' : 'Tudo o que falta pagar', abertos, cols) : null],
+    [isR ? 'Em atraso' : 'Vencido', U.reais(U.sum(venc, r => r.openAmt)), venc.length ? 'neg' : '', venc.length ? venc.length + (venc.length === 1 ? ' lançamento' : ' lançamentos') : 'nada vencido', venc.length ? drillId(isR ? 'Recebimentos em atraso' : 'Contas vencidas', venc, cols) : null],
+    ['Próximos 7 dias', U.reais(U.sum(sem, r => r.openAmt)), '', sem.length + (sem.length === 1 ? ' lançamento' : ' lançamentos'), sem.length ? drillId('Próximos 7 dias', sem, cols) : null],
+  ]);
+  if (!abertos.length) { main.innerHTML = html + `<div class="card"><p class="small muted-t">Nada em aberto ${isR ? 'para receber' : 'para pagar'} neste momento.</p></div>`; bindContas(); return; }
+  html += `<div class="card"><h3>Quando ${isR ? 'vai entrar' : 'vence'}</h3>${hbar2(faixas.filter(f => f[1].length).map(([l, L, cls]) => ({ label: l, value: U.sum(L, r => r.openAmt), extra: L.length + ' lanç.', cls, drill: drillId(l, L, cols) })), { valueWidth: 170, fmt: U.reais })}<p class="small">Clique em uma barra para ver os lançamentos.</p></div>`;
+  const maiores = [...abertos].sort((a, b) => b.openAmt - a.openAmt).slice(0, 8);
+  html += `<div class="card"><div class="ch"><h3>Maiores valores</h3>${abertos.length > 8 ? `<button class="btn sm" id="contas-todas">Ver todos (${abertos.length})</button>` : ''}</div>${listaLanc(maiores, { quem: isR ? 'Cliente' : 'Fornecedor' })}</div>`;
   main.innerHTML = html;
-  bindContas(main, abertos, cols, isR);
+  bindContas(abertos, cols, isR);
 };
-function bindContas(main, abertos, cols, isR) {
+function bindContas(abertos, cols, isR) {
   $$('[data-ctab]').forEach(b => b.onclick = () => { S.ui.contasTab = b.dataset.ctab; render(); });
   const t = $('#contas-todas'); if (t) t.onclick = () => openList(isR ? 'Tudo o que falta receber' : 'Tudo o que falta pagar', abertos, cols);
 }
 
-/* ---------- Obras ---------- */
+/* ---------- Obras: qual obra está dando resultado ---------- */
 VIEWS.obrasres = function (main) {
   const O = obraStats(recs(), S.settings), L = O.obras;
   const tot = k => U.sum(L, o => o[k]);
   let html = head('Obras', `${cnpjName(S.ui.cnpj)} · desde o início de cada contrato`);
   if (!L.length) { main.innerHTML = html + '<div class="card"><p class="small muted-t">Ainda não há obras com lançamentos.</p></div>'; return; }
   const maxAbs = Math.max(1, ...L.map(o => Math.abs(o.resultado)));
-  html += `<div class="banner small"><b>Como ler:</b> o <b>resultado</b> de cada obra é tudo o que ela já recebeu ou vai receber, menos tudo o que já custou ou vai custar. É uma estimativa: serve para comparar as obras entre si e perceber quais estão dando mais resultado.</div>`;
-  html += `<div class="kpis">
-    ${kpi('Obras', String(L.length), 'com lançamentos')}
-    ${kpi('Valor das obras', tot('lancado'), 'recebido + a receber', L.flatMap(o => o.rec), { cls: 'receita', cols: COLS.receber() })}
-    ${kpi('Já recebido', tot('recebido'), 'dinheiro que entrou', L.flatMap(o => o.rec.filter(r => r.st === 'realizado')), { cls: 'ok', cols: COLS.receber() })}
-    ${kpi('Custo das obras', tot('custo'), 'pago + a pagar', L.flatMap(o => o.dsp), { cols: COLS.pagar() })}
-    ${kpi('Resultado estimado', tot('resultado'), 'valor menos custo', null, { cls: tot('resultado') >= 0 ? 'ok' : 'bad' })}
-  </div>`;
-  html += `<div class="card"><h3>Resultado por obra</h3><div class="twrap"><table class="t click fit"><thead><tr><th>Obra</th><th class="n">Valor da obra</th><th class="n">Custo</th><th class="n">Resultado</th><th class="n">Margem</th><th></th></tr></thead><tbody>${L.map(o => `<tr data-obracli="${U.esc(o.centro)}"><td><b>${U.esc(o.centro)}</b></td><td class="n">${U.money(o.lancado)}</td><td class="n">${U.money(o.custo)}</td><td class="n"><b class="${o.resultado < 0 ? 'neg' : 'pos'}">${U.money(o.resultado)}</b></td><td class="n">${o.margem == null ? '—' : U.pct(o.margem) + (o.provisorio.length ? '*' : '')}</td><td><div class="bar"><i class="${o.resultado < 0 ? 'neg' : 'pos'}" style="width:${Math.min(100, Math.abs(o.resultado) / maxAbs * 100)}%"></i></div></td></tr>`).join('')}</tbody><tfoot><tr><td>Total</td><td class="n">${U.money(tot('lancado'))}</td><td class="n">${U.money(tot('custo'))}</td><td class="n">${U.money(tot('resultado'))}</td><td></td><td></td></tr></tfoot></table></div>
-    <p class="small">Clique em uma obra para ver quanto já entrou, quanto falta receber e onde o dinheiro foi gasto.${L.some(o => o.provisorio.length) ? ' * Margem estimada: ainda faltam informações dessa obra (por exemplo, o valor do contrato).' : ''}</p></div>`;
-  if (O.naoAlocDesp > 0.5) html += `<div class="card"><h3>Gastos ainda sem obra definida</h3><p>Há <b>${U.money(O.naoAlocDesp)}</b> em despesas que ainda não foram ligadas a nenhuma obra. Elas não entram nas contas acima; quando a obra for definida, o resultado de cada uma é atualizado.</p><button class="btn sm" id="obras-sem">Ver esses gastos</button></div>`;
+  html += strip([
+    ['Obras', String(L.length)],
+    ['Valor das obras', U.reais(tot('lancado')), '', 'já recebido + a receber'],
+    ['Custo das obras', U.reais(tot('custo')), '', 'já pago + a pagar'],
+    ['Resultado estimado', U.reais(tot('resultado')), tot('resultado') >= 0 ? 'pos' : 'neg'],
+  ]);
+  html += `<div class="card"><h3>Resultado por obra</h3><div class="twrap"><table class="t click fit"><thead><tr><th>Obra</th><th class="n">Valor</th><th class="n">Custo</th><th class="n">Resultado</th><th class="n">Margem</th><th></th></tr></thead><tbody>${L.map(o => `<tr data-obracli="${U.esc(o.centro)}"><td><b>${U.esc(o.centro)}</b></td><td class="n">${U.reais(o.lancado)}</td><td class="n">${U.reais(o.custo)}</td><td class="n"><b class="${o.resultado < 0 ? 'neg' : 'pos'}">${U.reais(o.resultado)}</b></td><td class="n">${o.margem == null ? '—' : U.pct(o.margem) + (o.provisorio.length ? '*' : '')}</td><td><div class="bar"><i class="${o.resultado < 0 ? 'neg' : 'pos'}" style="width:${Math.min(100, Math.abs(o.resultado) / maxAbs * 100)}%"></i></div></td></tr>`).join('')}</tbody></table></div>
+    <p class="small">Resultado = o que a obra recebeu ou vai receber, menos o que custou ou vai custar. É uma estimativa para comparar as obras. Clique em uma obra para ver o detalhe.${L.some(o => o.provisorio.length) ? ' * Margem estimada: ainda faltam informações dessa obra.' : ''}</p>${O.naoAlocDesp > 0.5 ? `<p class="small">Há ${U.reais(O.naoAlocDesp)} em gastos ainda sem obra definida, que não entram nas contas acima. <a id="obras-sem">Ver esses gastos</a></p>` : ''}</div>`;
   main.innerHTML = html;
   $$('[data-obracli]').forEach(tr => tr.onclick = () => openObraCliente(L.find(o => o.centro === tr.dataset.obracli)));
   const sem = $('#obras-sem'); if (sem) sem.onclick = () => openList('Gastos ainda sem obra definida', O.naoAloc.desp, COLS.pagar());
@@ -3466,7 +3434,7 @@ VIEWS.obrasres = function (main) {
 function openObraCliente(o) {
   const rowsGrp = COST_GROUP_ORDER.filter(g => o.grupos[g]).map(g => ({ g, v: o.grupos[g] }));
   const totGrp = U.sum(rowsGrp, r => r.v) || o.custo;
-  const html = `<div class="mini3" style="margin-bottom:12px"><div><div class="kl">Valor da obra</div><div class="kv">${U.money(o.lancado)}</div><div class="kp">recebido + a receber</div></div><div><div class="kl">Custo</div><div class="kv">${U.money(o.custo)}</div><div class="kp">pago + a pagar</div></div><div><div class="kl">Resultado</div><div class="kv ${o.resultado < 0 ? 'neg' : 'pos'}">${U.money(o.resultado)}</div><div class="kp">${o.margem == null ? '' : 'margem de ' + U.pct(o.margem) + (o.provisorio.length ? ' (estimada)' : '')}</div></div></div>
+  const html = `<div class="mini3" style="margin-bottom:12px"><div><div class="kl">Valor da obra</div><div class="kv">${U.reais(o.lancado)}</div><div class="kp">recebido + a receber</div></div><div><div class="kl">Custo</div><div class="kv">${U.reais(o.custo)}</div><div class="kp">pago + a pagar</div></div><div><div class="kl">Resultado</div><div class="kv ${o.resultado < 0 ? 'neg' : 'pos'}">${U.reais(o.resultado)}</div><div class="kp">${o.margem == null ? '' : 'margem de ' + U.pct(o.margem) + (o.provisorio.length ? ' (estimada)' : '')}</div></div></div>
     <table class="kvt">
       <tr><th>Já recebido</th><td><a data-drill="${drillId('Recebimentos: ' + o.centro, o.rec.filter(r => r.st === 'realizado'), COLS.receber())}">${U.money(o.recebido)}</a></td></tr>
       <tr><th>Falta receber</th><td><a data-drill="${drillId('A receber: ' + o.centro, o.rec.filter(r => r.open), COLS.receber())}">${U.money(o.aReceber)}</a></td></tr>

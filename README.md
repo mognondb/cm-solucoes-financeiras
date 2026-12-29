@@ -230,9 +230,9 @@ O relatório de caixa é uma página única (a aplicação inteira roda no naveg
 Ele tem **dois níveis de acesso**, definidos pelo papel do login do portal:
 
 - **Cliente, "dashboard" e visitante do demonstrativo** enxergam só as cinco telas de `TELAS_CLIENTE`: **Resumo** (caixa de hoje,
-  previsão de 30 dias, o que pede atenção, resultado do mês e das obras), **Fechamento mensal**, **Caixa previsto** (30/60/90 dias,
-  semana a semana), **Contas a receber e a pagar** e **Obras**. Linguagem simples, sem CNPJ de conta, conciliação, "data-base"
-  nem avisos de conferência de dados. As listas abertas em janela e o detalhe de um lançamento são versões simples e só leitura.
+  o que entra e sai em 30 dias, o que pede atenção, só quando há, e o gráfico do caixa), **Fechamento mensal**, **Caixa previsto** (30/60/90 dias,
+  semana a semana), **Contas a receber e a pagar** e **Obras**. Regra de ouro: cada tela responde a uma pergunta, com um resumo curto no topo e um gráfico ou tabela só
+  (valores em reais inteiros). Linguagem simples, sem CNPJ de conta, conciliação, "data-base" nem avisos de conferência de dados. As listas abertas em janela e o detalhe de um lançamento são versões simples e só leitura.
 - **A CM (admin)** vê as mesmas cinco telas no topo do menu e, em seções separadas ("Análise detalhada" e "Dados e sistema",
   marcadas "só a CM vê"), tudo o que já existia: Painel técnico, Fluxo detalhado, A receber/A pagar (detalhe), Obras e contratos,
   Despesas, Folha e pessoal, Empreitas, Relatório executivo, Lançamentos, Importação e pendências, Configurações e Backup.
