@@ -10,7 +10,7 @@ let falhas = 0, total = 0;
 const ok = (c, m, x) => { total++; if (!c) { falhas++; console.log('  FALHOU:', m, x !== undefined ? JSON.stringify(x).slice(0, 400) : ''); } else console.log('  ok:', m); };
 
 const URL_REL = SITE + 'portal/relatorios/demo.html';
-const CLIENTE = ['Resumo', 'Fechamento mensal', 'Caixa previsto', 'Calendário', 'Contas a receber e a pagar', 'Obras'];
+const CLIENTE = ['Resumo', 'Fechamento mensal', 'Caixa previsto', 'Calendário', 'Contas a receber e a pagar', 'Obras', 'Equipes de empreita'];
 const TECNICAS = ['#painel', '#fluxo', '#receber', '#pagar', '#obras', '#despesas', '#folha', '#empreitas', '#relatorio', '#lancamentos', '#importacao', '#config', '#backup'];
 const b = await chromium.launch();
 const erros = [];
@@ -37,7 +37,7 @@ console.log('== visitante, cliente e acesso "dashboard": só as telas do cliente
 for (const papel of ['publico', 'cliente', 'dashboard']) {
   const pg = await abrir(papel);
   const m = await menu(pg);
-  ok(JSON.stringify(m) === JSON.stringify(CLIENTE), `${papel}: o menu tem exatamente as 6 telas do cliente`, m);
+  ok(JSON.stringify(m) === JSON.stringify(CLIENTE), `${papel}: o menu tem exatamente as 7 telas do cliente`, m);
   ok(await oculto(pg, '#ver-cliente'), `${papel}: não vê o botão "Ver como cliente"`);
   ok(await oculto(pg, '#base-ctl'), `${papel}: não vê a data-base nem o botão "Hoje" (controles técnicos)`);
   ok(!(await pg.$('.banner.previa')), `${papel}: sem faixa de prévia`);
@@ -96,6 +96,15 @@ console.log('== telas do cliente com dados ==');
   const ver = await pg.$('.bloco-contas .ct-toggle');
   if (ver) { await ver.click(); await pg.waitForTimeout(200); ok(await pg.$eval('.bloco-contas .ctwrap', (e) => e.classList.contains('open')) && (await ver.getAttribute('aria-expanded')) === 'true', 'Resumo: "Ver todos" abre a lista inteira na própria página, com a seta virada'); }
 
+  // próxima folha
+  const folha = await pg.evaluate(() => { const g = proximasFolhas()[0]; if (!g) return null; const dia = projFor(S.ui.cnpj).days.find((d) => d.d === (g.data < S.ui.base ? S.ui.base : g.data)); return { data: U.brShort(g.data), valor: U.reais(g.valor), caixa: dia ? U.reais(dia.fim) : '—', estimada: g.estimada }; });
+  ok(!!folha && !!(await pg.$('.folha-card .folha-lin')), 'Resumo: mostra a próxima folha', folha);
+  if (folha) {
+    const l1 = await pg.$eval('.folha-lin', (e) => ({ q: e.querySelector('.fl-q b').textContent, v: e.querySelector('.fl-v').textContent, c: e.querySelector('.fl-c b').textContent, o: e.querySelector('.fl-o').textContent }));
+    ok(l1.q === folha.data && l1.v === folha.valor && l1.c === folha.caixa, 'Resumo: data, valor e caixa previsto da folha batem com os lançamentos e com a projeção', { l1, folha });
+    ok(folha.estimada === /estimativa/.test(l1.o), 'Resumo: a folha ainda não lançada aparece como estimativa, a lançada não');
+  }
+
   await irPara(pg, '#caixa');
   ok((await titulo(pg)) === 'Caixa previsto' && !!(await pg.$('#main .chart svg')) && !(await pg.$('.banner.big')), 'Caixa previsto: abre com o gráfico, sem faixa de alerta');
   await pg.click('[data-cxn="90"]'); await pg.waitForTimeout(300);
@@ -114,8 +123,15 @@ console.log('== telas do cliente com dados ==');
 
   await irPara(pg, '#contas');
   ok((await titulo(pg)) === 'Contas a receber e a pagar' && (await pg.$eval('[data-ctab="receita"]', (e) => e.classList.contains('on'))), 'Contas: abre em "A receber"');
+  const prazo = await pg.evaluate(() => { const P = prazoClientes(); return { geral: P.geral, n: P.nPagos, clientes: P.rows.length }; });
+  ok(prazo.n > 0 && !!(await pg.$('.prazo-txt')), 'Contas (a receber): mostra "Quem paga em dia e quem atrasa"', prazo);
+  const txtPrazo = await pg.$eval('.prazo-txt', (e) => e.textContent);
+  ok(prazo.geral <= 1 ? /no prazo/.test(txtPrazo) : txtPrazo.includes(prazo.geral + ' dias depois'), 'Contas: a média geral de atraso do texto bate com o cálculo', { txtPrazo, prazo });
+  const linhaPrazo = await pg.$('.prazo-txt ~ div tr[data-drill], .prazo-txt ~ .ctwrap tr[data-drill]');
+  ok(!!linhaPrazo, 'Contas: cada cliente com histórico abre os pagamentos dele');
+  if (linhaPrazo) { await linhaPrazo.click(); await pg.waitForTimeout(300); ok(/Pagamentos de/.test(await pg.$eval('#modal', (e) => e.textContent)), 'Contas: clicar no cliente mostra os pagamentos com dias de atraso'); await pg.keyboard.press('Escape'); }
   await pg.click('[data-ctab="despesa"]'); await pg.waitForTimeout(300);
-  ok(await pg.$eval('[data-ctab="despesa"]', (e) => e.classList.contains('on')), 'Contas: troca para "A pagar"');
+  ok(await pg.$eval('[data-ctab="despesa"]', (e) => e.classList.contains('on')) && !(await pg.$('.prazo-txt')), 'Contas: troca para "A pagar" (sem o quadro de prazo dos clientes)');
   const maisContas = await pg.$('#main .ct-toggle');
   if (maisContas) { await maisContas.click(); await pg.waitForTimeout(200); ok(await pg.$eval('#main .ctwrap', (e) => e.classList.contains('open')), 'Contas: "Ver todos" expande a lista na própria página (sem abrir janela)'); }
   await pg.click('#main ul.itens li[data-rec] >> visible=true >> nth=0'); await pg.waitForTimeout(300);
@@ -125,6 +141,16 @@ console.log('== telas do cliente com dados ==');
 
   await irPara(pg, '#obrasres');
   ok((await titulo(pg)) === 'Obras', 'Obras: abre');
+  const cart = await pg.evaluate(() => { const L = obraStats(recs(), S.settings).obras.filter((o) => o.contratado > 0); return { total: U.reais(U.sum(L, (o) => Math.max(0, o.contratado - o.recebido) > 0.5 ? Math.max(0, o.contratado - o.recebido) : 0)), n: L.length }; });
+  ok(/Quanto trabalho você tem garantido/.test(await txt()), 'Obras: mostra a carteira de contratos');
+  if (cart.n) ok((await pg.$eval('.bc-fig .v', (e) => e.textContent)) === cart.total, 'Obras: o total a receber dos contratos bate com contrato menos o já recebido', cart);
+  const emp = await pg.evaluate(() => { const ym = empMes(), st = monthStats(data().all, S.settings, ym, S.ui.cnpj); const obra = (r) => ehObra(r); const rec = st.real.filter((r) => r.k === 'receita'), dsp = st.real.filter((r) => r.k === 'despesa'); const o = U.sum(rec.filter(obra), (r) => r.valor) - U.sum(dsp.filter(obra), (r) => r.valor); const e = U.sum(dsp.filter((r) => !obra(r)), (r) => r.valor); return { res: U.reais(Math.abs(st.res)), obras: U.reais(Math.abs(o)), empresa: U.reais(e), soma: Math.abs(o - e + U.sum(rec.filter((r) => !obra(r)), (r) => r.valor) - st.res) < 0.01, ym }; });
+  const fraseEmp = await pg.$eval('.frase-emp', (e) => e.textContent);
+  ok(!!(await pg.$('.card:has(.frase-emp) svg')) && fraseEmp.includes(emp.obras) && fraseEmp.includes(emp.empresa) && fraseEmp.includes(emp.res), 'Obras: "As obras pagam a empresa?" mostra resultado das obras, custos da empresa e resultado do mês, conforme os lançamentos', { fraseEmp, emp });
+  ok(emp.soma, 'Obras: resultado das obras − custos da empresa + outras receitas = resultado do mês (as contas fecham)');
+  const mesAntes = await pg.$eval('.card:has(.frase-emp) .mesnav b', (e) => e.textContent);
+  await pg.click('.card:has(.frase-emp) [data-empmes="-1"]'); await pg.waitForTimeout(300);
+  ok((await pg.$eval('.card:has(.frase-emp) .mesnav b', (e) => e.textContent)) !== mesAntes, 'Obras: as setas trocam o mês da cascata');
   const nObras = await pg.$$eval('details.acc', (e) => e.length);
   ok(nObras >= 1 && (await pg.$$eval('details.acc[open]', (e) => e.length)) === 0, 'Obras: cada obra é uma linha que abre, todas fechadas no início', nObras);
   await pg.click('details.acc >> nth=0 >> summary'); await pg.waitForTimeout(250);
@@ -138,6 +164,18 @@ console.log('== telas do cliente com dados ==');
   await pg.click('[data-obord="nome"]'); await pg.waitForTimeout(250);
   const nomes = await pg.$$eval('details.acc .acc-t b', (e) => e.map((x) => x.textContent));
   ok(JSON.stringify(nomes) === JSON.stringify([...nomes].sort((a, b) => a.localeCompare(b, 'pt-BR'))), 'Obras: ordenar A–Z funciona', nomes);
+
+  await irPara(pg, '#equipes');
+  ok((await titulo(pg)) === 'Equipes de empreita', 'Equipes de empreita: o cliente abre a tela');
+  const nEq = await pg.evaluate(() => (Array.isArray(S.settings.empreitas) ? S.settings.empreitas : defaultEmpreitas()).length);
+  ok((await pg.$$eval('details.acc', (e) => e.length)) === nEq && nEq >= 1, 'Equipes de empreita: uma linha para cada empreita', nEq);
+  const eq0 = await pg.evaluate(() => { const e = (Array.isArray(S.settings.empreitas) ? S.settings.empreitas : defaultEmpreitas())[0]; const x = empStats(e, data().all); return { pago: U.reais(x.pago), falta: e.contratado == null ? '—' : U.reais(Math.max(0, x.saldo)) }; });
+  const linhaEq = await pg.$$eval('details.acc:first-of-type summary .c', (e) => e.map((x) => x.textContent));
+  ok(linhaEq.includes(eq0.pago) && linhaEq.includes(eq0.falta), 'Equipes de empreita: já pago e falta pagar batem com os pagamentos e o valor combinado', { linhaEq, eq0 });
+  await pg.click('details.acc >> nth=0 >> summary'); await pg.waitForTimeout(250);
+  const corpoEq = await pg.$eval('details.acc[open] .acc-body', (e) => e.textContent);
+  ok(/Últimos pagamentos/.test(corpoEq) && /Próximos pagamentos/.test(corpoEq) && !(await pg.$('details.acc[open] input, details.acc[open] textarea, details.acc[open] select')), 'Equipes de empreita: o detalhe mostra pagamentos e é só leitura (sem campos de edição)');
+  ok(!/Aguardando|Conferido|Alisson/.test(corpoEq), 'Equipes de empreita: o cliente não vê a situação interna de conferência nem notas da CM');
 
   await irPara(pg, '#fechamento');
   const cartoes = await pg.$$eval('#main .kpi .kl', (e) => e.map((x) => x.textContent));
@@ -178,7 +216,7 @@ console.log('== a CM: tudo, com a área técnica separada ==');
 }
 
 console.log('== celular: sem rolagem lateral ==');
-for (const v of ['resumo', 'caixa', 'calendario', 'contas', 'obrasres', 'fechamento']) {
+for (const v of ['resumo', 'caixa', 'calendario', 'contas', 'obrasres', 'equipes', 'fechamento']) {
   const pg = await abrir('cliente', 390, '#' + v);
   await pg.waitForTimeout(500);
   const sw = await pg.evaluate(() => ({ larg: document.documentElement.scrollWidth, vis: window.innerWidth }));

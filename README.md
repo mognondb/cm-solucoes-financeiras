@@ -229,12 +229,18 @@ O que o site já entrega aos buscadores, e onde mexer:
 O relatório de caixa é uma página única (a aplicação inteira roda no navegador; os dados ficam em `/api/relatorio-dados`).
 Ele tem **dois níveis de acesso**, definidos pelo papel do login do portal:
 
-- **Cliente, "dashboard" e visitante do demonstrativo** enxergam só as seis telas de `TELAS_CLIENTE`: **Resumo** (caixa de hoje,
-  o que entra e sai em 30 dias, dois blocos **A receber** e **A pagar** que alternam entre "Próximos 7 dias" e "Mês" com seta
-  para trocar o mês, e o gráfico do caixa), **Fechamento mensal**, **Caixa previsto** (30/60/90 dias, semana a semana),
-  **Calendário** (o mês dia a dia, com o que entra, o que sai e o caixa previsto), **Contas a receber e a pagar** e **Obras**
-  (cada obra é uma linha que abre na própria tela: progresso do contrato, recebimentos, custos por tipo, quem mais recebeu,
-  evolução mês a mês e próximos pagamentos). Regra de ouro: cada tela responde a uma pergunta, com um resumo curto no topo e um gráfico ou tabela só
+- **Cliente, "dashboard" e visitante do demonstrativo** enxergam só as sete telas de `TELAS_CLIENTE`: **Resumo** (caixa de hoje,
+  o que entra e sai em 30 dias, **Próxima folha** com data, valor e caixa previsto no dia, dois blocos **A receber** e **A pagar**
+  que alternam entre "Próximos 7 dias" e "Mês" com seta para trocar o mês, e o gráfico do caixa), **Fechamento mensal**, **Caixa previsto** (30/60/90 dias, semana a semana),
+  **Calendário** (o mês dia a dia, com o que entra, o que sai e o caixa previsto), **Contas a receber e a pagar** (no "A receber", o quadro **Quem paga em dia e quem atrasa**: média de dias entre o vencimento e o
+  pagamento de cada cliente nos últimos 12 meses), **Obras** (cada obra é uma linha que abre na própria tela: progresso do contrato,
+  recebimentos, custos por tipo, quem mais recebeu, evolução mês a mês e próximos pagamentos; no topo, **Quanto trabalho você tem
+  garantido**, que soma contrato menos recebido, e **As obras pagam a empresa?**, a cascata do mês: recebido das obras, custo das obras,
+  custos da empresa e resultado) e **Equipes de empreita** (somente leitura: combinado, já pago e falta pagar de cada empreita; usa os
+  mesmos dados da tela técnica Empreitas, sem notas nem situação de conferência).
+  A próxima folha usa as classes de folha "Salários", "Saldo salarial" e "Adiantamentos" (`payrollRules`); o que ainda não está lançado
+  aparece como estimativa, repetindo o último pagamento no mesmo dia do mês seguinte. O valor dos contratos (`settings.obras`) é
+  preenchido pela CM em Obras e contratos; sem ele a carteira mostra um aviso. Regra de ouro: cada tela responde a uma pergunta, com um resumo curto no topo e um gráfico ou tabela só
   (valores em reais inteiros). Linguagem simples, sem CNPJ de conta, conciliação nem "data-base". **Não há alertas, faixas de atenção nem
   conferência com extrato**: o extrato exportado do Conta Azul já vem conferido, então o saldo de cada conta é saldo inicial + movimentos
   realizados do próprio arquivo (campos antigos `openingBalances` e `conciliadoAte`, se existirem em configurações salvas, são ignorados).
@@ -242,7 +248,7 @@ Ele tem **dois níveis de acesso**, definidos pelo papel do login do portal:
 - **Expandir e recolher** é sempre igual: seta que gira. "Ver todos (N)" abre a lista na própria página (`collapsible()`), as obras
   usam `<details class="acc">` (com "Abrir todas" e "Fechar todas") e o estado aberto de cada obra é guardado em `S.ui.obrasAb`.
 - **Visual:** menu grafite com acentos bronze/champanhe (variáveis em `:root`, com modo escuro); o demonstrativo troca a paleta por verde-oliva em `build_demo.py`.
-- **A CM (admin)** vê as mesmas seis telas no topo do menu e, em seções separadas ("Análise detalhada" e "Dados e sistema",
+- **A CM (admin)** vê as mesmas sete telas no topo do menu e, em seções separadas ("Análise detalhada" e "Dados e sistema",
   marcadas "só a CM vê"), tudo o que já existia: Painel técnico, Fluxo detalhado, A receber/A pagar (detalhe), Obras e contratos,
   Despesas, Folha e pessoal, Empreitas, Relatório executivo, Lançamentos, Importação e pendências, Configurações e Backup.
   O botão **Ver como cliente** (barra de cima) mostra o relatório exatamente como o cliente vê, com uma faixa de prévia.
@@ -264,7 +270,7 @@ Para mostrar o produto a quem ainda não é cliente **sem expor nenhum cliente r
 apresenta o relatório mensal do BPO com imagens do demonstrativo (`assets/img/exemplo/`), a lista do que o relatório reúne e
 um botão "Abrir o relatório interativo" que leva a `portal/relatorios/demo.html`.
 
-- **O demonstrativo é 100% fictício** (Atlas Pinturas Prediais) e abre **sem login**, só leitura e só com as seis telas do
+- **O demonstrativo é 100% fictício** (Atlas Pinturas Prediais) e abre **sem login**, só leitura e só com as sete telas do
   cliente (veja "Relatório do cliente" abaixo), com uma faixa avisando que é um exemplo. Quem está logado no painel ou no
   portal continua com o papel de sempre (admin vê tudo, sem a faixa). Nada é gravado no servidor.
 - `demo.html` é **gerado**: mudou o `premium.html` ou o comportamento do demonstrativo? Edite `tools/demo/build_demo.py` e

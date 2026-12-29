@@ -277,6 +277,25 @@ a.mudo{color:inherit;pointer-events:none;cursor:default;text-decoration:none}
   .cd .cp{display:inline}
   .cdv{font-size:10px;font-weight:700}.cdn{font-size:11px}
 }
+/* próxima folha, carteira, cascata e prazo dos clientes */
+.folha-card{padding-bottom:8px}.folha-card .ch{margin-bottom:6px}
+.folha-lin{display:grid;grid-template-columns:120px minmax(0,1fr) auto minmax(160px,auto);gap:6px 18px;align-items:center;padding:11px 8px;border-top:1px solid var(--line2);border-radius:6px}
+.folha-lin:first-of-type{border-top:0}
+.folha-lin.click{cursor:pointer}.folha-lin.click:hover{background:var(--accentbg)}
+.fl-q b{display:block;font-size:17px}.fl-q span,.fl-o small,.fl-c small{display:block;font-size:12px;color:var(--ink3)}
+.fl-o b{font-size:14px}
+.fl-v{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.fl-c{text-align:right}.fl-c b{font-size:15px;font-variant-numeric:tabular-nums}
+.frase-emp{font-size:14.5px;line-height:1.55;margin:4px 0 12px}
+.prazo-txt{margin:2px 0 10px;font-size:14px}
+.bc3.bc2{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (max-width:700px){
+  .folha-lin{grid-template-columns:1fr auto}
+  .fl-o{grid-column:1/-1;order:3}
+  .fl-c{grid-column:1/-1;order:4;text-align:left;display:flex;justify-content:space-between;align-items:baseline}
+  .fl-c small{display:inline}
+  .card>.ch .mesnav b{min-width:120px}
+}
 </style>
 </head>
 <body>
@@ -1257,7 +1276,7 @@ function monthStats(all, settings, ym, cnpj) {
    servidor também é barrada (api/index.php). Sem conseguir confirmar o papel, trata como cliente (só leitura).
    A CM pode conferir o que o cliente vê com o botão "Ver como cliente" (S.ui.verComoCliente). */
 let PAPEL = null;
-const TELAS_CLIENTE = ['resumo', 'fechamento', 'caixa', 'calendario', 'contas', 'obrasres'];
+const TELAS_CLIENTE = ['resumo', 'fechamento', 'caixa', 'calendario', 'contas', 'obrasres', 'equipes'];
 const isAdmin = () => PAPEL === 'admin';
 const modoCliente = () => !isAdmin() || !!S.ui.verComoCliente;
 const NAV_ALIAS = { alertas: 'painel', rotina: 'painel', conciliacao: 'painel' }; // links antigos
@@ -1391,6 +1410,7 @@ const NAV = [
   ['calendario', 'Calendário', 'M7 3v3M17 3v3M4 8h16M5 5h14v15H5zM9 12h.01M13 12h.01M9 16h.01M13 16h.01'],
   ['contas', 'Contas a receber e a pagar', 'M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01'],
   ['obrasres', 'Obras', 'M3 21h18M5 21V9l7-5 7 5v12M9 21v-6h6v6'],
+  ['equipes', 'Equipes de empreita', 'M9 11a3 3 0 100-6 3 3 0 000 6zM3 20a6 6 0 0112 0M17 11a2.5 2.5 0 100-5M18 20h3a5 5 0 00-4-4.9'],
   ['painel', 'Painel técnico', 'M3 13h8V3H3zm0 8h8v-6H3zm10 0h8V11h-8zm0-18v6h8V3z'],
   ['fechamento', 'Fechamento mensal', 'M7 3v3M17 3v3M4 8h16M5 5h14v15H5zM9 14l2 2 4-4'],
   ['fluxo', 'Fluxo detalhado', 'M3 17l6-6 4 4 8-8M14 7h7v7'],
@@ -1414,7 +1434,7 @@ function applyNavCollapsed(v) {
 const NAV_SECTIONS = [
   ['Visão geral', ['resumo', 'fechamento']],
   ['Dinheiro', ['caixa', 'calendario', 'contas']],
-  ['Obras', ['obrasres']],
+  ['Obras', ['obrasres', 'equipes']],
 ];
 /* só para a CM: análise detalhada, lançamentos, importação e sistema */
 const NAV_CM_SECTIONS = [
@@ -3135,6 +3155,7 @@ VIEWS.resumo = function (main) {
       <div class="hi click" data-drill="${drillMov('Vai entrar nos próximos 30 dias', w30.ms.filter(m => m.amt > 0))}"><div class="hl">Vai entrar em 30 dias</div><div class="hv pos">${U.reais(w30.ent)}</div></div>
       <div class="hi click" data-drill="${drillMov('Vai sair nos próximos 30 dias', w30.ms.filter(m => m.amt < 0))}"><div class="hl">Vai sair em 30 dias</div><div class="hv">${U.reais(w30.sai)}</div></div>
     </div></div>`;
+  html += cardFolha(pj);
   html += `<div class="grid2 topo">${blocoContas('receita')}${blocoContas('despesa')}</div>`;
   html += `<div class="card"><div class="ch"><h3>Como o caixa deve ficar nos próximos 30 dias</h3><a href="#caixa">Ver caixa previsto ›</a></div>${flowChart([{ name: 'Dinheiro em caixa', points: d30.map(d => ({ l: U.brShort(d.d), v: d.fim })) }], { bars: d30.map(d => ({ l: U.brShort(d.d), ent: d.ent, sai: d.sai })) })}</div>`;
   html += `<p class="atalhos"><a href="#fechamento">Ver o fechamento do mês ›</a><a href="#calendario">Calendário ›</a><a href="#contas">Contas a receber e a pagar ›</a><a href="#obrasres">Obras ›</a></p>
@@ -3200,6 +3221,7 @@ VIEWS.contas = function (main) {
   ]);
   if (!abertos.length) { main.innerHTML = html + `<div class="card"><p class="small muted-t">Nada em aberto ${isR ? 'para receber' : 'para pagar'} neste momento.</p></div>`; bindContas(); return; }
   html += `<div class="card"><h3>Quando ${isR ? 'vai entrar' : 'vence'}</h3>${hbar2(faixas.filter(f => f[1].length).map(([l, L, cls]) => ({ label: l, value: U.sum(L, r => r.openAmt), extra: L.length + ' lanç.', cls, drill: drillId(l, L, cols) })), { valueWidth: 170, fmt: U.reais })}<p class="small">Clique em uma barra para ver os lançamentos.</p></div>`;
+  if (isR) html += cardPrazoClientes();
   const maiores = [...abertos].sort((a, b) => b.openAmt - a.openAmt);
   html += `<div class="card"><h3>Maiores valores em aberto</h3>${listaItens(maiores, base, 8)}</div>`;
   main.innerHTML = html;
@@ -3211,6 +3233,194 @@ function bindContas() {
 
 /* ---------- Calendário: o que entra e o que sai em cada dia ---------- */
 VIEWS.calendario = function (main) { calendarioView(main); };
+
+/* ---------- Resumo: próxima folha (quando é, quanto é e quanto o caixa deve ter nesse dia) ---------- */
+const FOLHA_FAMILIA = { 'Adiantamentos': 'Adiantamento', 'Salários': 'Salários', 'Saldo salarial': 'Salários' };
+/* mesmo dia do mês seguinte (31 vira o último dia do mês que não tem 31) */
+function mesmoDiaProxMes(iso) {
+  const ym = somaMes(iso.slice(0, 7), 1), ult = +U.endOfMonth(ym + '-01').slice(8);
+  return ym + '-' + String(Math.min(+iso.slice(8), ult)).padStart(2, '0');
+}
+function proximasFolhas() {
+  const base = S.ui.base;
+  const F = recs().filter(r => r.k === 'despesa' && r.st !== 'cancelado' && FOLHA_FAMILIA[r.folha]);
+  const fam = r => FOLHA_FAMILIA[r.folha];
+  const out = [];
+  for (const [chave, l] of U.groupBy(F.filter(r => r.open && r.dueDate), r => r.dueDate + '|' + fam(r))) {
+    const [data, rotulo] = chave.split('|');
+    out.push({ data, rotulo, itens: l, valor: U.sum(l, r => r.openAmt), pessoas: new Set(l.map(r => U.key(r.pessoa))).size, estimada: false });
+  }
+  // o que ainda não foi lançado: repete o último pagamento (mesmo dia do mês seguinte), marcado como estimativa
+  for (const rotulo of ['Adiantamento', 'Salários']) {
+    if (out.some(g => g.rotulo === rotulo)) continue;
+    const pagos = F.filter(r => fam(r) === rotulo && r.st === 'realizado' && !r.futReal && r.effDate && r.effDate <= base && r.effDate >= U.addDays(base, -75));
+    if (!pagos.length) continue;
+    const ult = pagos.map(r => r.effDate).sort().pop();
+    const ciclo = pagos.filter(r => r.effDate >= U.addDays(ult, -5));
+    let prox = mesmoDiaProxMes(ult); while (prox <= base) prox = mesmoDiaProxMes(prox);
+    if (prox > U.addDays(base, 45)) continue;
+    out.push({ data: prox, rotulo, itens: [], valor: U.sum(ciclo, r => r.valor), pessoas: new Set(ciclo.map(r => U.key(r.pessoa))).size, estimada: true });
+  }
+  return out.sort((a, b) => a.data < b.data ? -1 : a.data > b.data ? 1 : 0);
+}
+function cardFolha(pj) {
+  const base = S.ui.base, grupos = proximasFolhas().slice(0, 2);
+  if (!grupos.length) return '';
+  const lin = g => {
+    const dias = U.diff(g.data, base);
+    const quando = dias < 0 ? 'venceu há ' + (-dias) + (dias === -1 ? ' dia' : ' dias') : dias === 0 ? 'hoje' : 'em ' + dias + (dias === 1 ? ' dia' : ' dias');
+    const dia = pj.days.find(d => d.d === (g.data < base ? base : g.data));
+    const drill = g.itens.length ? `data-drill="${drillId('Folha de ' + U.br(g.data) + ' (' + g.rotulo + ')', g.itens, COLS.pagar())}"` : '';
+    return `<div class="folha-lin ${drill ? 'click' : ''}" ${drill}>
+      <div class="fl-q"><b>${U.brShort(g.data)}</b><span>${quando}</span></div>
+      <div class="fl-o"><b>${g.rotulo}</b><small>${plural(g.pessoas, 'pessoa', 'pessoas')} · ${g.estimada ? 'estimativa: repete o mês passado' : 'já lançada'}</small></div>
+      <div class="fl-v">${U.reais(g.valor)}</div>
+      <div class="fl-c"><small>Caixa previsto nesse dia</small><b class="${dia && dia.fim < 0 ? 'neg' : ''}">${dia ? U.reais(dia.fim) : '—'}</b></div></div>`;
+  };
+  return `<div class="card folha-card"><div class="ch"><h3>Próxima folha</h3></div>${grupos.map(lin).join('')}</div>`;
+}
+
+/* ---------- Contas a receber: quem paga em dia e quem atrasa ---------- */
+function colsPrazo() {
+  return [
+    { k: 'obra', l: 'Obra', s: r => r.centroCusto },
+    { k: 'descricao', l: 'Descrição', s: r => r.descricao, cls: 'wrap' },
+    { k: 'venc', l: 'Venceu em', f: r => U.br(r.dtVenc), s: r => r.dtVenc || '' },
+    { k: 'pago', l: 'Pago em', f: r => U.br(r.effDate), s: r => r.effDate || '' },
+    { k: 'dias', l: 'Dias de diferença', n: true, f: r => r.diasAtraso > 0 ? `<span class="neg">${r.diasAtraso} de atraso</span>` : r.diasAtraso < 0 ? (-r.diasAtraso) + ' adiantado' : 'no dia', s: r => r.diasAtraso },
+    { k: 'val', l: 'Valor', n: true, f: r => U.money(r.valor), s: r => r.valor },
+  ];
+}
+function prazoClientes() {
+  const base = S.ui.base, ini = U.addDays(base, -365);
+  const R = recs().filter(r => r.k === 'receita' && r.st !== 'cancelado');
+  const rows = [];
+  for (const [nome, l] of U.groupBy(R, r => r.pessoa || '(sem identificação)')) {
+    const pagos = l.filter(r => r.st === 'realizado' && !r.futReal && r.dtVenc && r.effDate && r.effDate > ini && r.diasAtraso != null);
+    const abertos = l.filter(r => r.open);
+    if (!pagos.length && !abertos.length) continue;
+    rows.push({ nome, pagos, n: pagos.length, med: pagos.length ? Math.round(U.sum(pagos, r => r.diasAtraso) / pagos.length) : null,
+      aberto: U.sum(abertos, r => r.openAmt), vencido: U.sum(abertos.filter(r => r.overdue), r => r.openAmt) });
+  }
+  const todos = rows.flatMap(x => x.pagos), vTot = U.sum(todos, r => r.valor);
+  const geral = todos.length ? Math.round((vTot ? U.sum(todos, r => r.diasAtraso * (r.valor || 0)) / vTot : U.sum(todos, r => r.diasAtraso) / todos.length)) : null;
+  rows.sort((a, b) => (b.med == null ? -9999 : b.med) - (a.med == null ? -9999 : a.med) || b.aberto - a.aberto);
+  return { rows, geral, nPagos: todos.length };
+}
+function cardPrazoClientes() {
+  const P = prazoClientes(); if (!P.nPagos) return '';
+  const txt = P.geral <= 1 ? 'Em média, seus clientes pagam <b>no prazo</b>.' : `Em média, seus clientes pagam <b>${P.geral} dias depois</b> do vencimento. Na prática, o dinheiro previsto para uma data costuma entrar cerca de ${P.geral} dias depois.`;
+  const cols = [
+    { l: 'Cliente', f: r => U.esc(r.nome) },
+    { l: 'Paga em média', f: r => r.med == null ? '<span class="muted-t">sem histórico ainda</span>' : r.med <= 1 && r.med >= -1 ? 'no prazo' : r.med > 1 ? `<span class="${r.med >= 15 ? 'neg' : ''}"><b>${r.med}</b> dias depois</span>` : `${-r.med} dias antes` },
+    { l: 'Histórico', n: true, f: r => r.n ? `<span class="small muted-t">${plural(r.n, 'pagamento', 'pagamentos')}</span>` : '' },
+    { l: 'Em aberto agora', n: true, f: r => r.aberto ? U.reais(r.aberto) + (r.vencido ? `<br><span class="small neg">${U.reais(r.vencido)} vencido</span>` : '') : '—' },
+  ];
+  const linhas = P.rows.map(r => ({ ...r, _drill: r.n ? drillId('Pagamentos de ' + r.nome, r.pagos, colsPrazo()) : null }));
+  return `<div class="card"><h3>Quem paga em dia e quem atrasa</h3><p class="prazo-txt">${txt}</p>${collapsibleTable(cols, linhas, { limit: 6, cls: 'click fit' })}<p class="small">Considera os pagamentos dos últimos 12 meses: compara a data do vencimento com a data em que o dinheiro entrou. Clique em um cliente para ver os pagamentos.</p></div>`;
+}
+
+/* ---------- Obras: quanto trabalho você tem garantido (contratos ainda a receber) ---------- */
+function cardCarteira(L, base) {
+  const com = L.filter(o => o.contratado != null && o.contratado > 0), sem = L.filter(o => !(o.contratado > 0));
+  const falta = o => Math.max(0, U.r2(o.contratado - o.recebido));
+  const ativas = com.filter(o => falta(o) > 0.5).sort((a, b) => falta(b) - falta(a));
+  const total = U.sum(ativas, falta), lancado = U.sum(ativas, o => Math.min(o.aReceber, falta(o))), naoLanc = U.r2(total - lancado);
+  const ini = U.addDays(base, -90);
+  const rec90 = U.sum(L.flatMap(o => o.rec).filter(r => r.st === 'realizado' && !r.futReal && r.effDate && r.effDate > ini && r.effDate <= base), r => r.valor);
+  const media = rec90 / 3, meses = media > 0 ? total / media : null;
+  let corpo;
+  if (!com.length) {
+    corpo = '<p class="small muted-t">Ainda não há o valor dos contratos cadastrado. Assim que a CM informar o valor de cada contrato, aparece aqui quanto você ainda tem a receber e para quantos meses de trabalho isso dá.</p>';
+  } else if (!ativas.length) {
+    corpo = '<p class="small muted-t">Todos os contratos com valor informado já foram recebidos por inteiro.</p>';
+  } else {
+    const meses_txt = meses == null ? '' : meses < 1 ? ' · menos de 1 mês do seu faturamento atual' : ` · cerca de <b>${U.num(meses, 1)} meses</b> do seu faturamento atual`;
+    corpo = `<div class="bc-fig"><div class="v">${U.reais(total)}</div><div class="s">ainda a receber de ${plural(ativas.length, 'contrato em andamento', 'contratos em andamento')}${meses_txt}${media > 0 ? ` (média de ${U.reais(media)} recebidos por mês nos últimos 3 meses)` : ''}</div></div>
+      <div class="bc3 bc2"><div><div class="l">Já lançado para receber</div><div class="v">${U.reais(lancado)}</div></div><div><div class="l">Ainda a medir e lançar</div><div class="v">${U.reais(naoLanc)}</div></div></div>
+      ${collapsible('', stable([
+        { l: 'Obra', f: o => U.esc(o.centro) },
+        { l: 'Contrato', n: true, f: o => U.reais(o.contratado) },
+        { l: 'Já recebido', n: true, f: o => U.reais(o.recebido) },
+        { l: 'Falta receber', n: true, f: o => `<b>${U.reais(falta(o))}</b>` },
+      ], ativas, { cls: 'fit' }), { moreLabel: 'Ver contrato por contrato (' + ativas.length + ')', lessLabel: 'Esconder' })}`;
+  }
+  if (com.length && sem.length) corpo += `<p class="small muted-t">Faltam os valores de contrato de ${plural(sem.length, 'obra', 'obras')} (${sem.slice(0, 3).map(o => U.esc(o.centro)).join(', ')}${sem.length > 3 ? ' e outras' : ''}): a conta fica completa quando a CM informar.</p>`;
+  return `<div class="card"><h3>Quanto trabalho você tem garantido</h3>${corpo}</div>`;
+}
+
+/* ---------- Obras: as obras pagam a empresa? (cascata do mês) ---------- */
+function ehObra(r) { return centroNatureza(r.centroCusto || '', S.settings).nat === 'obra'; }
+function empMes() { return S.ui.empMes || fechMonthDefault(); }
+function cardObrasEmpresa(ym) {
+  const D = data(), st = monthStats(D.all, S.settings, ym, S.ui.cnpj);
+  const rec = st.real.filter(r => r.k === 'receita'), dsp = st.real.filter(r => r.k === 'despesa');
+  const recObras = rec.filter(ehObra), recFora = rec.filter(r => !ehObra(r)), dspObras = dsp.filter(ehObra), dspEmp = dsp.filter(r => !ehObra(r));
+  const vRecObras = U.sum(recObras, r => r.valor), vRecFora = U.sum(recFora, r => r.valor), vCustoObras = U.sum(dspObras, r => r.valor), vEmpresa = U.sum(dspEmp, r => r.valor);
+  const resObras = U.r2(vRecObras - vCustoObras), resMes = U.r2(vRecObras + vRecFora - vCustoObras - vEmpresa);
+  const nav = mesNav(ym, 'data-empmes="-1"', 'data-empmes="1"');
+  const cab = `<div class="ch"><h3>As obras pagam a empresa?</h3>${nav}</div>`;
+  if (!rec.length && !dsp.length) return `<div class="card">${cab}<p class="small muted-t">Nenhum recebimento ou pagamento em ${mesLongo(ym)}.</p></div>`;
+  const frase = `Em ${MESES_LONGOS[+ym.slice(5) - 1]}, as obras ${resObras >= 0 ? 'deixaram' : 'ficaram com'} <b class="${resObras >= 0 ? 'pos' : 'neg'}">${U.reais(Math.abs(resObras))}${resObras >= 0 ? '' : ' no negativo'}</b>; a empresa gastou <b>${U.reais(vEmpresa)}</b> para funcionar (escritório, sócios e outros custos que não são de obra); ${resMes >= 0 ? 'sobraram' : 'faltaram'} <b class="${resMes >= 0 ? 'pos' : 'neg'}">${U.reais(Math.abs(resMes))}</b>.`
+    + (resObras > 0 ? ` Os custos da empresa consomem <b>${U.pct(vEmpresa / resObras)}</b> do que as obras deixam.` : '');
+  const passos = [{ label: 'Recebido das obras', value: vRecObras }, { label: 'Custo das obras', value: -vCustoObras }, { label: 'Resultado das obras', value: resObras, total: true }, { label: 'Custos da empresa', value: -vEmpresa }];
+  if (Math.abs(vRecFora) > 0.5) passos.push({ label: 'Outras receitas', value: vRecFora });
+  passos.push({ label: 'Resultado do mês', value: resMes, total: true });
+  const gr = COST_GROUP_ORDER.map(g => ({ k: g, l: dspObras.filter(r => costGroup(r) === g) })).filter(x => x.l.length).map(x => ({ k: x.k, v: U.sum(x.l, r => r.valor), _drill: drillId(x.k + ' · custo das obras', x.l, COLS.pagar()) }));
+  const emp = [...U.groupBy(dspEmp, r => r.centroCusto || '(sem obra definida)').entries()].map(([k, l]) => ({ k, v: U.sum(l, r => r.valor), _drill: drillId(k + ' · custos da empresa', l, COLS.pagar()) })).sort((a, b) => b.v - a.v);
+  const tab = (titulo, linhas, tot) => `<div><h4>${titulo}</h4>${linhas.length ? stable([{ l: 'Tipo', f: x => U.esc(x.k) }, { l: 'Valor', n: true, f: x => U.reais(x.v) }, { l: '%', n: true, f: x => U.pct(tot ? x.v / tot : 0) }], linhas, { cls: 'click fit' }) : '<p class="small muted-t">Nada neste mês.</p>'}</div>`;
+  const andamento = U.endOfMonth(ym + '-01') > S.ui.base ? `<p class="small muted-t">Mês em andamento: valores recebidos e pagos até ${U.br(S.ui.base)}.</p>` : '';
+  return `<div class="card">${cab}<p class="frase-emp">${frase}</p>${waterfall(passos, { h: 250 })}
+    <div class="grid2 obra-cols">${tab('Custo das obras, por tipo', gr, vCustoObras)}${tab('Custos da empresa', emp, vEmpresa)}</div>${andamento}</div>`;
+}
+
+/* ---------- Equipes de empreita: quanto cada equipe já recebeu e quanto falta (somente leitura) ---------- */
+function accEquipe(e, x, aberta, base) {
+  const c = e.contratado, pr = c ? Math.max(0, Math.min(1, x.pago / c)) : null;
+  const pagosOrd = [...x.pagos].sort((a, b) => a.effDate < b.effDate ? 1 : -1), abertos = [...x.abertos].sort(porVenc);
+  const manuais = (e.manuais || []).filter(m => m.valor != null).sort((a, b) => (a.data || '') < (b.data || '') ? 1 : -1);
+  const dr = (t, l) => l.length ? `<a data-drill="${drillId(t, l, COLS.pagar())}">` : '<a class="mudo">';
+  const prog = c ? `<div class="obra-prog"><div class="obra-prog-h"><span>Combinado: ${U.reais(c)}${e.obra ? ' · obra ' + U.esc(e.obra) : ''}</span><b>${U.pct(x.pago / c)} pago</b></div>
+      <div class="pbar big"><i class="desp" style="width:${(pr * 100).toFixed(1)}%"></i></div>
+      <div class="obra-prog-f"><span>Já pago <b>${U.reais(x.pago)}</b></span><span>Falta pagar <b>${U.reais(Math.max(0, x.saldo))}</b></span>${x.prov > 0.5 ? `<span>Já lançado para pagar <b>${U.reais(x.prov)}</b></span>` : ''}</div></div>`
+    : `<p class="small muted-t">O valor combinado desta equipe ainda não foi informado${e.obra ? ' · obra ' + U.esc(e.obra) : ''}. Já pago: <b>${U.reais(x.pago)}</b>.</p>`;
+  const resumo = `<table class="kvt"><tr><th>Pago pelo sistema</th><td>${dr('Pagos: ' + e.nome, x.pagos)}${U.reais(x.pagoCA)}</a><span class="small muted-t"> desde ${U.br(e.desde)}</span></td></tr>
+    <tr><th>Fora do sistema</th><td>${U.reais(x.pagoMan)}<span class="small muted-t"> pagamentos em dinheiro e descontos</span></td></tr></table>`;
+  const man = manuais.length ? `<h4>Pagamentos fora do sistema e descontos</h4>${collapsibleTable([
+    { l: 'Data', f: m => m.data ? U.br(m.data) : '—' }, { l: 'Referente a', f: m => U.esc(m.ref || m.forma || '') }, { l: 'Valor', n: true, f: m => U.reais(m.valor) },
+  ], manuais, { limit: 4, cls: 'fit' })}` : '';
+  const corpo = `<div class="acc-body">${prog}${resumo}
+    <div class="grid2 obra-cols"><div><h4>Últimos pagamentos</h4>${listaItens(pagosOrd, base, 4)}</div><div><h4>Próximos pagamentos</h4>${listaItens(abertos, base, 4)}</div></div>${man}</div>`;
+  return `<details class="acc" data-eq="${U.esc(e.id)}" ${aberta ? 'open' : ''}><summary>
+    <span class="acc-t"><b>${U.esc(e.nome)}</b></span>
+    <span class="c n" data-l="Combinado">${c == null ? '—' : U.reais(c)}</span>
+    <span class="c n" data-l="Já pago">${U.reais(x.pago)}</span>
+    <span class="c n" data-l="Falta pagar"><b>${c == null ? '—' : U.reais(Math.max(0, x.saldo))}</b></span>
+    <span class="c n" data-l="Pago">${c ? U.pct(x.pago / c) : '—'}</span>
+    ${CHEV}</summary>${corpo}</details>`;
+}
+VIEWS.equipes = function (main) {
+  const D = data(), all = D ? D.all : [], base = S.ui.base;
+  const lista = Array.isArray(S.settings.empreitas) ? S.settings.empreitas : defaultEmpreitas();
+  let html = head('Equipes de empreita', 'Quanto cada equipe já recebeu e quanto falta pagar · todas as empresas');
+  if (!lista.length) { main.innerHTML = html + '<div class="card"><p class="small muted-t">Ainda não há equipes de empreita cadastradas.</p></div>'; return; }
+  const itens = lista.map(e => ({ e, x: empStats(e, all) }));
+  const comValor = itens.filter(i => i.e.contratado != null);
+  const ab = S.ui.equipesAb = S.ui.equipesAb || {};
+  html += strip([
+    ['Equipes', String(lista.length)],
+    ['Combinado', U.reais(U.sum(comValor, i => i.e.contratado)), '', 'valor dos contratos de empreita'],
+    ['Já pago', U.reais(U.sum(itens, i => i.x.pago)), '', 'pelo sistema e fora dele'],
+    ['Falta pagar', U.reais(U.sum(comValor, i => Math.max(0, i.x.saldo))), '', 'do que foi combinado'],
+  ]);
+  html += `<div class="barra-obras"><span class="small">Clique em uma equipe para abrir o detalhe.</span><span class="grow"></span><button class="btn sm" id="eq-abrir">Abrir todas</button><button class="btn sm" id="eq-fechar">Fechar todas</button></div>`;
+  html += `<div class="acc-lista"><div class="acc-cab"><span>Equipe</span><span class="n">Combinado</span><span class="n">Já pago</span><span class="n">Falta pagar</span><span class="n">Pago</span><span></span></div>${itens.map(i => accEquipe(i.e, i.x, !!ab[i.e.id], base)).join('')}</div>`;
+  html += '<p class="small">“Já pago” soma o que saiu pelo sistema financeiro, o que foi pago fora dele (dinheiro) e os descontos combinados, como material e encargos, que também abatem do valor combinado.</p>';
+  main.innerHTML = html;
+  $$('details.acc').forEach(d => d.addEventListener('toggle', () => { ab[d.dataset.eq] = d.open; }));
+  $('#eq-abrir').onclick = () => $$('details.acc').forEach(d => { d.open = true; });
+  $('#eq-fechar').onclick = () => $$('details.acc').forEach(d => { d.open = false; });
+};
 
 /* ---------- Obras: cada obra abre e mostra o detalhe na própria linha ---------- */
 function accObra(o, aberta, base) {
@@ -3279,6 +3489,8 @@ VIEWS.obrasres = function (main) {
     ['Custo das obras', U.reais(tot('custo')), '', 'já pago + a pagar'],
     ['Resultado estimado', U.reais(tot('resultado')), tot('resultado') >= 0 ? 'pos' : 'neg'],
   ]);
+  html += cardCarteira(L0, base);
+  html += cardObrasEmpresa(empMes());
   html += `<div class="barra-obras"><span class="small">Clique em uma obra para abrir o detalhe.</span><span class="grow"></span>
     <div class="seg" aria-label="Ordenar">${[['valor', 'Maior valor'], ['resultado', 'Melhor resultado'], ['nome', 'A–Z']].map(([k, l]) => `<button class="${ord === k ? 'on' : ''}" data-obord="${k}">${l}</button>`).join('')}</div>
     <button class="btn sm" id="obras-abrir">Abrir todas</button><button class="btn sm" id="obras-fechar">Fechar todas</button></div>`;
@@ -3287,6 +3499,7 @@ VIEWS.obrasres = function (main) {
   main.innerHTML = html;
   $$('details.acc').forEach(d => d.addEventListener('toggle', () => { ab[d.dataset.obra] = d.open; }));
   $$('[data-obord]').forEach(b => b.onclick = () => { S.ui.obrasOrd = b.dataset.obord; render(); });
+  $$('[data-empmes]').forEach(b => b.onclick = () => { S.ui.empMes = somaMes(empMes(), +b.dataset.empmes); render(); });
   $('#obras-abrir').onclick = () => $$('details.acc').forEach(d => { d.open = true; });
   $('#obras-fechar').onclick = () => $$('details.acc').forEach(d => { d.open = false; });
   const sem = $('#obras-sem'); if (sem) sem.onclick = () => openList('Gastos ainda sem obra definida', O.naoAloc.desp, COLS.pagar());
