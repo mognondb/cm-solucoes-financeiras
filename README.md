@@ -224,21 +224,48 @@ O que o site já entrega aos buscadores, e onde mexer:
   enviar o `https://cmfinanceiro.com/sitemap.xml`, pedir a indexação das páginas principais e criar o Perfil da
   Empresa no Google. Se verificar o Search Console por tag HTML, a tag vai no `<head>` de `index.html`.
 
+### Relatório do cliente: telas e níveis de acesso (`portal/relatorios/premium.html`)
+
+O relatório de caixa é uma página única (a aplicação inteira roda no navegador; os dados ficam em `/api/relatorio-dados`).
+Ele tem **dois níveis de acesso**, definidos pelo papel do login do portal:
+
+- **Cliente, "dashboard" e visitante do demonstrativo** enxergam só as cinco telas de `TELAS_CLIENTE`: **Resumo** (caixa de hoje,
+  previsão de 30 dias, o que pede atenção, resultado do mês e das obras), **Fechamento mensal**, **Caixa previsto** (30/60/90 dias,
+  semana a semana), **Contas a receber e a pagar** e **Obras**. Linguagem simples, sem CNPJ de conta, conciliação, "data-base"
+  nem avisos de conferência de dados. As listas abertas em janela e o detalhe de um lançamento são versões simples e só leitura.
+- **A CM (admin)** vê as mesmas cinco telas no topo do menu e, em seções separadas ("Análise detalhada" e "Dados e sistema",
+  marcadas "só a CM vê"), tudo o que já existia: Painel técnico, Fluxo detalhado, A receber/A pagar (detalhe), Obras e contratos,
+  Despesas, Folha e pessoal, Empreitas, Relatório executivo, Lançamentos, Importação e pendências, Configurações e Backup.
+  O botão **Ver como cliente** (barra de cima) mostra o relatório exatamente como o cliente vê, com uma faixa de prévia.
+- **A lista é permitida, não proibida**: `podeVer()` só libera ao cliente o que está em `TELAS_CLIENTE`. Uma tela técnica nova
+  nunca aparece para o cliente por esquecimento, e digitar o endereço (`#importacao` etc.) volta ao Resumo.
+- **O servidor também barra**: `PUT /api/relatorio-dados` só aceita o admin (cliente e dashboard recebem 403) e cada um só lê o
+  relatório que lhe pertence. Esconder as telas é conforto; a segurança está na API.
+- Para a CM (e só para ela), `S.ui.verComoCliente` troca o modo; `modoCliente()` é o que decide menu, controles do topo
+  ("Data-base"/"Hoje"), colunas das listas e o detalhe de lançamento.
+- O que mudou de lugar para o cliente: o antigo "Painel" (saldos conferidos, validações, resumo por CNPJ) virou **Painel técnico**,
+  só da CM; o "Relatório executivo" (arquivo de entrega) também é só da CM, e o cliente exporta a apresentação no Fechamento mensal.
+- Testes: `tests/ui/relatorio_cliente_ui.mjs` (menu e bloqueios por papel, prévia da CM, telas com dados, celular) e
+  `tests/api/relatorio_dados_api.mjs` (leitura e gravação por papel e isolamento entre clientes).
+- O demonstrativo (`demo.html`) é gerado deste arquivo: depois de mudar o `premium.html`, rode `python3 tools/demo/build_demo.py`.
+
 ### Relatório de exemplo público (`/relatorio-exemplo/`)
 
 Para mostrar o produto a quem ainda não é cliente **sem expor nenhum cliente real**: a página `relatorio-exemplo/index.php`
 apresenta o relatório mensal do BPO com imagens do demonstrativo (`assets/img/exemplo/`), a lista do que o relatório reúne e
 um botão "Abrir o relatório interativo" que leva a `portal/relatorios/demo.html`.
 
-- **O demonstrativo é 100% fictício** (Atlas Pinturas Prediais) e abre **sem login**, só leitura e só com as abas de análise
-  (sem Lançamentos, Importação, Configurações, Backup e Empreitas), com uma faixa avisando que é um exemplo. Quem está
-  logado no painel ou no portal continua com o papel de sempre (admin vê tudo, sem a faixa). Nada é gravado no servidor.
+- **O demonstrativo é 100% fictício** (Atlas Pinturas Prediais) e abre **sem login**, só leitura e só com as cinco telas do
+  cliente (veja "Relatório do cliente" abaixo), com uma faixa avisando que é um exemplo. Quem está logado no painel ou no
+  portal continua com o papel de sempre (admin vê tudo, sem a faixa). Nada é gravado no servidor.
 - `demo.html` é **gerado**: mudou o `premium.html` ou o comportamento do demonstrativo? Edite `tools/demo/build_demo.py` e
   rode `python3 tools/demo/build_demo.py` (nunca edite o `demo.html` à mão).
 - O demonstrativo fica com `noindex`; quem aparece no Google é a página `/relatorio-exemplo/` (está no sitemap, com
   botões na home, no cartão do BPO Financeiro e no rodapé).
-- As quatro imagens da galeria são capturas do demonstrativo (1400 px, WebP) e a de compartilhamento é
-  `relatorio-exemplo-og.jpg` (1200x630). Mudou o visual do relatório? Refaça as capturas.
+- As quatro imagens da galeria (`relatorio-resumo`, `-fechamento`, `-caixa` e `-obras`) são capturas do demonstrativo como o
+  **cliente** vê (1400x926, WebP) e a de compartilhamento é `relatorio-exemplo-og.jpg` (1200x630, recorte do Resumo). A
+  página `/bpo-financeiro/` usa `relatorio-resumo.webp`. Mudou o visual do relatório? Refaça as capturas e suba o `?v=` das
+  imagens em `relatorio-exemplo/index.php`.
 - **Relatórios de clientes reais nunca entram aqui**: ficam atrás do login do portal. Para mostrar um caso real, só com
   autorização por escrito do cliente e com nomes e valores ocultos.
 

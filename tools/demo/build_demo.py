@@ -7,7 +7,7 @@ formato do Conta Azul, com datas relativas a hoje) e passa pelo mesmo caminho de
 real. Nada é gravado no servidor.
 
 A página é PÚBLICA (aberta pela página /relatorio-exemplo/ do site): sem login, ela abre como visitante, só leitura e só
-com as abas de análise, e mostra uma faixa avisando que é um exemplo fictício. Quem estiver logado no painel ou no
+com as telas do cliente (TELAS_CLIENTE), e mostra uma faixa avisando que é um exemplo fictício. Quem estiver logado no painel ou no
 portal continua com o papel de sempre (admin vê tudo). Continua com noindex: quem aparece no Google é a página de exemplo.
 
 Uso (a partir da raiz do repositório):  python3 tools/demo/build_demo.py
@@ -196,7 +196,7 @@ function demoSeed() {
 const Store = {
   ok: true, remoteErr: null, cache: null, cacheAt: null, onRemoteChange: null,
   async open() {
-    // visitante sem login: só leitura e só as abas de análise; com login do painel/portal, o papel real
+    // visitante sem login: só leitura e só as telas do cliente; com login do painel/portal, o papel real
     await detectarPapel();
     this.cache = demoSeed(); this.cacheAt = new Date().toISOString();
   },
