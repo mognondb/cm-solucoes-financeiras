@@ -229,11 +229,20 @@ O que o site já entrega aos buscadores, e onde mexer:
 O relatório de caixa é uma página única (a aplicação inteira roda no navegador; os dados ficam em `/api/relatorio-dados`).
 Ele tem **dois níveis de acesso**, definidos pelo papel do login do portal:
 
-- **Cliente, "dashboard" e visitante do demonstrativo** enxergam só as cinco telas de `TELAS_CLIENTE`: **Resumo** (caixa de hoje,
-  o que entra e sai em 30 dias, o que pede atenção, só quando há, e o gráfico do caixa), **Fechamento mensal**, **Caixa previsto** (30/60/90 dias,
-  semana a semana), **Contas a receber e a pagar** e **Obras**. Regra de ouro: cada tela responde a uma pergunta, com um resumo curto no topo e um gráfico ou tabela só
-  (valores em reais inteiros). Linguagem simples, sem CNPJ de conta, conciliação, "data-base" nem avisos de conferência de dados. As listas abertas em janela e o detalhe de um lançamento são versões simples e só leitura.
-- **A CM (admin)** vê as mesmas cinco telas no topo do menu e, em seções separadas ("Análise detalhada" e "Dados e sistema",
+- **Cliente, "dashboard" e visitante do demonstrativo** enxergam só as seis telas de `TELAS_CLIENTE`: **Resumo** (caixa de hoje,
+  o que entra e sai em 30 dias, dois blocos **A receber** e **A pagar** que alternam entre "Próximos 7 dias" e "Mês" com seta
+  para trocar o mês, e o gráfico do caixa), **Fechamento mensal**, **Caixa previsto** (30/60/90 dias, semana a semana),
+  **Calendário** (o mês dia a dia, com o que entra, o que sai e o caixa previsto), **Contas a receber e a pagar** e **Obras**
+  (cada obra é uma linha que abre na própria tela: progresso do contrato, recebimentos, custos por tipo, quem mais recebeu,
+  evolução mês a mês e próximos pagamentos). Regra de ouro: cada tela responde a uma pergunta, com um resumo curto no topo e um gráfico ou tabela só
+  (valores em reais inteiros). Linguagem simples, sem CNPJ de conta, conciliação nem "data-base". **Não há alertas, faixas de atenção nem
+  conferência com extrato**: o extrato exportado do Conta Azul já vem conferido, então o saldo de cada conta é saldo inicial + movimentos
+  realizados do próprio arquivo (campos antigos `openingBalances` e `conciliadoAte`, se existirem em configurações salvas, são ignorados).
+  As listas abertas em janela e o detalhe de um lançamento são versões simples e só leitura.
+- **Expandir e recolher** é sempre igual: seta que gira. "Ver todos (N)" abre a lista na própria página (`collapsible()`), as obras
+  usam `<details class="acc">` (com "Abrir todas" e "Fechar todas") e o estado aberto de cada obra é guardado em `S.ui.obrasAb`.
+- **Visual:** menu grafite com acentos bronze/champanhe (variáveis em `:root`, com modo escuro); o demonstrativo troca a paleta por verde-oliva em `build_demo.py`.
+- **A CM (admin)** vê as mesmas seis telas no topo do menu e, em seções separadas ("Análise detalhada" e "Dados e sistema",
   marcadas "só a CM vê"), tudo o que já existia: Painel técnico, Fluxo detalhado, A receber/A pagar (detalhe), Obras e contratos,
   Despesas, Folha e pessoal, Empreitas, Relatório executivo, Lançamentos, Importação e pendências, Configurações e Backup.
   O botão **Ver como cliente** (barra de cima) mostra o relatório exatamente como o cliente vê, com uma faixa de prévia.
@@ -255,14 +264,14 @@ Para mostrar o produto a quem ainda não é cliente **sem expor nenhum cliente r
 apresenta o relatório mensal do BPO com imagens do demonstrativo (`assets/img/exemplo/`), a lista do que o relatório reúne e
 um botão "Abrir o relatório interativo" que leva a `portal/relatorios/demo.html`.
 
-- **O demonstrativo é 100% fictício** (Atlas Pinturas Prediais) e abre **sem login**, só leitura e só com as cinco telas do
+- **O demonstrativo é 100% fictício** (Atlas Pinturas Prediais) e abre **sem login**, só leitura e só com as seis telas do
   cliente (veja "Relatório do cliente" abaixo), com uma faixa avisando que é um exemplo. Quem está logado no painel ou no
   portal continua com o papel de sempre (admin vê tudo, sem a faixa). Nada é gravado no servidor.
 - `demo.html` é **gerado**: mudou o `premium.html` ou o comportamento do demonstrativo? Edite `tools/demo/build_demo.py` e
   rode `python3 tools/demo/build_demo.py` (nunca edite o `demo.html` à mão).
 - O demonstrativo fica com `noindex`; quem aparece no Google é a página `/relatorio-exemplo/` (está no sitemap, com
   botões na home, no cartão do BPO Financeiro e no rodapé).
-- As quatro imagens da galeria (`relatorio-resumo`, `-fechamento`, `-caixa` e `-obras`) são capturas do demonstrativo como o
+- As quatro imagens da galeria (`relatorio-resumo`, `-fechamento`, `-calendario` e `-obras`) são capturas do demonstrativo como o
   **cliente** vê (1400x926, WebP) e a de compartilhamento é `relatorio-exemplo-og.jpg` (1200x630, recorte do Resumo). A
   página `/bpo-financeiro/` usa `relatorio-resumo.webp`. Mudou o visual do relatório? Refaça as capturas e suba o `?v=` das
   imagens em `relatorio-exemplo/index.php`.

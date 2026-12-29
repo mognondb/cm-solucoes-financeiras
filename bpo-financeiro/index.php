@@ -103,7 +103,7 @@ cmAbrir([
         <p>O fechamento mensal chega num relatório interativo: o caixa de hoje e a previsão dos próximos dias, contas a pagar e a receber, resultado do mês e resultado de cada obra ou centro de custo. Os pagamentos só seguem com a sua aprovação e, todo mês, há uma reunião de fechamento para olhar os números juntos.</p>
         <a href="/relatorio-exemplo/" class="btn btn-outline">Ver um relatório de exemplo</a>
       </div>
-      <img src="/assets/img/exemplo/relatorio-resumo.webp" alt="Resumo do relatório financeiro mensal de exemplo: dinheiro em caixa, previsão dos próximos 30 dias e pontos de atenção, com dados fictícios" width="1400" height="926" loading="lazy" decoding="async">
+      <img src="/assets/img/exemplo/relatorio-resumo.webp" alt="Resumo do relatório financeiro mensal de exemplo: dinheiro em caixa, previsão dos próximos 30 dias e contas a receber e a pagar, com dados fictícios" width="1400" height="926" loading="lazy" decoding="async">
     </div>
   </div>
 </section>

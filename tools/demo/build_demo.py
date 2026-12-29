@@ -45,7 +45,7 @@ rep('<html lang="pt-BR">', '<html lang="pt-BR" data-theme="light">')
 rep('<title>Premium · Gestão de Caixa</title>', '<title>Atlas Pinturas · Gestão de Caixa (exemplo)</title>\n<meta name="robots" content="noindex,nofollow">')
 rep('../../assets/img/clientes/premium-pinturas.png', '../../assets/img/clientes/demonstrativo.png', 4)
 rep('Premium Pinturas Prediais', 'Atlas Pinturas Prediais', None)
-rep('/* identidade visual Premium Pinturas Prediais: vinho, marrom escuro e dourado */', '/* identidade visual do demonstrativo: verde-oliva e dourado (paleta da CM) */', None) if 'identidade visual Premium' in s else None
+rep('/* identidade visual Premium Pinturas Prediais: grafite, bronze e champanhe */', '/* identidade visual do demonstrativo: verde-oliva e dourado (paleta da CM) */', None) if 'identidade visual Premium' in s else None
 
 # paleta (variáveis) — claro apenas
 old_root = re.search(r':root\{\n  /\* identidade visual.*?\n\}\n', s, flags=re.S)
@@ -53,7 +53,7 @@ assert old_root, 'bloco :root'
 new_root = """:root{
   /* identidade visual do demonstrativo: verde-oliva e dourado (paleta da CM) */
   --bg:#f6f3ec;--panel:#ffffff;--ink:#2e2e2e;--ink2:#5d5d54;--ink3:#8a8a80;--line:#e4ded1;--line2:#f1ede4;
-  --brand:#3f4c39;--brand2:#5f6f52;--accent:#b18a52;--gold:#c9a66b;--accentbg:#f4ecde;
+  --brand:#3f4c39;--brand2:#5f6f52;--accent:#b18a52;--gold:#c9a66b;--accentbg:#f4ecde;--onbrand:#ffffff;
   --side1:#2f3a2b;--side2:#5f6f52;
   --pos:#5b7f5f;--neg:#a8655a;--warn:#a8761b;--warnbg:#fbf1dc;--badbg:#fbe9e7;--okbg:#e8f4ec;--infobg:#f1efe6;
   --c01:#5f6f52;--c02:#b18a52;--shadow:0 1px 2px rgba(48,56,40,.06),0 2px 8px rgba(48,56,40,.05);
@@ -61,10 +61,10 @@ new_root = """:root{
 }
 """
 s = s[:old_root.start()] + new_root + s[old_root.end():]
-for a, b in [('#8c2323', '#5f6f52'), ('#3b1716', '#3f4c39'), ('#2a1515', '#2f3a2b'), ('#6e1d1d', '#5f6f52'), ('#5b4743', '#5d5d54'),
-             ('#f7f3ef', '#f6f3ec'), ('#e8b44c', '#c9a66b'), ('#d4a03f', '#b18a52')]:
+for a, b in [('#8a6a2c', '#5f6f52'), ('#232d3a', '#3f4c39'), ('#1b222c', '#2f3a2b'), ('#2a3441', '#5f6f52'), ('#4a5461', '#5d5d54'),
+             ('#f5f4f0', '#f6f3ec'), ('#d6b872', '#c9a66b'), ('#b99650', '#b18a52'), ('#3f5d7a', '#5f6f52')]:
     s = re.sub(re.escape(a), b, s, flags=re.I)
-s = s.replace('rgba(232,180,76,', 'rgba(201,166,107,')
+s = s.replace('rgba(214,184,114,', 'rgba(201,166,107,')
 
 # ---------------------------------------------------------------- entidades (CNPJ 52/20 -> 01/02)
 s = re.sub(r'(--|\.)c52', r'\1c01', s); s = re.sub(r'(--|\.)c20', r'\1c02', s)
@@ -77,7 +77,6 @@ rep("cnpj:'52'|'20'|''", "cnpj:'01'|'02'|''")
 rep("<option value=\"52\" ${man.cnpj === '52' ? 'selected' : ''}>52</option>", "<option value=\"01\" ${man.cnpj === '01' ? 'selected' : ''}>01</option>")
 rep_re(r"<option value=\"20\" \$\{man\.cnpj === '20' \? 'selected' : ''\}>20</option>", "<option value=\"02\" ${man.cnpj === '02' ? 'selected' : ''}>02</option>", 1)
 rep("const cn = ['52', '20', ''];", "const cn = ['01', '02', ''];")
-rep("const views = c === 'C' ? ['C', '52', '20'] : [c];", "const views = c === 'C' ? ['C', '01', '02'] : [c];")
 rep("for (const c of ['C', '52', '20']) { const p = project", "for (const c of ['C', '01', '02']) { const p = project")
 rep("['', '52', '20'].map(x =>", "['', '01', '02'].map(x =>", 2)
 rep('Nome do CNPJ 52 <input data-lab="52" value="${U.esc(st.cnpjLabel[\'52\'])}"></label><label class="grow">Nome do CNPJ 20 <input data-lab="20" value="${U.esc(st.cnpjLabel[\'20\'])}">',
@@ -127,7 +126,6 @@ rep("// Não é erro de cadastro; a categoria a identificar fica sem centro de c
 rep("replace(/ - Oliveira.*/i, '')", "replace(/ - Atlas.*/i, '')")
 rep_re(r"<b>Regra de pagamento a validar com os sócios:</b> o Notion.*?O sistema não altera datas: usa as do Conta Azul\.",
        "<b>Regra de pagamento combinada com os sócios:</b> adiantamento no dia 20 e saldo no 5º dia útil. O sistema não altera datas: usa as do Conta Azul.", 1, flags=re.S)
-rep("data em que o Tiago conciliou a conta no Conta Azul", "data em que a CM conciliou a conta no Conta Azul")
 rep("guardar na pasta da Premium no Drive. Esse arquivo tem dados financeiros da cliente: trate como confidencial.", "guardar na pasta do cliente no Drive. Esse arquivo tem dados financeiros: trate como confidencial.")
 rep("se a Premium tiver, para comparar", "se o cliente tiver, para comparar")
 rep("adaptada ao modelo da Premium (múltiplos CNPJs", "adaptada ao modelo de empreiteira (múltiplos CNPJs")
@@ -180,17 +178,6 @@ function demoSeed() {
   };
   const prev = U.addDays(today, -7);
   const versions = [mk(prev, 'Atualização de ' + U.br(prev), new Date(prev + 'T18:00:00').getTime()), mk(today, 'Atualização de ' + U.br(today), Date.now() - 3600e3)];
-  // saldos do extrato bancário conferidos e contas conciliadas até ontem (o que a CM faz toda semana)
-  const allNow = enrich(versions[1].records, settings, today);
-  for (const bk of accountBalances(allNow, settings, today)) {
-    const a = settings.accounts[bk.conta]; if (!a) continue;
-    if (bk.type !== 'cartao') a.conciliadoAte = U.addDays(today, -1);
-    if (bk.type === 'banco' || bk.type === 'caixa') {
-      // saldo do extrato informado no fim do mês do fechamento (é o que o Fechamento confere)
-      let d = U.endOfMonth(fechMonthDefault() + '-01'); if (d > today) d = today;
-      settings.openingBalances[bk.conta] = { valor: U.sum(bk.records.filter(r => r.effDate <= d), r => r.sign * (r.valor || 0)), data: d, fonte: 'Extrato bancário', nota: '' };
-    }
-  }
   return { settings, versions, activeId: versions[1].id };
 }
 const Store = {

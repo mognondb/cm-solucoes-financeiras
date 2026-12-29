@@ -11,22 +11,23 @@ $o = cmOrigem();
 $demo = '/portal/relatorios/demo.html';
 $img = '/assets/img/exemplo/';
 $telas = [
-  ['relatorio-resumo.webp', 'Resumo', 'Quanto há em caixa hoje, o que entra e o que sai nos próximos 30 dias e o que pede atenção, numa tela só e em palavras simples.',
-   'Resumo do relatório de exemplo: dinheiro em caixa, previsão de 30 dias e pontos de atenção'],
+  ['relatorio-resumo.webp', 'Resumo', 'Quanto há em caixa hoje, o que entra e o que sai nos próximos 30 dias e as contas a receber e a pagar da próxima semana ou do mês que você escolher.',
+   'Resumo do relatório de exemplo: dinheiro em caixa e contas a receber e a pagar por semana ou por mês'],
   ['relatorio-fechamento.webp', 'Fechamento mensal', 'O resultado de caixa do mês comparado com o anterior, a evolução em 3, 6 ou 12 meses e o fôlego de caixa. Dá para exportar em apresentação.',
    'Fechamento mensal do relatório de exemplo: resultado de caixa, recebido, pago e evolução'],
-  ['relatorio-caixa.webp', 'Caixa previsto', 'Como o dinheiro em caixa deve ficar nos próximos 30, 60 ou 90 dias, semana a semana, com aviso se o saldo puder ficar negativo.',
-   'Caixa previsto do relatório de exemplo, com o saldo dos próximos dias e as entradas e saídas'],
-  ['relatorio-obras.webp', 'Obras', 'Quanto cada obra ou contrato rende: valor da obra, custo, resultado e margem, com o detalhe de onde o dinheiro foi gasto.',
-   'Obras do relatório de exemplo: valor, custo, resultado e margem por obra'],
+  ['relatorio-calendario.webp', 'Calendário', 'O mês dia a dia: o que entra, o que sai e quanto deve ter em caixa em cada data. Clique em um dia para ver os lançamentos.',
+   'Calendário do relatório de exemplo, com as entradas e saídas de cada dia do mês'],
+  ['relatorio-obras.webp', 'Obras', 'Cada obra abre na própria linha: quanto do contrato já foi recebido, custos por tipo, quem mais recebeu, evolução mês a mês e os próximos pagamentos.',
+   'Obras do relatório de exemplo: valor, custo, resultado e margem por obra, com o detalhe aberto'],
 ];
 $itens = [
-  ['Resumo', 'O caixa de hoje, a previsão dos próximos 30 dias e o que pede atenção.'],
+  ['Resumo', 'O caixa de hoje, a previsão dos próximos 30 dias e as contas a receber e a pagar da próxima semana ou do mês escolhido.'],
   ['Fechamento mensal', 'Resultado do mês, comparativo, receitas, despesas, pessoal e obras. Dá para exportar em apresentação.'],
   ['Caixa previsto', 'Como o caixa deve ficar nos próximos 30, 60 ou 90 dias, para não ser pego de surpresa.'],
+  ['Calendário', 'Cada dia do mês com o que entra, o que sai e o saldo previsto em caixa.'],
   ['Contas a receber e a pagar', 'Tudo o que está em aberto, o que venceu e o que vence nos próximos dias, por cliente e por fornecedor.'],
-  ['Obras', 'Receita, custo, resultado e margem de cada obra ou contrato.'],
-  ['Nos bastidores', 'A importação dos dados, a conferência com o banco e os ajustes ficam com a equipe da CM: você vê só o que importa para decidir.'],
+  ['Obras', 'Receita, custo, resultado e margem de cada obra ou contrato, com o detalhe de recebimentos, custos e fornecedores.'],
+  ['Nos bastidores', 'A importação dos dados, a validação dos lançamentos e os ajustes ficam com a equipe da CM: você vê só o que importa para decidir.'],
 ];
 
 cmAbrir([
@@ -66,7 +67,7 @@ cmAbrir([
     <div class="ex-galeria">
       <?php foreach ($telas as $i => [$arq, $titulo, $texto, $alt]): ?>
       <figure>
-        <img src="<?= blogEsc($img . $arq . '?v=2') ?>" width="1400" height="926" alt="<?= blogEsc($alt) ?>" data-zoom<?= $i > 1 ? ' loading="lazy"' : '' ?> decoding="async">
+        <img src="<?= blogEsc($img . $arq . '?v=3') ?>" width="1400" height="926" alt="<?= blogEsc($alt) ?>" data-zoom<?= $i > 1 ? ' loading="lazy"' : '' ?> decoding="async">
         <figcaption><strong><?= blogEsc($titulo) ?></strong><?= blogEsc($texto) ?></figcaption>
       </figure>
       <?php endforeach; ?>
