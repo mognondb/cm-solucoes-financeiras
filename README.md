@@ -245,6 +245,7 @@ Ele tem **dois níveis de acesso**, definidos pelo papel do login do portal:
   conferência com extrato**: o extrato exportado do Conta Azul já vem conferido, então o saldo de cada conta é saldo inicial + movimentos
   realizados do próprio arquivo (campos antigos `openingBalances` e `conciliadoAte`, se existirem em configurações salvas, são ignorados).
   As listas abertas em janela e o detalhe de um lançamento são versões simples e só leitura.
+- **Todo valor tem período.** Número sem período não entra em tela do cliente: o que é do período inteiro (falta receber, falta pagar, valor e custo das obras, contratos, equipes de empreita) diz **"Todo o período"** (função `per()`, etiqueta `.periodo`, ou no texto de apoio do número); os demais trazem a data, o intervalo ("de 29/12 a 05/01") ou o mês. O teste `relatorio_cliente_ui.mjs` confere os números do topo das telas Caixa, Contas, Obras e Equipes.
 - **Expandir e recolher** é sempre igual: seta que gira. "Ver todos (N)" abre a lista na própria página (`collapsible()`), as obras
   usam `<details class="acc">` (com "Abrir todas" e "Fechar todas") e o estado aberto de cada obra é guardado em `S.ui.obrasAb`.
 - **Visual:** menu grafite com acentos bronze/champanhe (variáveis em `:root`, com modo escuro); o demonstrativo troca a paleta por verde-oliva em `build_demo.py`.

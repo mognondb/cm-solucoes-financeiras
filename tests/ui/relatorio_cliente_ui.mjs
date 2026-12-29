@@ -177,6 +177,18 @@ console.log('== telas do cliente com dados ==');
   ok(/Últimos pagamentos/.test(corpoEq) && /Próximos pagamentos/.test(corpoEq) && !(await pg.$('details.acc[open] input, details.acc[open] textarea, details.acc[open] select')), 'Equipes de empreita: o detalhe mostra pagamentos e é só leitura (sem campos de edição)');
   ok(!/Aguardando|Conferido|Alisson/.test(corpoEq), 'Equipes de empreita: o cliente não vê a situação interna de conferência nem notas da CM');
 
+  // todo valor ligado a um período: "Todo o período" quando é do período inteiro, datas ou mês nos demais
+  const itensDe = async (h) => { await irPara(pg, h); return pg.$$eval('#main .strip .it', (e) => e.map((x) => ({ l: x.querySelector('.l').textContent, s: (x.querySelector('.s') || {}).textContent || '' }))); };
+  const semPeriodo = (L) => L.filter((i) => !/Todo o período|de \d\d\/\d\d a \d\d\/\d\d|posição em|até \d\d\/\d\d|em \d\d\/\d\d|\d{4}/.test(i.s + ' ' + i.l));
+  for (const h of ['#caixa', '#contas', '#obrasres']) { const L = await itensDe(h); ok(L.length > 0 && semPeriodo(L).length === 0, `${h.slice(1)}: todos os números do topo dizem a que período se referem`, semPeriodo(L)); }
+  const eqL = await itensDe('#equipes'); ok(eqL.filter((i) => /Combinado|Já pago|Falta pagar/.test(i.l)).every((i) => /Todo o período/.test(i.s)), 'equipes: combinado, já pago e falta pagar dizem "Todo o período"', eqL);
+  await irPara(pg, '#contas'); await pg.click('[data-ctab="receita"]'); await pg.waitForTimeout(250);
+  ok(/Falta receber/.test(await pg.$eval('#main .strip .it', (e) => e.querySelector('.l').textContent)) && /Todo o período/.test(await pg.$eval('#main .strip .it', (e) => e.textContent)), 'contas: "Falta receber" diz "Todo o período"');
+  await pg.click('[data-ctab="despesa"]'); await pg.waitForTimeout(250);
+  ok(/Falta pagar/.test(await pg.$eval('#main .strip .it', (e) => e.querySelector('.l').textContent)) && /Todo o período/.test(await pg.$eval('#main .strip .it', (e) => e.textContent)), 'contas: "Falta pagar" diz "Todo o período"');
+  await irPara(pg, '#obrasres'); await pg.click('details.acc >> nth=0 >> summary'); await pg.waitForTimeout(250);
+  ok((await pg.$$eval('details.acc[open] .acc-body .periodo', (e) => e.length)) >= 3, 'obras: os blocos da obra aberta (contrato, recebimentos, custos) dizem "Todo o período"');
+
   await irPara(pg, '#fechamento');
   const cartoes = await pg.$$eval('#main .kpi .kl', (e) => e.map((x) => x.textContent));
   ok(!cartoes.some((c) => /Pendências de validação|Saldos bancários conferidos/.test(c)) && cartoes.some((c) => /Fôlego de caixa/.test(c)), 'Fechamento mensal continua, sem os cartões de conferência de dados', cartoes);
@@ -226,6 +238,11 @@ console.log('== celular: cabeçalho enxuto e barra de abas ==');
   ok(JSON.stringify(abas) === JSON.stringify(['Resumo', 'Fechamento', 'Contas', 'Obras', 'Mais']), 'celular: a barra de baixo tem Resumo, Fechamento, Contas, Obras e Mais', abas);
   const pos = await pg.$eval('#tabbar', (e) => { const r = e.getBoundingClientRect(); return { fundo: Math.round(r.bottom), alt: window.innerHeight, fixo: getComputedStyle(e).position }; });
   ok(pos.fixo === 'fixed' && Math.abs(pos.fundo - pos.alt) <= 1, 'celular: a barra de abas fica fixa no pé da tela', pos);
+  ok(await pg.$eval('#toast', (e) => { const c = getComputedStyle(e); return c.visibility === 'hidden' || +c.opacity === 0; }), 'celular: o aviso temporário fica invisível quando não há mensagem (nada de barra preta sobre o menu)');
+  await pg.evaluate(() => toast('Teste de aviso')); await pg.waitForTimeout(500);
+  const av = await pg.$eval('#toast', (e) => { const r = e.getBoundingClientRect(), a = document.querySelector('#tabbar').getBoundingClientRect(); return { visivel: getComputedStyle(e).visibility === 'visible' && +getComputedStyle(e).opacity > 0.9, acimaDaBarra: r.bottom <= a.top + 1 }; });
+  ok(av.visivel && av.acimaDaBarra, 'celular: com uma mensagem, o aviso aparece acima da barra de abas', av);
+  await pg.waitForTimeout(3500);
   await pg.click('#tabbar a[href="#contas"]'); await pg.waitForTimeout(350);
   ok((await titulo(pg)) === 'Contas a receber e a pagar' && (await pg.$eval('#tabbar a[href="#contas"]', (e) => e.classList.contains('on'))), 'celular: tocar numa aba troca de tela e marca a aba');
   await pg.click('#tab-mais'); await pg.waitForTimeout(350);
